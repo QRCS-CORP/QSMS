@@ -170,7 +170,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\QSC\QSC\QSC.vcxproj">
-      <Project>{7b7f8e47-0f7c-4273-a229-a7ab2a452ea9}</Project>
+      <Project>{39b40e5f-dd73-43a6-b1c7-3e3b5e39d84a}</Project>
     </ProjectReference>
     <ProjectReference Include="..\QSMS\QSMS.vcxproj">
       <Project>{9ae666d7-5058-4f72-ac1d-b685e1bcefd6}</Project>

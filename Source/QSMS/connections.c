@@ -264,6 +264,64 @@ void qsms_connections_reset(uint32_t cid)
 	}
 }
 
+/** \brief Signals all active sockets during server shutdown without releasing worker-owned slots.
+ * \note The connection pool mutex synchronizes socket signalling with final closure.
+ */
+void qsms_connections_shutdown_active(void)
+{
+	if (m_state_initialized == true)
+	{
+		qsc_async_mutex_lock(m_pool_mutex);
+
+		for (size_t i = 0U; i < m_connection_set.count; ++i)
+		{
+			if (m_connection_set.active[i] == true)
+			{
+				qsms_connection_state* cns;
+
+				cns = &m_connection_set.conset[i];
+
+				if (cns->target.connection != QSC_UNINITIALIZED_SOCKET)
+				{
+					(void)qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
+				}
+			}
+		}
+
+		qsc_async_mutex_unlock(m_pool_mutex);
+	}
+}
+
+/** \brief Closes and releases one worker-owned connection slot.
+ * \param cid: [uint32_t] Original pool identifier, retained outside mutable KEX state.
+ * \note Uses the same mutex as qsms_connections_shutdown_active().
+ */
+void qsms_connections_close_reset(uint32_t cid)
+{
+	if (m_state_initialized == true)
+	{
+		qsc_async_mutex_lock(m_pool_mutex);
+
+		for (size_t i = 0U; i < m_connection_set.count; ++i)
+		{
+			if (m_connection_set.active[i] == true && m_connection_set.conset[i].cid == cid)
+			{
+				qsms_connection_state* cns;
+
+				cns = &m_connection_set.conset[i];
+				(void)qsc_socket_close_socket(&cns->target);
+				qsms_connection_state_dispose(cns);
+				qsc_memutils_secure_erase(cns, sizeof(qsms_connection_state));
+				cns->cid = (uint32_t)i;
+				m_connection_set.active[i] = false;
+				break;
+			}
+		}
+
+		qsc_async_mutex_unlock(m_pool_mutex);
+	}
+}
+
 size_t qsms_connections_size(void)
 {
 	size_t res;

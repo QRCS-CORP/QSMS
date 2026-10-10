@@ -193,6 +193,18 @@ qsms_connection_state* qsms_connections_next(void);
  */
 void qsms_connections_reset(uint32_t instance);
 
+/** \brief Signals active server sockets to stop their receiver threads.
+ * \note Thread-safe against qsms_connections_close_reset(); does not release slots.
+ */
+void qsms_connections_shutdown_active(void);
+
+/** \brief Closes and returns a receiver-owned pool slot.
+ * \param cid: [uint32_t] Original pool slot identifier.
+ * \note Safe to call while server shutdown is signalling active connections.
+ */
+void qsms_connections_close_reset(uint32_t cid);
+
+
 /**
  * \brief Get the total number of connection state objects in the collection.
  *

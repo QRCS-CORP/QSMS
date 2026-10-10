@@ -9,6 +9,9 @@
 #include "stringutils.h"
 #include "timestamp.h"
 
+/** KEX-only receive timeout in milliseconds. */
+#define QSMS_KEX_RECEIVE_TIMEOUT 30000
+
 #define KEX_CONNECT_REQUEST_MESSAGE_SIZE (QSMS_KEYID_SIZE + QSMS_CONFIG_SIZE)
 #define KEX_CONNECT_REQUEST_PACKET_SIZE (QSMS_HEADER_SIZE + KEX_CONNECT_REQUEST_MESSAGE_SIZE)
 #define KEX_CONNECT_RESPONSE_MESSAGE_SIZE (QSMS_ASYMMETRIC_PUBLIC_KEY_SIZE + QSMS_SIMPLEX_HASH_SIZE + QSMS_ASYMMETRIC_SIGNATURE_SIZE)
@@ -591,6 +594,8 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 
 	if (kcs != NULL && cns != NULL)
 	{
+		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMS_KEX_RECEIVE_TIMEOUT);
+
 		brqt = qsc_memutils_malloc(lrqt);
 
 		if (brqt != NULL)
@@ -655,10 +660,6 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 												/* verify the exchange  */
 												qerr = kex_simplex_client_establish_verify(kcs, cns, &resp);
 											}
-											else
-											{
-												qerr = qsms_error_packet_unsequenced;
-											}
 										}
 										else
 										{
@@ -671,10 +672,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 									}
 								}
 							}
-							else
-							{
-								qerr = qsms_error_packet_unsequenced;
-							}
+
 						}
 						else
 						{
@@ -704,6 +702,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 		}
 
 		kex_simplex_client_reset(kcs);
+		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsms_error_none)
 		{
@@ -712,8 +711,6 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 				kex_send_network_error(&cns->target, qerr);
 				qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
 			}
-
-			qsms_connection_state_dispose(cns);
 		}
 	}
 
@@ -739,6 +736,8 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 
 	if (kss != NULL && cns != NULL)
 	{
+		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMS_KEX_RECEIVE_TIMEOUT);
+
 		brqt = qsc_memutils_malloc(lrqt);
 
 		if (brqt != NULL)
@@ -828,10 +827,6 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 						qerr = qsms_error_memory_allocation;
 					}
 				}
-				else
-				{
-					qerr = qsms_error_packet_unsequenced;
-				}
 			}
 			else
 			{
@@ -847,6 +842,7 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 		}
 
 		kex_simplex_server_reset(kss);
+		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsms_error_none)
 		{
@@ -855,8 +851,6 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 				kex_send_network_error(&cns->target, qerr);
 				qsc_socket_shut_down(&cns->target, qsc_socket_shut_down_flag_both);
 			}
-
-			qsms_connection_state_dispose(cns);
 		}
 	}
 

@@ -156,9 +156,10 @@ void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool not
 				}
 			}
 
-			/* close the socket */
-			qsc_socket_close_socket(&cns->target);
 		}
+
+		/* Final native-handle closure is independent of connected status. */
+		(void)qsc_socket_close_socket(&cns->target);
 	}
 }
 

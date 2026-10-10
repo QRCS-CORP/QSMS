@@ -137,7 +137,8 @@ static bool symmetric_ratchet_response(qsms_connection_state* cns, const qsms_ne
 
 	res = false;
 
-	if (packetin->sequence == cns->rxseq + 1U)
+	if (packetin->sequence == cns->rxseq + 1U &&
+		packetin->msglen == (uint32_t)(QSMS_RTOK_SIZE + QSMS_SIMPLEX_MACTAG_SIZE))
 	{
 		/* serialize the header and add it to the ciphers associated data */
 		qsms_packet_header_serialize(packetin, shdr);
@@ -162,7 +163,8 @@ static bool symmetric_ratchet_response(qsms_connection_state* cns, const qsms_ne
 
 static void client_connection_dispose(client_receiver_state* prcv)
 {
-	/* dispose of resources */
+	/* The calling thread owns final socket closure and state disposal. */
+	qsms_connection_close(prcv->pcns, qsms_error_none, false);
 	qsms_connection_state_dispose(prcv->pcns);
 }
 
@@ -211,7 +213,7 @@ static void client_receive_loop(void* prcv)
 						qsc_memutils_clear(rbuf, plen);
 						mlen = qsc_socket_receive(&pprcv->pcns->target, rbuf, plen, qsc_socket_receive_flag_wait_all);
 
-						if (mlen > 0U)
+						if (mlen == plen)
 						{
 							qsms_packet_header_deserialize(rbuf, &pkt);
 							pkt.pmessage = rbuf + QSMS_HEADER_SIZE;
@@ -240,6 +242,8 @@ static void client_receive_loop(void* prcv)
 										{
 											/* close the connection on authentication failure */
 											qsms_log_write(qsms_messages_decryption_fail, cadd);
+											qsc_memutils_secure_erase(rmsg, slen);
+											qsc_memutils_alloc_free(rmsg);
 											break;
 										}
 
@@ -281,24 +285,9 @@ static void client_receive_loop(void* prcv)
 							}
 							else
 							{
-								qsc_socket_exceptions err = qsc_socket_get_last_error();
-
-								if (err != qsc_socket_exception_success)
-								{
-									qsms_log_error(qsms_messages_receive_fail, err, cadd);
-
-									/* fatal socket errors */
-									if (err == qsc_socket_exception_circuit_reset ||
-										err == qsc_socket_exception_circuit_terminated ||
-										err == qsc_socket_exception_circuit_timeout ||
-										err == qsc_socket_exception_dropped_connection ||
-										err == qsc_socket_exception_network_failure ||
-										err == qsc_socket_exception_shut_down)
-									{
-										qsms_log_write(qsms_messages_connection_fail, cadd);
-										break;
-									}
-								}
+								/* An unknown packet flag is a protocol error. */
+								qsms_log_write(qsms_messages_receive_fail, cadd);
+								break;
 							}
 						}
 						else
@@ -314,6 +303,10 @@ static void client_receive_loop(void* prcv)
 					qsms_log_write(qsms_messages_allocate_fail, cadd);
 					break;
 				}
+			}
+			else if (plen > 0U && plen < QSMS_HEADER_SIZE)
+			{
+				qsc_async_thread_sleep(1U);
 			}
 			else
 			{
@@ -375,7 +368,7 @@ static void listener_receive_loop(listener_receiver_state* prcv)
 						qsc_memutils_clear(rbuf, plen);
 						mlen = qsc_socket_receive(&prcv->pcns->target, rbuf, plen, qsc_socket_receive_flag_wait_all);
 
-						if (mlen > 0U)
+						if (mlen == plen)
 						{
 							qsms_packet_header_deserialize(rbuf, &pkt);
 							pkt.pmessage = rbuf + QSMS_HEADER_SIZE;
@@ -406,6 +399,8 @@ static void listener_receive_loop(listener_receiver_state* prcv)
 									{
 										/* close the connection on authentication failure */
 										qsms_log_write(qsms_messages_decryption_fail, cadd);
+										qsc_memutils_secure_erase(rmsg, slen);
+										qsc_memutils_alloc_free(rmsg);
 										break;
 									}
 
@@ -434,24 +429,9 @@ static void listener_receive_loop(listener_receiver_state* prcv)
 							}
 							else
 							{
-								qsc_socket_exceptions err = qsc_socket_get_last_error();
-
-								if (err != qsc_socket_exception_success)
-								{
-									qsms_log_error(qsms_messages_receive_fail, err, cadd);
-
-									/* fatal socket errors */
-									if (err == qsc_socket_exception_circuit_reset ||
-										err == qsc_socket_exception_circuit_terminated ||
-										err == qsc_socket_exception_circuit_timeout ||
-										err == qsc_socket_exception_dropped_connection ||
-										err == qsc_socket_exception_network_failure ||
-										err == qsc_socket_exception_shut_down)
-									{
-										qsms_log_write(qsms_messages_connection_fail, cadd);
-										break;
-									}
-								}
+								/* An unknown packet flag is a protocol error. */
+								qsms_log_write(qsms_messages_receive_fail, cadd);
+								break;
 							}
 						}
 						else
@@ -469,6 +449,10 @@ static void listener_receive_loop(listener_receiver_state* prcv)
 					qsms_log_write(qsms_messages_allocate_fail, cadd);
 					break;
 				}
+			}
+			else if (plen > 0U && plen < QSMS_HEADER_SIZE)
+			{
+				qsc_async_thread_sleep(1U);
 			}
 			else
 			{
@@ -530,11 +514,18 @@ static qsms_errors listener_simplex_start(const qsms_server_signature_key* kset,
 			largs.prcv = prcv;
 			trcv = qsc_async_thread_create(&listener_receive_loop_wrapper, &largs);
 
-			/* start the send loop on the *main* thread */
-			send_func(prcv->pcns);
-
-			/* terminate the receiver thread */
-			(void)qsc_async_thread_terminate(trcv);
+			if (trcv != 0)
+			{
+				/* The sender owns the socket until the receiver has exited. */
+				send_func(prcv->pcns);
+				(void)qsc_socket_shut_down(&prcv->pcns->target, qsc_socket_shut_down_flag_both);
+				qsc_async_thread_wait(trcv);
+			}
+			else
+			{
+				qerr = qsms_error_memory_allocation;
+				qsms_log_message(qsms_messages_allocate_fail);
+			}
 		}
 	}
 
@@ -662,11 +653,17 @@ qsms_errors qsms_client_simplex_connect_ipv4(const qsms_client_verification_key*
 							/* start the receive loop on a new thread */
 							trcv = qsc_async_thread_create(&client_receive_loop, prcv);
 
-							/* start the send loop on the main thread */
-							send_func(prcv->pcns);
-
-							/* terminate the receiver thread */
-							(void)qsc_async_thread_terminate(trcv);
+							if (trcv != 0)
+							{
+								send_func(prcv->pcns);
+								(void)qsc_socket_shut_down(&prcv->pcns->target, qsc_socket_shut_down_flag_both);
+								qsc_async_thread_wait(trcv);
+							}
+							else
+							{
+								qerr = qsms_error_memory_allocation;
+								qsms_log_message(qsms_messages_allocate_fail);
+							}
 						}
 						else
 						{
@@ -674,10 +671,7 @@ qsms_errors qsms_client_simplex_connect_ipv4(const qsms_client_verification_key*
 							qerr = qsms_error_exchange_failure;
 						}
 
-						if (prcv != NULL && prcv->pcns != NULL)
-						{
-							qsms_connection_close(prcv->pcns, qsms_error_none, true);
-						}
+
 					}
 					else
 					{
@@ -688,6 +682,7 @@ qsms_errors qsms_client_simplex_connect_ipv4(const qsms_client_verification_key*
 												
 					/* dispose of the state */
 					client_connection_dispose(prcv);
+					qsc_memutils_secure_erase(prcv->pcns, sizeof(qsms_connection_state));
 					qsc_memutils_alloc_free(prcv->pcns);
 					prcv->pcns = NULL;
 				}
@@ -787,11 +782,17 @@ qsms_errors qsms_client_simplex_connect_ipv6(const qsms_client_verification_key*
 							/* start the receive loop on a new thread */
 							trcv = qsc_async_thread_create(&client_receive_loop, prcv);
 
-							/* start the send loop on the main thread */
-							send_func(prcv->pcns);
-
-							/* terminate the receiver thread */
-							(void)qsc_async_thread_terminate(trcv);
+							if (trcv != 0)
+							{
+								send_func(prcv->pcns);
+								(void)qsc_socket_shut_down(&prcv->pcns->target, qsc_socket_shut_down_flag_both);
+								qsc_async_thread_wait(trcv);
+							}
+							else
+							{
+								qerr = qsms_error_memory_allocation;
+								qsms_log_message(qsms_messages_allocate_fail);
+							}
 						}
 						else
 						{
@@ -799,10 +800,7 @@ qsms_errors qsms_client_simplex_connect_ipv6(const qsms_client_verification_key*
 							qerr = qsms_error_exchange_failure;
 						}
 
-						if (prcv != NULL && prcv->pcns != NULL)
-						{
-							qsms_connection_close(prcv->pcns, qsms_error_none, true);
-						}
+
 					}
 					else
 					{
@@ -813,6 +811,7 @@ qsms_errors qsms_client_simplex_connect_ipv6(const qsms_client_verification_key*
 												
 					/* dispose of the state */
 					client_connection_dispose(prcv);
+					qsc_memutils_secure_erase(prcv->pcns, sizeof(qsms_connection_state));
 					qsc_memutils_alloc_free(prcv->pcns);
 					prcv->pcns = NULL;
 				}
@@ -897,11 +896,12 @@ qsms_errors qsms_client_simplex_listen_ipv4(const qsms_server_signature_key* kse
 					qsms_log_message(qsms_messages_connection_fail);
 					qerr = qsms_error_connection_failure;
 				}
+
+				(void)qsc_socket_close_socket(&srvs);
 			}
 			else
 			{
 				qsms_log_message(qsms_messages_allocate_fail);
-				qsc_memutils_alloc_free(prcv);
 				qerr = qsms_error_memory_allocation;
 			}
 		}
@@ -921,6 +921,9 @@ qsms_errors qsms_client_simplex_listen_ipv4(const qsms_server_signature_key* kse
 	{
 		if (prcv->pcns != NULL)
 		{
+			qsms_connection_close(prcv->pcns, qsms_error_none, false);
+			qsms_connection_state_dispose(prcv->pcns);
+			qsc_memutils_secure_erase(prcv->pcns, sizeof(qsms_connection_state));
 			qsc_memutils_alloc_free(prcv->pcns);
 			prcv->pcns = NULL;
 		}
@@ -977,11 +980,12 @@ qsms_errors qsms_client_simplex_listen_ipv6(const qsms_server_signature_key* kse
 					qsms_log_message(qsms_messages_connection_fail);
 					qerr = qsms_error_connection_failure;
 				}
+
+				(void)qsc_socket_close_socket(&srvs);
 			}
 			else
 			{
 				qsms_log_message(qsms_messages_allocate_fail);
-				qsc_memutils_alloc_free(prcv);
 				qerr = qsms_error_memory_allocation;
 			}
 		}
@@ -1001,6 +1005,9 @@ qsms_errors qsms_client_simplex_listen_ipv6(const qsms_server_signature_key* kse
 	{
 		if (prcv->pcns != NULL)
 		{
+			qsms_connection_close(prcv->pcns, qsms_error_none, false);
+			qsms_connection_state_dispose(prcv->pcns);
+			qsc_memutils_secure_erase(prcv->pcns, sizeof(qsms_connection_state));
 			qsc_memutils_alloc_free(prcv->pcns);
 			prcv->pcns = NULL;
 		}
