@@ -25,7 +25,7 @@ def main():
     ap.add_argument('--qsc-library', required=True, help='Compiled static QSC library')
     ap.add_argument('--compiler', default=os.environ.get('CC', 'gcc'))
     ap.add_argument('--out', default='build/native-qualification')
-    ap.add_argument('--profiles', choices=['representative', 'all'], default='representative')
+    ap.add_argument('--profiles', choices=['representative', 'all', 'baseline'], default='representative')
     ap.add_argument('--timeout', type=int, default=180)
     ap.add_argument('--first-profile', type=int, default=1)
     ap.add_argument('--last-profile', type=int, default=12)
@@ -33,11 +33,9 @@ def main():
     args = ap.parse_args()
     root = Path(args.repo).resolve()
     product = root.name.upper()
-    if product == 'QSMSE':
-        product = 'QSDSE'
-    if product not in ('QSMS', 'QSMD', 'QSDSE', 'QSMDE'):
-        ap.error('The repository root must be named QSMS, QSMD, QSDSE or QSMDE')
-    family = 'QSMS' if product in ('QSMS', 'QSDSE') else 'QSMD'
+    if product not in ('QSMS', 'QSMD', 'QSMSE', 'QSMDE'):
+        ap.error('The repository root must be named QSMS, QSMD, QSMSE or QSMDE')
+    family = 'QSMS' if product in ('QSMS', 'QSMSE') else 'QSMD'
     qsc_include = Path(args.qsc_include).resolve()
     qsc_library = Path(args.qsc_library).resolve()
     if not qsc_include.joinpath('qsccommon.h').is_file() or not qsc_library.is_file():
@@ -59,35 +57,31 @@ def main():
     if args.sanitizers:
         base_flags += ['-fsanitize=address,undefined', '-fno-omit-frame-pointer']
     cases = []
-    harness = root / 'Assurance' / 'Components' / 'Protocol'
-    if product == 'QSMS':
-        cases += [
-            ('legacy', harness / 'QSMP-04B-Restoration' / 'Harness' / 'test-legacy-QSMS.c', ['QSMS_KEX_TEST_ENABLED']),
-            ('synchronized', harness / 'QSMP-04B-Restoration' / 'Harness' / 'test-sync-QSMS.c', ['QSMS_RATCHET_SYNC_INTEGRATION']),
-        ]
-    elif product == 'QSMD':
-        cases += [
-            ('legacy', harness / 'QSMP-04D-Public-Baseline' / 'Harness' / 'qsmd-baseline.c', ['QSMD_KEX_TEST_ENABLED']),
-            ('synchronized', harness / 'QSMP-04D-Public-Baseline' / 'Harness' / 'qsmd-synchronized.c', ['QSMD_RATCHET_SYNC_INTEGRATION', 'QSMD_KEX_TEST_ENABLED'])
-        ]
-    elif product == 'QSDSE':
-        test = harness / 'QSMP-04D-QSC8-Private-Simplex' / 'Harness' / 'qsms-private.c'
-        for profile in range(args.first_profile, min(12, args.last_profile) + 1) if args.profiles == 'all' else (1,):
-            cases.append((f'profile-{profile:02}', test,
-                          ['QSMS_RATCHET_SYNC_INTEGRATION', 'QSMS_KEX_TEST_ENABLED', f'QSMS_PRIVATE_PROFILE={profile}']))
-    elif product == 'QSMDE':
-        test = harness / 'QSMP-04D-QSC8-Private-Duplex' / 'Harness' / 'qsmd-private.c'
-        for profile in range(args.first_profile, min(12, args.last_profile) + 1) if args.profiles == 'all' else (1,):
-            cases.append((f'profile-{profile:02}', test,
-                          ['QSMD_RATCHET_SYNC_INTEGRATION', 'QSMD_KEX_TEST_ENABLED', f'QSMD_PRIVATE_PROFILE={profile}']))
-        # Extended responder-origin ratchet tests use a dedicated main and direct C test calls.
-        if args.profiles == 'all':
-            test = harness / 'QSMP-04D-QSC8-Private-Duplex' / 'Harness' / 'qsmd-private-responder.c'
-            for profile in (1, 7, 12):
-                if not args.first_profile <= profile <= args.last_profile:
-                    continue
-                cases.append((f'responder-{profile:02}', test,
-                              ['QSMD_RATCHET_SYNC_INTEGRATION', 'QSMD_KEX_TEST_ENABLED', f'QSMD_PRIVATE_PROFILE={profile}']))
+    fixtures = root / 'Tests' / 'Harness'
+    if args.first_profile < 1 or args.last_profile > 12 or args.first_profile > args.last_profile:
+        ap.error('Profiles must satisfy 1 <= first <= last <= 12')
+    if family == 'QSMS':
+        cases.extend([
+            ('legacy', fixtures / 'qsms-legacy.c', ['QSMS_KEX_TEST_ENABLED']),
+            ('synchronized', fixtures / 'qsms-synchronized.c', ['QSMS_RATCHET_SYNC_INTEGRATION']),
+        ])
+        profile_fixture = fixtures / 'qsms-profile.c'
+    else:
+        cases.extend([
+            ('legacy', fixtures / 'qsmd-legacy.c', ['QSMD_KEX_TEST_ENABLED']),
+            ('synchronized', fixtures / 'qsmd-synchronized.c', ['QSMD_RATCHET_SYNC_INTEGRATION', 'QSMD_KEX_TEST_ENABLED']),
+        ])
+        profile_fixture = fixtures / 'qsmd-profile.c'
+    if args.profiles != 'baseline':
+        selection = range(args.first_profile,args.last_profile+1) if args.profiles == 'all' else (1,)
+        for profile in selection:
+            cases.append((f'profile-{profile:02}', profile_fixture,
+                          [f'{family}_RATCHET_SYNC_INTEGRATION',f'{family}_KEX_TEST_ENABLED',f'{family}_PRIVATE_PROFILE={profile}']))
+        if family == 'QSMD' and args.profiles == 'all':
+            for profile in (1,7,12):
+                if args.first_profile <= profile <= args.last_profile:
+                    cases.append((f'responder-{profile:02}', fixtures / 'qsmd-responder.c',
+                                  ['QSMD_RATCHET_SYNC_INTEGRATION','QSMD_KEX_TEST_ENABLED',f'QSMD_PRIVATE_PROFILE={profile}']))
     results = []
     total_pass = 0
     total_fail = 0

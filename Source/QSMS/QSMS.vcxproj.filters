@@ -21,6 +21,12 @@
     <ClInclude Include="qsms.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="private_profile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ratchet_sync.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="client.h">
       <Filter>Header Files</Filter>
     </ClInclude>

@@ -15,7 +15,17 @@
 - No modifications were made to QSC dependency source, project license,
   published ABI declarations or the existing visual layouts of examples.
 - Stage and review on a branch based on the exact audited public `main` SHA;
-  do not mix private profile code into this public repository.
+  include the exact shared QSMSE protocol source, including FrodoKEM and HQC parameter selection; do not include SDK wrappers, commercial-only examples or unpublished licensing terms.
 
 The latest [Assurance catalogue](../Assurance/README.md) distinguishes local
 newly executed results from historical evidence and full publication acceptance.
+
+## Public/core parity update
+
+The native `Source/QSMS/` library and `Tests/` now contain the same functional
+source and test fixtures as the QSMSE protocol development line (after applying
+the small SDK master-parity companion patch). Twelve Frodo/HQC profile selectors
+are intentionally public under the repository's existing QRCS-PREL license;
+the commercial SDK distinction is licensed integration, interfaces, wrappers,
+consumer examples and service. The original synchronized-wire qualification
+limitations remain open in the [Assurance catalogue](../Assurance/README.md).

@@ -1,57 +1,43 @@
 cmake_minimum_required(VERSION 3.15)
-
-project(QSMS_Complete C)
-
+project(QSMS_ProofOfConcept LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-# Build-type default for single-configuration generators
-if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+# An explicitly supplied local dependency supports reproducible offline builds.
+# The ordinary checkout continues to use the existing QSC FetchContent target.
+if(DEFINED QSC_LIBRARY AND DEFINED QSC_INCLUDE_DIR)
+    if(NOT EXISTS "${QSC_LIBRARY}" OR NOT EXISTS "${QSC_INCLUDE_DIR}/qsccommon.h")
+        message(FATAL_ERROR "QSC_LIBRARY and QSC_INCLUDE_DIR must identify real files")
+    endif()
+    add_library(qsmp_qsc STATIC IMPORTED GLOBAL)
+    set_target_properties(qsmp_qsc PROPERTIES
+        IMPORTED_LOCATION "${QSC_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${QSC_INCLUDE_DIR}")
+    set(QSMP_QSC_TARGET qsmp_qsc)
+else()
+    include(FetchContent)
+    FetchContent_Declare(QSC
+        GIT_REPOSITORY https://github.com/QRCS-CORP/QSC.git
+        GIT_TAG master)
+    FetchContent_MakeAvailable(QSC)
+    if(NOT TARGET qsc)
+        message(FATAL_ERROR "The QSC dependency must export target qsc")
+    endif()
+    set(QSMP_QSC_TARGET qsc)
 endif()
 
-# Output dirs
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+file(GLOB SOURCES CONFIGURE_DEPENDS "Source/QSMS/*.c")
+file(GLOB HEADERS CONFIGURE_DEPENDS "Source/QSMS/*.h")
+add_library(qsms STATIC ${SOURCES} ${HEADERS})
+target_include_directories(qsms PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/Source/QSMS")
+target_link_libraries(qsms PUBLIC ${QSMP_QSC_TARGET})
+if(MSVC)
+    target_compile_options(qsms PRIVATE /W4)
+else()
+    target_compile_options(qsms PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
-# Download and build QSC
-include(FetchContent)
-FetchContent_Declare(
-  QSC
-  GIT_REPOSITORY https://github.com/QRCS-CORP/QSC.git
-  GIT_TAG master
-)
-FetchContent_MakeAvailable(QSC)
-
-# QSMS Static Library
-file(GLOB_RECURSE QSMS_SOURCES "Source/QSMS/*.c")
-file(GLOB_RECURSE QSMS_HEADERS "Source/QSMS/*.h")
-
-add_library(qsms STATIC ${QSMS_SOURCES} ${QSMS_HEADERS})
-target_include_directories(qsms PUBLIC "Source/QSMS")
-target_link_libraries(qsms PUBLIC qsc)
-
-# QSMS SIMPLEX Client
-file(GLOB_RECURSE QSMS_CLIENT_SOURCES "Source/Client/*.c")
-
-add_executable(qsms_client ${QSMS_CLIENT_SOURCES})
-target_include_directories(qsms_client PRIVATE "Source/Client")
-target_link_libraries(qsms_client PRIVATE qsms)
-
-# QSMP Simplex Server
-file(GLOB_RECURSE QSMS_SERVER_SOURCES "Source/Server/*.c")
-
-add_executable(qsms_server ${QSMS_SERVER_SOURCES})
-target_include_directories(qsms_server PRIVATE "Source/Server")
-target_link_libraries(qsms_server PRIVATE qsms)
-
-# Warnings
-foreach(target qsms qsms_client qsms_server)
-  if (MSVC)
-    target_compile_options(${target} PRIVATE /W4 /WX)
-  else()
-    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-  endif()
-endforeach()
+# Only the public protocol library is built. The former interactive sample
+# targets were removed. Real tests are run through Tests/run-native.py and
+# .github/workflows/native-assurance.yml, not an empty CTest registration.

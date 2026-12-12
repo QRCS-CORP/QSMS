@@ -1,0 +1,39 @@
+{
+  "stage": "QSMP-04D private-Simplex implementation / joint QSC8 qualification",
+  "status": "candidate qualified on Linux x86-64, NOT a commercial release",
+  "provenance": {
+    "QSMS(1).zip": "285a2488469676c8060d2de7cae38ee001379886137ec11756bcb4c886d29e1c",
+    "QSMS-04B-restored-source-checkpoint.zip": "35f5f59696908ecf4b8d68e2f24654d24c8909fe697a30b2cf81dd8bf43df7d6",
+    "QSMS-04B-integration-changed-files.zip": "e320ddf2175ea812512dddc741094c509b7bb223cc2b13d36082f9f8189b32a6",
+    "QSMD(1).zip": "df5c857fe251f87b934d00795e6746eaa5afe1a51ca626a771973589eee414e7",
+    "QSMDE-04D-private-profile-candidate-changed-files.zip": "3a8f0645cc4b39090a61d30e3132979d6b972a63453c09696a986c84f9093d8b",
+    "QSC(8).zip": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f"
+  },
+  "patch_files": {
+    "QSMS/private_profile.h": "feff5ebbe13a83ecdf5b50ba3f201ce85781ef55f37b3c10a58ce3b9c4284b18",
+    "QSMS/qsms.h": "b6c8f58f6e79a8c6935723f7b3b0e0cb16d2829c6eb5447bcc00af4b69635fcb",
+    "QSMS/qsms.c": "1bc36b4dff7807212d81ed4630f797566ab592ba92789411a19297b2c92bd9b6",
+    "QSMS/ratchet_sync.h": "adb37eaa860da7363e92abdb5c92da14a628a99f74077f8880a6b2f697513b27",
+    "QSMS/QSMS.vcxproj": "375fdd9280830ac329e011e3dbcd445835aa5586d274b9e711df74b0215786b5",
+    "QSMS/QSMS.vcxproj.filters": "31863b7c8bfdda19468b3ca169382d1aa15a1ba5ad61d6532363ad48d0bb8ac3"
+  },
+  "qsc_translation_units": 181,
+  "qsc_instrumentation": "None. Static QSC library was built with GCC -O1 -g and no sanitizers",
+  "protocol_test_instrumentation": "ASan+UBSan+LSan; GCC 14.2.0; Linux x86-64, compiler default ISA",
+  "executed": {
+    "QSMSE_private_profile_groups": "12x5=60/60 PASS",
+    "QSMDE_private_profile_groups": "12x4=48/48 PASS",
+    "QSMSE_extended_groups": "3x11=33/33 PASS",
+    "QSMDE_responder_asymmetric_groups": "3x5=15/15 PASS",
+    "public_key_exchange_certificate_baseline": "2+2=4/4 PASS",
+    "GCC_Clang_profile_syntax_checks": "2 products x12 profiles x2 compilers=48/48 PASS",
+    "Simplex_expected_rejections": "4/4 rejected",
+    "preprocessor_identity": "6 Simplex C units + 4 Duplex C units identical default -DNDEBUG"
+  },
+  "open_gates": [
+    "legacy compatibility profiles still depend on QSC global selectors",
+    "shipping wire profiles and authoritative protocol revision not frozen",
+    "private source retains the supplied QRCS-PREL research license; commercial license not introduced",
+    "Windows/MSVC, ARM, accelerated ISA, cross-host, TSan, full inherited regression, QSC sanitizers, sustained concurrency, negative KEM/signature fault injection, and clean coordinated shutdown not fully qualified"
+  ]
+}

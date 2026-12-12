@@ -1,0 +1,10 @@
+QSMSE-04D private qualification: qsms2_mldsa65_frodo976_rcs256
+KEM secret=24 pk=15632 sk=31296 ct=15792 signature=3309
+[PASS] native in-memory KEX, native-length KEM shared secret
+[PASS] encoded public verification key
+[PASS] exact-size guarded private credential roundtrip
+TCP family=2: initiator=0/1 epoch=1 responder=0/1 epoch=1
+[PASS] authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey
+TCP family=10: initiator=0/1 epoch=1 responder=0/1 epoch=1
+[PASS] authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey
+Summary: 5 PASS / 0 FAIL

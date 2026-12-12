@@ -55,5 +55,32 @@
     "protocol_sanitizer_groups": 12,
     "clang_groups": 12,
     "results": "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/results.json"
+  },
+  "public_profile_parity": {
+    "sdk_reference": "QSMSE",
+    "source_test_parity": "See source-and-test-manifest.json",
+    "campaign": "Assurance/Components/Protocol/QSMP-Public-Profile-Parity",
+    "executions": [
+      {
+        "run": "qualification-representative",
+        "pass_groups": 17,
+        "failed_or_incomplete": 0
+      },
+      {
+        "run": "qualification-all",
+        "pass_groups": 72,
+        "failed_or_incomplete": 0
+      },
+      {
+        "run": "qualification-sanitizers",
+        "pass_groups": 17,
+        "failed_or_incomplete": 0
+      },
+      {
+        "run": "qualification-clang",
+        "pass_groups": 17,
+        "failed_or_incomplete": 0
+      }
+    ]
   }
 }

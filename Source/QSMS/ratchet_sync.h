@@ -64,7 +64,13 @@
 
 #if defined(QSMS_RATCHET_SYNC_INTEGRATION)
 /*! \brief Authenticated distinct synchronized profile; exact QSMS_CONFIG_SIZE extent. */
+#if defined(QSMS_PRIVATE_PROFILE)
+/*! \brief Private Simplex synchronized profile identifier, authenticated and pinned. */
+#define QSMS_SYNC_PROFILE QSMS_PRIVATE_CONFIG_STRING
+#else
+/*! \brief Default Simplex synchronized profile identifier. */
 #define QSMS_SYNC_PROFILE "qsms2_mldsa87_mlkem1024_rcs256"
+#endif
 /*! \brief Provisional authenticated control packet flag. */
 #define QSMS_SYNC_FLAG 0x15U
 /*! \brief Exact control body format revision. */

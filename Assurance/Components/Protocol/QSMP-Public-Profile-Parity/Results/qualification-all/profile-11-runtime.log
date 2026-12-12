@@ -1,0 +1,10 @@
+QSMSE-04D private qualification: qsms2_mldsa87_hqc5_rcs256
+KEM secret=32 pk=7237 sk=32 ct=14421 signature=4627
+[PASS] native in-memory KEX, native-length KEM shared secret
+[PASS] encoded public verification key
+[PASS] exact-size guarded private credential roundtrip
+TCP family=2: initiator=0/1 epoch=1 responder=0/1 epoch=1
+[PASS] authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey
+TCP family=10: initiator=0/1 epoch=1 responder=0/1 epoch=1
+[PASS] authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey
+Summary: 5 PASS / 0 FAIL

@@ -60,7 +60,7 @@
 * \brief QSMS protocol configuration, records and public operations.
 * \details Define at most one QSMS_CONFIG_* selector for every translation unit.
 * If none is defined, the historical Dilithium/Kyber selector is used.
-* Compile QSC and the protocol with matching asymmetric parameter selections and ISA.
+* Legacy builds require matching QSC asymmetric selections. Private profiles select independent QSC parameter implementations and require matching ISA.
 * The compatibility interfaces retain historical algorithm names; transmitted identifiers
 * are not interchangeable with other protocol versions or cryptographic parameter sets.
 * The current QSC rejects the former McEliece 348864 selection. Experimental and alternate
@@ -77,6 +77,15 @@
 /*! \def QSMS_CONFIG_SPHINCS_MCELIECE
 * \brief Select the QSC SPHINCS+/SLH-DSA and Classic McEliece compatibility interfaces.
 */
+#include "qsmscommon.h"
+#include "socketbase.h"
+
+#if defined(QSMS_PRIVATE_PROFILE)
+#	if defined(QSMS_CONFIG_DILITHIUM_KYBER) || defined(QSMS_CONFIG_DILITHIUM_MCELIECE) || defined(QSMS_CONFIG_SPHINCS_MCELIECE)
+#		error "Do not mix private and legacy QSMS profile selectors."
+#	endif
+#	include "private_profile.h"
+#else
 #if (defined(QSMS_CONFIG_DILITHIUM_KYBER) + defined(QSMS_CONFIG_DILITHIUM_MCELIECE) + defined(QSMS_CONFIG_SPHINCS_MCELIECE)) > 1
 #	error "Select exactly one QSMS cryptographic profile."
 #endif
@@ -84,9 +93,6 @@
 #if !defined(QSMS_CONFIG_DILITHIUM_KYBER) && !defined(QSMS_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMS_CONFIG_SPHINCS_MCELIECE)
 #	define QSMS_CONFIG_DILITHIUM_KYBER
 #endif
-
-#include "qsmscommon.h"
-#include "socketbase.h"
 
 #if defined(QSMS_CONFIG_DILITHIUM_KYBER)
 #	include "dilithium.h"
@@ -119,6 +125,8 @@
 #		error "Select exactly one QSC SPHINCS+ compatibility parameter set."
 #	endif
 #endif
+
+#endif /* QSMS_PRIVATE_PROFILE */
 
 /*!
 * \def QSMS_ASYMMETRIC_RATCHET
@@ -292,9 +300,12 @@
 
 /*!
 * \def QSMS_SECRET_SIZE
-* \brief The size of the shared secret for each channel
+* \brief Native KEM shared-secret extent used by the handshake cSHAKE-256 derivation.
+* \details Legacy interfaces use 32 bytes; selected private Frodo/HQC profiles use their native 16, 24 or 32-byte output.
 */
+#if !defined(QSMS_PRIVATE_PROFILE)
 #define QSMS_SECRET_SIZE 32U
+#endif
 
 /*!
 * \def QSMS_SEQUENCE_SIZE
@@ -343,7 +354,9 @@
 extern const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
-#if defined(QSMS_CONFIG_DILITHIUM_KYBER)
+#if defined(QSMS_PRIVATE_PROFILE)
+	/* Parameter extents and aliases are defined in private_profile.h. */
+#elif defined(QSMS_CONFIG_DILITHIUM_KYBER)
 
 	/*!
 	 * \def qsms_cipher_generate_keypair

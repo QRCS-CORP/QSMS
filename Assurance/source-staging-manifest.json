@@ -1,32 +1,142 @@
 {
   "repository": "QSMS",
-  "upstream_head": "197875b8055c03100340005b68601c3e2925c853",
+  "sdk_reference": "QSMSE",
+  "scope": "current public source and shared tests",
   "files": [
     {
+      "path": "Source/QSMS/QSMS.vcxproj",
+      "sha256": "375fdd9280830ac329e011e3dbcd445835aa5586d274b9e711df74b0215786b5",
+      "bytes": 9869
+    },
+    {
+      "path": "Source/QSMS/QSMS.vcxproj.filters",
+      "sha256": "31863b7c8bfdda19468b3ca169382d1aa15a1ba5ad61d6532363ad48d0bb8ac3",
+      "bytes": 2394
+    },
+    {
       "path": "Source/QSMS/client.c",
-      "size": 68428,
-      "sha256": "8a1f082fcd6e98229d851a4d58dddbd4494b3e37195d096493ced4605e0934c7"
+      "sha256": "8a1f082fcd6e98229d851a4d58dddbd4494b3e37195d096493ced4605e0934c7",
+      "bytes": 68428
+    },
+    {
+      "path": "Source/QSMS/client.h",
+      "sha256": "5db77a265f5c16762fc34fe0e35f827fd052e83eb9527828dd12052486ae47a9",
+      "bytes": 11234
+    },
+    {
+      "path": "Source/QSMS/connections.c",
+      "sha256": "1f058be58fc59095c25a073f5080e426eed42ffdd22a773d9797052911baad7b",
+      "bytes": 12760
+    },
+    {
+      "path": "Source/QSMS/connections.h",
+      "sha256": "b7df18261ed1d7d9bd61272aa7818ae8bcdeb3d276fc1ee3945089f479cc0a74",
+      "bytes": 8726
+    },
+    {
+      "path": "Source/QSMS/doxymain.h",
+      "sha256": "72961728434280b2be5eb72b9c661bb99ed25ea2b1870ae2e0bb2d902ed509d9",
+      "bytes": 7311
+    },
+    {
+      "path": "Source/QSMS/kex.c",
+      "sha256": "d567f1d07633e6de22f361eedd6231563acf25482c0ffb87512b4239978eac6a",
+      "bytes": 42135
+    },
+    {
+      "path": "Source/QSMS/kex.h",
+      "sha256": "8ed13570fb468cce57b12621c81af4fa09a8c6c9febf1aea77de44e22248ca90",
+      "bytes": 8126
+    },
+    {
+      "path": "Source/QSMS/logger.c",
+      "sha256": "5025f589280cf8e048108ebf2419153f6eb68ea426d4573f198aaa4edb1f5bcb",
+      "bytes": 8818
+    },
+    {
+      "path": "Source/QSMS/logger.h",
+      "sha256": "bff005da97287ab3befe972cd8f5b1a7215d91ced23259c775ce284f0a77c085",
+      "bytes": 8130
+    },
+    {
+      "path": "Source/QSMS/private_profile.h",
+      "sha256": "0924eb1fdc68657bf61b5903504f5cdca913fa1a373742f9b8df562e0b4798a2",
+      "bytes": 18486
     },
     {
       "path": "Source/QSMS/qsms.c",
-      "size": 40140,
-      "sha256": "fa271eb2de5a5e676f3b11f7f72224fdbd87ac2fefa0bea6f9bb9bda1f8b183a"
+      "sha256": "1bc36b4dff7807212d81ed4630f797566ab592ba92789411a19297b2c92bd9b6",
+      "bytes": 40176
+    },
+    {
+      "path": "Source/QSMS/qsms.h",
+      "sha256": "b6c8f58f6e79a8c6935723f7b3b0e0cb16d2829c6eb5447bcc00af4b69635fcb",
+      "bytes": 41751
+    },
+    {
+      "path": "Source/QSMS/qsmscommon.h",
+      "sha256": "4ee2bb9297c11f09a4321812e2cf3da01000884eaa3258b613a27b6a95bd3c06",
+      "bytes": 4566
     },
     {
       "path": "Source/QSMS/ratchet_sync.h",
-      "size": 12835,
-      "sha256": "fd631205f4d41a354e36b55b323ea42fffe461e1ef8319226439749adb76167e"
+      "sha256": "adb37eaa860da7363e92abdb5c92da14a628a99f74077f8880a6b2f697513b27",
+      "bytes": 13087
     },
     {
       "path": "Source/QSMS/server.c",
-      "size": 23965,
-      "sha256": "129e2a49a29b7a61c1ee9c04e7111bab8f291eeca1a029216536be505290eb91"
+      "sha256": "129e2a49a29b7a61c1ee9c04e7111bab8f291eeca1a029216536be505290eb91",
+      "bytes": 23965
+    },
+    {
+      "path": "Source/QSMS/server.h",
+      "sha256": "30401882023611a315af7ed7d7a3da16d3d34c57589380977c63bded1ce796db",
+      "bytes": 7356
     },
     {
       "path": "Source/QSMS/transport.h",
-      "size": 5152,
-      "sha256": "bec13fa766fa581ab296646c3a21093b6b2010b2d4de45b0f7caf4c5893730bc"
+      "sha256": "bec13fa766fa581ab296646c3a21093b6b2010b2d4de45b0f7caf4c5893730bc",
+      "bytes": 5152
+    },
+    {
+      "path": "Tests/Harness/qsms-legacy.c",
+      "sha256": "30b838a07ad5cb4afb996147583a75f6cc2ad72da53d895e8f3558f8efe59193",
+      "bytes": 3338
+    },
+    {
+      "path": "Tests/Harness/qsms-profile.c",
+      "sha256": "561d7e0307c510ee5e99083431737a6889e1c05ddd81d66842b12aa0a6ffd197",
+      "bytes": 5961
+    },
+    {
+      "path": "Tests/Harness/qsms-sync.c",
+      "sha256": "b1f6e8be56f5495a893579a6a0cdf75fd71d14c4a1cc096795a05f87f18017bf",
+      "bytes": 34209
+    },
+    {
+      "path": "Tests/Harness/qsms-synchronized.c",
+      "sha256": "b1f6e8be56f5495a893579a6a0cdf75fd71d14c4a1cc096795a05f87f18017bf",
+      "bytes": 34209
+    },
+    {
+      "path": "Tests/README.md",
+      "sha256": "6dc23bdc8f3bae144ee62b544dc602d3e019fef9a1bc62815767851d5aa028ee",
+      "bytes": 1527
+    },
+    {
+      "path": "Tests/build-qsc-linux.sh",
+      "sha256": "cc275ed3b408f39e052a3d288bbf7ea1b74358cee93cba803f333920bc72b9cf",
+      "bytes": 890
+    },
+    {
+      "path": "Tests/qsc-source-list.txt",
+      "sha256": "b45344d20cb6f4b508c257e9fcf048ef1cbe03f5c1ec143a82cab996470f3708",
+      "bytes": 2291
+    },
+    {
+      "path": "Tests/run-native.py",
+      "sha256": "72d5e5dd6c770eb494fd87a4924e1b61f9e75ba9040ac899b8a5b18df2a15840",
+      "bytes": 8432
     }
-  ],
-  "note": "Not published to GitHub; private source still carries existing research/evaluation notice and is not commercial-release authorized. Source files were copied verbatim from supplied checkpoints; repo paths mapped to Source/."
+  ]
 }

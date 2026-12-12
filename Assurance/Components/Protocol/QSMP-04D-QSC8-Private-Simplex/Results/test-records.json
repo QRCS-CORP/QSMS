@@ -1,0 +1,749 @@
+{
+  "source_campaign": "QSMP-04D-QSC8-Private-Simplex",
+  "records": [
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0007",
+      "result": "pass",
+      "reported_label": "crossed symmetric ratchet requests and binary exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0008",
+      "result": "pass",
+      "reported_label": "automatic synchronized ratchets across two epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 8,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0009",
+      "result": "pass",
+      "reported_label": "legacy ratchet sender rejected without sequence mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0010",
+      "result": "pass",
+      "reported_label": "malformed authenticated-control record fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 10,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0011",
+      "result": "pass",
+      "reported_label": "native IPv4 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 11,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0012",
+      "result": "pass",
+      "reported_label": "native IPv6 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 12,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0013",
+      "result": "pass",
+      "reported_label": "simultaneous authenticated multi-client server sessions and synchronized ratchets",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 13,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0014",
+      "result": "pass",
+      "reported_label": "post-drain application send rejected without state mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 14,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0015",
+      "result": "pass",
+      "reported_label": "authenticated wrong-epoch control rejected and terminated",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 15,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0016",
+      "result": "pass",
+      "reported_label": "expired ratchet transaction fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 16,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended1-run-0017",
+      "result": "pass",
+      "reported_label": "wrong and expired credentials rejected before socket mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended1-run.log",
+      "line": 17,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0007",
+      "result": "pass",
+      "reported_label": "crossed symmetric ratchet requests and binary exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0008",
+      "result": "pass",
+      "reported_label": "automatic synchronized ratchets across two epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 8,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0009",
+      "result": "pass",
+      "reported_label": "legacy ratchet sender rejected without sequence mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0010",
+      "result": "pass",
+      "reported_label": "malformed authenticated-control record fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 10,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0011",
+      "result": "pass",
+      "reported_label": "native IPv4 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 11,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0012",
+      "result": "pass",
+      "reported_label": "native IPv6 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 12,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0013",
+      "result": "pass",
+      "reported_label": "simultaneous authenticated multi-client server sessions and synchronized ratchets",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 13,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0014",
+      "result": "pass",
+      "reported_label": "post-drain application send rejected without state mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 14,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0015",
+      "result": "pass",
+      "reported_label": "authenticated wrong-epoch control rejected and terminated",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 15,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0016",
+      "result": "pass",
+      "reported_label": "expired ratchet transaction fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 16,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended12-run-0017",
+      "result": "pass",
+      "reported_label": "wrong and expired credentials rejected before socket mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended12-run.log",
+      "line": 17,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0007",
+      "result": "pass",
+      "reported_label": "crossed symmetric ratchet requests and binary exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0008",
+      "result": "pass",
+      "reported_label": "automatic synchronized ratchets across two epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 8,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0009",
+      "result": "pass",
+      "reported_label": "legacy ratchet sender rejected without sequence mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0010",
+      "result": "pass",
+      "reported_label": "malformed authenticated-control record fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 10,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0011",
+      "result": "pass",
+      "reported_label": "native IPv4 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 11,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0012",
+      "result": "pass",
+      "reported_label": "native IPv6 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 12,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0013",
+      "result": "pass",
+      "reported_label": "simultaneous authenticated multi-client server sessions and synchronized ratchets",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 13,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0014",
+      "result": "pass",
+      "reported_label": "post-drain application send rejected without state mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 14,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0015",
+      "result": "pass",
+      "reported_label": "authenticated wrong-epoch control rejected and terminated",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 15,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0016",
+      "result": "pass",
+      "reported_label": "expired ratchet transaction fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 16,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-extended6-run-0017",
+      "result": "pass",
+      "reported_label": "wrong and expired credentials rejected before socket mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-extended6-run.log",
+      "line": 17,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private1-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private1-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private1-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private1-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private1-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private1-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private1-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private1-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private1-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private1-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private10-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private10-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private10-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private10-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private10-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private10-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private10-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private10-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private10-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private10-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private11-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private11-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private11-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private11-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private11-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private11-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private11-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private11-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private11-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private11-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private12-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private12-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private12-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private12-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private12-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private12-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private12-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private12-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private12-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private12-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private2-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private2-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private2-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private2-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private2-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private2-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private2-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private2-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private2-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private2-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private3-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private3-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private3-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private3-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private3-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private3-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private3-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private3-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private3-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private3-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private4-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private4-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private4-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private4-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private4-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private4-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private4-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private4-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private4-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private4-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private5-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private5-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private5-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private5-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private5-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private5-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private5-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private5-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private5-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private5-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private6-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private6-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private6-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private6-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private6-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private6-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private6-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private6-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private6-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private6-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private7-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private7-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private7-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private7-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private7-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private7-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private7-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private7-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private7-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private7-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private8-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private8-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private8-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private8-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private8-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private8-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private8-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private8-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private8-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private8-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private9-run-0003",
+      "result": "pass",
+      "reported_label": "native in-memory KEX, native-length KEM shared secret",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private9-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private9-run-0004",
+      "result": "pass",
+      "reported_label": "encoded public verification key",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private9-run.log",
+      "line": 4,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private9-run-0005",
+      "result": "pass",
+      "reported_label": "exact-size guarded private credential roundtrip",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private9-run.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private9-run-0007",
+      "result": "pass",
+      "reported_label": "authenticated IPv4 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private9-run.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex-qsms-private9-run-0009",
+      "result": "pass",
+      "reported_label": "authenticated IPv6 TCP handshake, binary exchange and confirmed symmetric rekey",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/Results/qsms-private9-run.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    }
+  ]
+}

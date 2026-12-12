@@ -1,48 +1,45 @@
-# QSMS Assurance | Implementation and design evidence
+# QSMS Assurance
 
-**[Repository overview](../README.md)** · **[Test runner](../Tests/README.md)** · **[Evidence index](index.json)** · **[Qualification gates](applicability.json)**
+This is the temporary, auditable engineering-assurance catalogue for **QSMS** (public protocol proof of concept). It is not a FIPS validation, formal protocol security proof, release authorization or certification.
 
-This root-level catalogue documents the reproducible **engineering evidence** for the QSMS public proof of concept. It separates *implementation correctness evidence* (executed test records, failure handling, runtime tooling) from *design assurance* (protocol specification, transcript/ratchet correctness arguments and formal models). A source-matched test result is evidence for its measured implementation, **not a substitute for a security proof, FIPS validation or release authorization**.
+**[Public/SDK common-source policy and profile assurance](SHARED-CORE.md).**
 
-## Current source-matched Linux campaign
+## Navigation
 
-| Measurement | Executed scope | Status |
-|---|---|---|
-| QSMS native tests | 12 completed GCC groups | Executed |
-| ASan/UBSan/LSan | 12 completed protocol-instrumented groups | Executed |
-| Clang native checks | 12 representative linked groups | Executed |
+- [Machine-readable evidence index](index.json)
+- [Claims and provenance](claims.json)
+- [Applicability and open gates](applicability.json)
+- [Dependency boundaries](dependency-map.json)
+- [File integrity register](SHA256SUMS)
+- [Protocol implementation and test campaigns](Components/Protocol/README.md)
 
-The results above were recorded for the **staged source and uploaded `QSC(8).zip`**, on Linux x86-64 scalar builds. The tests linked QSC without complete dependency sanitizer instrumentation. Historical or interrupted runs remain in their respective campaign folders; they do not contribute to the current completed totals. The individual logs, commands, selected parameters and SHA-256 identities are recorded in the linked evidence.
+## Evidence boundaries
 
-## Explore the evidence
+The retained files are **original source and log excerpts from actual prior QSMP development campaigns**, not new executions on GitHub. Entries identify their original source archives and the exact scope of each historical run. Rebuild and rerun against an immutable GitHub commit before publishing current-commit acceptance claims.
 
-| Index | Questions answered |
-|---|---|
-| [Protocol evidence catalogue](Components/Protocol/README.md) | Which test campaigns were run, with which harnesses, and what was actually observed? |
-| [Current Linux source-matched runs](Components/Protocol/QSMP-Current-Linux-QSC8/README.md) | Which tests were re-executed against QSC(8) and the staged source? |
-| [Original campaign: QSMP-04B-Restoration](Components/Protocol/QSMP-04B-Restoration/README.md) | What implementation behavior was tested in the referenced development stage? |
-| [Original campaign: QSMP-04D-Public-Baseline](Components/Protocol/QSMP-04D-Public-Baseline/README.md) | Which earlier behavior or baseline is covered, and where are its original logs? |
-| [Machine-readable test index](index.json) | Campaign files, execution categories and test provenance |
-| [Claims register](claims.json) | Evidence-supported implementation claims and qualification boundaries |
-| [Applicability and open gates](applicability.json) | Platforms, ISA paths, dependency instrumentation and release work not established |
-| [Dependency map](dependency-map.json) | What was linked to what and what was outside instrumentation scope? |
-| [SHA-256 file register](SHA256SUMS) | Integrity of the recorded evidence files |
+**No QSTP qualification tests are counted as QSMP evidence.** QSTP may be linked separately as dependency or process precedent only.
 
-## Implemented vs. formal assurance
+## New current-source local qualification
 
-**Implementation evidence** includes key exchange, credential verification/serialization, authenticated IPv4/IPv6 loops, binary messages, ratchet epochs, corrupted-control rejection, and the applicable signature/KEM profile cases. Check the named campaign record: not every case or instrumentation mode was executed for every variant.
+[**QSMP current-source Linux execution evidence**](Components/Protocol/QSMP-Current-Linux-QSC8/README.md) records newly executed tests, original output, exact staged source and QSC identities and unclosed release gates. GCC: **12** named groups; protocol-instrumented sanitizer: **12**; representative Clang: **12**. The counts refer to distinct execution configurations, not new security claims.
 
-**Design assurance** remains a distinct workstream: reconcile authenticated wire-profile identifiers, symmetric/asymmetric epoch barriers, transcript/key derivation and fragmentation with the authoritative protocol specification and formal model. Do not interpret the published historical formal PDFs as verification of subsequent wire revisions without new correspondence evidence.
+## Full cryptographic profile inventory
 
-## Reproduce and extend
+The same 12 FrodoKEM-SHAKE/HQC KEM/signature combinations as QSMSE are available in this **public** implementation. [Historical candidate results](Components/Protocol/QSMP-04D-QSC8-Private-Simplex/README.md) and [fresh public-profile results](Components/Protocol/QSMP-Public-Profile-Parity/README.md) remain separate sources.
 
-1. Use [Tests/README.md](../Tests/README.md) to reconstruct the recorded source + QSC dependency and obtain the supported runner invocation.
-2. Inspect the linked campaign's `Harness/`, `Runners/`, `Results/` and `Provenance/` files before comparing a new run with a historical result.
-3. Record the Git commit or complete source digest, dependency revision, toolchain, CPU/ISA, flags, build and run exit codes, and exact PASS/FAIL output.
-4. Retain incomplete, timed-out or failed attempts with a distinct disposition. Never promote compile-only, no-test CTest, or a log without a verified exit code to a passing runtime test.
+## Current status
 
-## Known acceptance gaps
+- [QSMP-04B-Restoration](Components/Protocol/QSMP-04B-Restoration/README.md): 11/11 synchronized tests, 11/11 ASan+UBSan+LSan; legacy 1/1 — executed_linux_scope.
+- [QSMP-04D-Public-Baseline](Components/Protocol/QSMP-04D-Public-Baseline/README.md): 2/2 targeted Simplex baseline groups — executed_linux_scope.
 
-The current catalogue does **not** establish full Windows/MSVC qualification, ARM/macOS or other ISA configurations, all combinations under sanitizer/TSan/fuzzing, cross-host operation, complete instrumented QSC behavior, machine-code constant-time assurance, a new formal proof for the synchronized wire profile, or final SDK ABI and language-wrapper acceptance. These gates must be closed by separate evidence.
+## Interpretation and qualification gaps
 
-**Scope separation:** The public {n if n in ('QSMS','QSMD') else 'QSMP'} evidence is for the QSMP protocol. QSTP is a different protocol and its tests must not be counted here. Private FrodoKEM/HQC profiles are *not* qualified merely by the public baseline tests. Public and commercial licensing remain separate.
+Results are counted in their original units (test groups, configurations or compiler syntax checks). They must not be summed as independent cryptographic claims. Historical source and dependency hashes are in the archived manifests. In particular, ASan/UBSan/LSan instrumentation on the protocol and fixtures does not imply instrumentation of the linked QSC library. Windows/MSVC, ARM/macOS, alternate hardware ISA, full concurrency, runtime API/ABI, formal protocol model and publication acceptance remain open unless individually identified as executed.
+
+## Reproduction
+
+Use the `Runners/` and `Harness/` files inside each campaign; reconstruct their indicated workspaces with the **exact archived sources and `QSC(8).zip`**. The provided runner scripts originally operated on an isolated flat `QSMS/` or `QSMD/` tree beside `QSC/`. A GitHub CI runner must explicitly create that workspace before using these scripts. Do not treat `ctest` with no discovered tests as qualification.
+
+## Governance
+
+Preserve original logs and manifests, record SHA-256 and verified GitHub commit identities, and upgrade the catalogue incrementally. Only reviewed and source-matched results may be promoted from provisional staging to release assurance. The project repository's license governs public research use; private commercial license terms must be separately authorized and must not be replaced with QRCS-PREL by assumption.

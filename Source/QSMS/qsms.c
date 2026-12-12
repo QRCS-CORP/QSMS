@@ -61,7 +61,7 @@
 
 #if defined(QSMS_RATCHET_SYNC_INTEGRATION)
 #include "ratchet_sync.h"
-#if !defined(QSMS_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024)
+#if !defined(QSMS_PRIVATE_PROFILE) && (!defined(QSMS_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024))
 #error The synchronized Simplex revision is restricted to the ML-DSA-87/ML-KEM-1024 profile.
 #endif
 const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE] = QSMS_SYNC_PROFILE;
