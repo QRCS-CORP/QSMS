@@ -1,0 +1,6 @@
+{
+  "protocol_product": "QSMS",
+  "required_dependency": "QSC(8).zip",
+  "dependency_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "note": "QSC cryptographic-library evidence is not reproduced or claimed as QSMP protocol qualification. QSTP is a distinct protocol and its results are not attributed to QSMP."
+}

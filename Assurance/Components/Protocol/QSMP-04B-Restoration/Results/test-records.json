@@ -1,0 +1,189 @@
+{
+  "source_campaign": "QSMP-04B-Restoration",
+  "records": [
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0003",
+      "result": "pass",
+      "reported_label": "crossed symmetric ratchet requests and binary exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0005",
+      "result": "pass",
+      "reported_label": "automatic synchronized ratchets across two epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 5,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0006",
+      "result": "pass",
+      "reported_label": "legacy ratchet sender rejected without sequence mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 6,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0007",
+      "result": "pass",
+      "reported_label": "malformed authenticated-control record fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0009",
+      "result": "pass",
+      "reported_label": "native IPv4 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0011",
+      "result": "pass",
+      "reported_label": "native IPv6 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 11,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0013",
+      "result": "pass",
+      "reported_label": "simultaneous authenticated multi-client server sessions and synchronized ratchets",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 13,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0014",
+      "result": "pass",
+      "reported_label": "post-drain application send rejected without state mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 14,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0015",
+      "result": "pass",
+      "reported_label": "authenticated wrong-epoch control rejected and terminated",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 15,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0016",
+      "result": "pass",
+      "reported_label": "expired ratchet transaction fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 16,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-full-test-result-0017",
+      "result": "pass",
+      "reported_label": "wrong and expired credentials rejected before socket mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+      "line": 17,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0007",
+      "result": "pass",
+      "reported_label": "crossed symmetric ratchet requests and binary exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 7,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0008",
+      "result": "pass",
+      "reported_label": "automatic synchronized ratchets across two epochs",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 8,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0009",
+      "result": "pass",
+      "reported_label": "legacy ratchet sender rejected without sequence mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 9,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0010",
+      "result": "pass",
+      "reported_label": "malformed authenticated-control record fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 10,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0011",
+      "result": "pass",
+      "reported_label": "native IPv4 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 11,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0012",
+      "result": "pass",
+      "reported_label": "native IPv6 TCP handshake, binary traffic and confirmed ratchet",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 12,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0013",
+      "result": "pass",
+      "reported_label": "simultaneous authenticated multi-client server sessions and synchronized ratchets",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 13,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0014",
+      "result": "pass",
+      "reported_label": "post-drain application send rejected without state mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 14,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0015",
+      "result": "pass",
+      "reported_label": "authenticated wrong-epoch control rejected and terminated",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 15,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0016",
+      "result": "pass",
+      "reported_label": "expired ratchet transaction fails closed",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 16,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-asan-ubsan-lsan-result-0017",
+      "result": "pass",
+      "reported_label": "wrong and expired credentials rejected before socket mutation",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+      "line": 17,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04B-Restoration-legacy-kex-result-0002",
+      "result": "pass",
+      "reported_label": "legacy Simplex full in-memory key exchange and establishment verification",
+      "original_log": "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/legacy-kex-result.log",
+      "line": 2,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    }
+  ]
+}

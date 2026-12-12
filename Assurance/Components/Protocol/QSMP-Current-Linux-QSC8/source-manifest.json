@@ -1,0 +1,34 @@
+{
+  "record_type": "source_staging_manifest",
+  "generation_utc": "2026-12-12T02:05:55+00:00",
+  "product": "QSMS",
+  "source_tree_sha256": "36a9d288cb4ca1ecd61a13e1f5f2190ddcdd55852bfd09e7b715d9869475eaac",
+  "source_files_sha256": {
+    "Source/QSMS/client.c": "8a1f082fcd6e98229d851a4d58dddbd4494b3e37195d096493ced4605e0934c7",
+    "Source/QSMS/client.h": "5db77a265f5c16762fc34fe0e35f827fd052e83eb9527828dd12052486ae47a9",
+    "Source/QSMS/connections.c": "1f058be58fc59095c25a073f5080e426eed42ffdd22a773d9797052911baad7b",
+    "Source/QSMS/connections.h": "b7df18261ed1d7d9bd61272aa7818ae8bcdeb3d276fc1ee3945089f479cc0a74",
+    "Source/QSMS/doxymain.h": "72961728434280b2be5eb72b9c661bb99ed25ea2b1870ae2e0bb2d902ed509d9",
+    "Source/QSMS/kex.c": "d567f1d07633e6de22f361eedd6231563acf25482c0ffb87512b4239978eac6a",
+    "Source/QSMS/kex.h": "8ed13570fb468cce57b12621c81af4fa09a8c6c9febf1aea77de44e22248ca90",
+    "Source/QSMS/logger.c": "5025f589280cf8e048108ebf2419153f6eb68ea426d4573f198aaa4edb1f5bcb",
+    "Source/QSMS/logger.h": "bff005da97287ab3befe972cd8f5b1a7215d91ced23259c775ce284f0a77c085",
+    "Source/QSMS/qsms.c": "fa271eb2de5a5e676f3b11f7f72224fdbd87ac2fefa0bea6f9bb9bda1f8b183a",
+    "Source/QSMS/qsms.h": "4d87bafcfe9e2a867248d42f5d605fd8fd0a290fc84fa64a156c4fc3b23c0a11",
+    "Source/QSMS/qsmscommon.h": "4ee2bb9297c11f09a4321812e2cf3da01000884eaa3258b613a27b6a95bd3c06",
+    "Source/QSMS/ratchet_sync.h": "fd631205f4d41a354e36b55b323ea42fffe461e1ef8319226439749adb76167e",
+    "Source/QSMS/server.c": "129e2a49a29b7a61c1ee9c04e7111bab8f291eeca1a029216536be505290eb91",
+    "Source/QSMS/server.h": "30401882023611a315af7ed7d7a3da16d3d34c57589380977c63bded1ce796db",
+    "Source/QSMS/transport.h": "bec13fa766fa581ab296646c3a21093b6b2010b2d4de45b0f7caf4c5893730bc"
+  },
+  "QSC_8_archive_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "QSC_static_library_sha256": "0687c5f4e850c5610c1ae1cbb1d119c47d8d290e8386a6261e2021ec414021e1",
+  "environment": {
+    "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+    "clang": "clang version 17.0.0 (https://github.com/swiftlang/llvm-project.git 10999b6d034fe318f3d56c83bddb6572593a8bb0)"
+  },
+  "git_commit_for_staged_source": null,
+  "note": "Source is staged from uploaded archives and current restoration, not claimed to match a committed GitHub tree."
+}

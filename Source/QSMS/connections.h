@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMS_CONNECTIONS_H
+/*! \brief QSMS connections header inclusion guard. */
 #define QSMS_CONNECTIONS_H
 
 #include "qsmscommon.h"
@@ -60,8 +61,8 @@
  * \brief The server connection collection.
  *
  * \details
- * This header defines a set of internal functions for managing the QSTP connection collection.
- * The connection collection is an array or list of QSTP connection state objects that represent
+ * This header defines a set of internal functions for managing the QSMS connection collection.
+ * The connection collection is an array or list of QSMS connection state objects that represent
  * active or available network connections. These functions provide mechanisms to:
  *
  * - Check the active status of a connection at a given index.
@@ -106,11 +107,11 @@ size_t qsms_connections_available(void);
  *
  * \details
  * This function locates and returns the connection state object corresponding to the provided instance number.
- * The instance number uniquely identifies a connection within the collection.
+ * The identifier denotes a pool slot; lookup does not extend its lifetime.
  *
  * \param instance: The unique instance number associated with a connection.
  *
- * \return Returns a pointer to the QSTP connection state if found; otherwise, returns NULL.
+ * \return Returns a pointer to the QSMS connection state if found; otherwise, returns NULL.
  */
 qsms_connection_state* qsms_connections_get(uint32_t instance);
 
@@ -119,9 +120,7 @@ qsms_connection_state* qsms_connections_get(uint32_t instance);
  *
  * \details
  * This function initializes the connection collection by creating an initial set of connection state objects.
- * The \a count parameter specifies the number of connection states to create initially (must be at least one),
- * and the \a maximum parameter defines the maximum capacity of the collection. The maximum must be greater than
- * or equal to the count.
+ * The count is fixed at initialization and must be between one and QSMS_CONNECTIONS_MAX.
  *
  * \param count: The maximum number of connection states the collection can hold.
  *
@@ -133,7 +132,7 @@ bool qsms_connections_initialize(size_t count);
  * \brief Erase all connection states in the collection.
  *
  * \details
- * This function clears all entries in the connection collection, marking each state as inactive.
+ * This function clears all entries in the connection collection, retaining active receiver-owned slots.
  * It does not dispose of the collection itself, but resets its contents so that they may be reused.
  */
 void qsms_connections_clear(void);
@@ -143,7 +142,7 @@ void qsms_connections_clear(void);
  *
  * \details
  * This function releases all resources allocated for the connections collection and resets its state.
- * It should be called when the collection is no longer needed.
+ * Disposal is a no-op until all active slots have been released.
  */
 void qsms_connections_dispose(void);
 
@@ -167,7 +166,7 @@ bool qsms_connections_full(void);
  *
  * \param index: The index of the connection state within the collection.
  *
- * \return Returns a pointer to the QSTP connection state, or NULL if the index is invalid.
+ * \return Returns a pointer to the QSMS connection state, or NULL if the index is invalid.
  */
 qsms_connection_state* qsms_connections_index(size_t index);
 
@@ -175,10 +174,10 @@ qsms_connection_state* qsms_connections_index(size_t index);
  * \brief Get the next available connection state.
  *
  * \details
- * This function searches the connection collection for the next available (inactive) connection state
- * and returns a pointer to it. If all connection states are active, the function returns NULL.
+ * This function reserves the next inactive slot. The caller owns the reservation until it is released.
+ * If all slots are active, the function returns NULL.
  *
- * \return Returns a pointer to the next available QSTP connection state, or NULL if none are available.
+ * \return Returns a pointer to the next available QSMS connection state, or NULL if none are available.
  */
 qsms_connection_state* qsms_connections_next(void);
 
@@ -186,8 +185,8 @@ qsms_connection_state* qsms_connections_next(void);
  * \brief Reset a connection state in the collection.
  *
  * \details
- * This function resets the connection state identified by the given instance number. Resetting a connection
- * typically clears its data and marks it as inactive so that the slot can be reused.
+ * This function resets only the inactive slot identified by the given instance number.
+ * Active receiver-owned slots are left unchanged.
  *
  * \param instance: The unique instance number of the connection to reset.
  */

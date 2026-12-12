@@ -1,0 +1,47 @@
+name: Native Assurance (Linux)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Source/**'
+      - 'Tests/**'
+      - 'Assurance/**'
+      - '.github/workflows/native-assurance.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-scalar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout protocol sources
+        uses: actions/checkout@v4
+      - name: Checkout pinned QSC dependency
+        uses: actions/checkout@v4
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: dependency/QSC
+      - name: Build QSC from exact source inventory
+        run: bash Tests/build-qsc-linux.sh dependency/QSC/Source/QSC build/qsc gcc
+      - name: Build and execute protocol tests
+        run: >-
+          python3 Tests/run-native.py
+          --repo .
+          --qsc-include dependency/QSC/Source/QSC
+          --qsc-library build/qsc/libqsc8.a
+          --out build/native-assurance
+          --profiles representative
+      - name: Retain full execution records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-assurance-${{ github.run_id }}
+          path: build/native-assurance/
+          retention-days: 30

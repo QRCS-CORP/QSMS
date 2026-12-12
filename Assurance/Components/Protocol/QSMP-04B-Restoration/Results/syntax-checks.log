@@ -1,0 +1,4 @@
+gcc default: PASS
+gcc sync: PASS
+clang default: PASS
+clang sync: PASS

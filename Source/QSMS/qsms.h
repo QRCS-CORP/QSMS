@@ -50,75 +50,40 @@
  */
 
 #ifndef QSMS_H
+/*! \brief QSMS public header inclusion guard. */
 #define QSMS_H
 
 #include "rcs.h"
 #include "sha3.h"
 
-/**
-* \file qsmp.h
-* \brief QSMS support header
-* Common defined parameters and functions of the qsmp client and server implementations.
-* 
-* Note:
-* These definitions determine the asymmetric protocol set used by QSMS.
-* The individual parameter sets for each cipher and signature scheme,
-* can be configured in the QSC libraries common.h file.
-* For maximum security, I recommend the McElice/SPHINCS+ set.
-* For a balance of performance and security, the Dilithium/Kyber,
-* or Dilithium/McEliece sets are recommended.
-* 
-* Parameter Sets:
-* Kyber-S1, Dilithium-S1
-* Kyber-S3, Dilithium-S3
-* Kyber-S5, Dilithium-S5
-* Kyber-S6, Dilithium-S5
-* McEliece-S1, Dilithium-S1
-* McEliece-S3, Dilithium-S3
-* McEliece-S5, Dilithium-S5
-* McEliece-S6, Dilithium-S5
-* McEliece-S7, Dilithium-S5
-* McEliece-S1, Sphincs-S1(f,s)
-* McEliece-S3, Sphincs-S3(f,s)
-* McEliece-S5, Sphincs-S5(f,s)
-* McEliece-S6, Sphincs-S5(f,s)
-* McEliece-S7, Sphincs-S6(f,s)
-* 
-* Recommended:
-* Kyber-S5, Dilithium-S5
-* Kyber-S6, Dilithium-S5
-* McEliece-S5, Dilithium-S5
-* McEliece-S5, Sphincs-S5(f,s)
-* 
-* The parameter sets used by QSMS are selected in the QSC library in the 
-* libraries common.h file. Settings are at library defaults, however, a true 512-bit
-* security system can be acheived by selecting the McEliece/SPHINCS+ parameter in QSMS
-* and setting SPHINCS+ to one of the 512-bit options in the QSC library.
+/*! \file qsms.h
+* \brief QSMS protocol configuration, records and public operations.
+* \details Define at most one QSMS_CONFIG_* selector for every translation unit.
+* If none is defined, the historical Dilithium/Kyber selector is used.
+* Compile QSC and the protocol with matching asymmetric parameter selections and ISA.
+* The compatibility interfaces retain historical algorithm names; transmitted identifiers
+* are not interchangeable with other protocol versions or cryptographic parameter sets.
+* The current QSC rejects the former McEliece 348864 selection. Experimental and alternate
+* profiles require independent qualification. Large McEliece keys require stack and frame
+* capacity qualification before deployment.
 */
 
-/*!
-* \def QSMS_CONFIG_DILITHIUM_KYBER
-* \brief Sets the asymmetric cryptographic primitive-set to Dilithium/Kyber.
+/*! \def QSMS_CONFIG_DILITHIUM_KYBER
+* \brief Select the QSC Dilithium/ML-DSA and Kyber/ML-KEM compatibility interfaces (default).
 */
-#define QSMS_CONFIG_DILITHIUM_KYBER
+/*! \def QSMS_CONFIG_DILITHIUM_MCELIECE
+* \brief Select the QSC Dilithium/ML-DSA and Classic McEliece interfaces.
+*/
+/*! \def QSMS_CONFIG_SPHINCS_MCELIECE
+* \brief Select the QSC SPHINCS+/SLH-DSA and Classic McEliece compatibility interfaces.
+*/
+#if (defined(QSMS_CONFIG_DILITHIUM_KYBER) + defined(QSMS_CONFIG_DILITHIUM_MCELIECE) + defined(QSMS_CONFIG_SPHINCS_MCELIECE)) > 1
+#	error "Select exactly one QSMS cryptographic profile."
+#endif
 
-///*!
-//* \def QSMS_CONFIG_DILITHIUM_MCELIECE
-//* \brief Sets the asymmetric cryptographic primitive-set to Dilithium/McEliece.
-//*/
-//#define QSMS_CONFIG_DILITHIUM_MCELIECE
-
-///*!
-//* \def QSMS_CONFIG_SPHINCS_MCELIECE
-//* \brief Sets the asymmetric cryptographic primitive-set to Sphincs+/McEliece.
-//*/
-//#define QSMS_CONFIG_SPHINCS_MCELIECE
-
-/** \cond DOXYGEN_NO_DOCUMENT */
-#if (!defined(QSMS_CONFIG_DILITHIUM_KYBER) && !defined(QSMS_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMS_CONFIG_SPHINCS_MCELIECE))
+#if !defined(QSMS_CONFIG_DILITHIUM_KYBER) && !defined(QSMS_CONFIG_DILITHIUM_MCELIECE) && !defined(QSMS_CONFIG_SPHINCS_MCELIECE)
 #	define QSMS_CONFIG_DILITHIUM_KYBER
 #endif
-/** \endcond DOXYGEN_NO_DOCUMENT */
 
 #include "qsmscommon.h"
 #include "socketbase.h"
@@ -136,15 +101,34 @@
 #	error Invalid parameter set!
 #endif
 
+/* The compatibility interfaces must have exactly one selected parameter set. */
+#if defined(QSMS_CONFIG_DILITHIUM_KYBER) || defined(QSMS_CONFIG_DILITHIUM_MCELIECE)
+#	if (defined(QSC_DILITHIUM_S1P44) + defined(QSC_DILITHIUM_S3P65) + defined(QSC_DILITHIUM_S5P87)) != 1
+#		error "Select exactly one QSC Dilithium compatibility parameter set."
+#	endif
+#endif
+
+#if defined(QSMS_CONFIG_DILITHIUM_KYBER)
+#	if (defined(QSC_KYBER_S1K2P512) + defined(QSC_KYBER_S3K3P768) + defined(QSC_KYBER_S5K4P1024) + defined(QSC_KYBER_S6K5P1280)) != 1
+#		error "Select exactly one QSC Kyber compatibility parameter set."
+#	endif
+#endif
+
+#if defined(QSMS_CONFIG_SPHINCS_MCELIECE)
+#	if (defined(QSC_SPHINCSPLUS_S1S128SHAKERS) + defined(QSC_SPHINCSPLUS_S3S192SHAKERS) + defined(QSC_SPHINCSPLUS_S5S256SHAKERS) + defined(QSC_SPHINCSPLUS_S6S512SHAKERS)) != 1
+#		error "Select exactly one QSC SPHINCS+ compatibility parameter set."
+#	endif
+#endif
+
 /*!
 * \def QSMS_ASYMMETRIC_RATCHET
-* \brief Enable the asymmetric ratchet option
+* \brief Legacy feature selection; Simplex has no public asymmetric ratchet operation.
 */
 #define QSMS_ASYMMETRIC_RATCHET
 
 /*!
 * \def QSMS_CONFIG_SIZE
-* \brief The size of the protocol configuration string
+* \brief Fixed byte width of the historical protocol configuration identifier
 */
 #define QSMS_CONFIG_SIZE 34U
 
@@ -355,6 +339,7 @@
 #define QSMS_MESSAGE_MAX 0x10000UL
 
 /** \cond DOXYGEN_NO_DOCUMENT */
+/*! \brief Historical fixed-width wire profile identifier for the selected Simplex suite. */
 extern const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE];
 /** \endcond DOXYGEN_NO_DOCUMENT */
 
@@ -703,7 +688,7 @@ typedef enum qsms_configuration
 	qsms_configuration_none = 0x00U,				/*!< No configuration was specified */
 	qsms_configuration_sphincs_mceliece = 0x01U,	/*!< The Sphincs+ and McEliece configuration */
 	qsms_configuration_dilithium_kyber = 0x02U,		/*!< The Dilithium and Kyber configuration */
-	qsms_configuration_dilithium_mceliece = 0x03U,	/*!< The Dilithium and Kyber configuration */
+	qsms_configuration_dilithium_mceliece = 0x03U,	/*!< The Dilithium and McEliece configuration */
 	qsms_configuration_dilithium_ntru = 0x04U,		/*!< The Dilithium and NTRU configuration */
 	qsms_configuration_falcon_kyber = 0x05U,		/*!< The Falcon and Kyber configuration */
 	qsms_configuration_falcon_mceliece = 0x06U,		/*!< The Falcon and McEliece configuration */
@@ -809,8 +794,8 @@ typedef enum qsms_flags
 */
 QSMS_EXPORT_API typedef struct qsms_asymmetric_cipher_keypair
 {
-	uint8_t* prikey;
-	uint8_t* pubkey;
+	uint8_t* prikey; /*!< Private key storage of QSMS_ASYMMETRIC_PRIVATE_KEY_SIZE bytes; ownership is caller-defined. */
+	uint8_t* pubkey; /*!< Public key storage of QSMS_ASYMMETRIC_PUBLIC_KEY_SIZE bytes; ownership is caller-defined. */
 } qsms_asymmetric_cipher_keypair;
 
 /*!
@@ -819,8 +804,8 @@ QSMS_EXPORT_API typedef struct qsms_asymmetric_cipher_keypair
 */
 QSMS_EXPORT_API typedef struct qsms_asymmetric_signature_keypair
 {
-	uint8_t* sigkey;
-	uint8_t* verkey;
+	uint8_t* sigkey; /*!< Signing key storage of QSMS_ASYMMETRIC_SIGNING_KEY_SIZE bytes; ownership is caller-defined. */
+	uint8_t* verkey; /*!< Verification key storage of QSMS_ASYMMETRIC_VERIFY_KEY_SIZE bytes; ownership is caller-defined. */
 } qsms_asymmetric_signature_keypair;
 
 /*!
@@ -830,10 +815,10 @@ QSMS_EXPORT_API typedef struct qsms_asymmetric_signature_keypair
 QSMS_EXPORT_API typedef struct qsms_network_packet
 {
 	uint8_t flag;									/*!< The packet flag */
-	uint32_t msglen;								/*!< The packets message length */
+	uint32_t msglen;								/*!< The packet payload length in bytes */
 	uint64_t sequence;								/*!< The packet sequence number */
 	uint64_t utctime;								/*!< The UTC time the packet was created in seconds */
-	uint8_t* pmessage;								/*!< A pointer to the packets message buffer */
+	uint8_t* pmessage;								/*!< Borrowed caller-managed payload buffer; capacity is external to this structure. */
 } qsms_network_packet;
 
 /*!
@@ -884,6 +869,7 @@ QSMS_EXPORT_API typedef struct qsms_connection_state
 * \param cns: A pointer to the connection state structure
 * \param err: The error message
 * \param notify: Notify the remote host connection is closing
+* \warning Owner-only operation: no concurrent socket, cipher or callback use is permitted.
 */
 QSMS_EXPORT_API void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool notify);
 
@@ -943,7 +929,8 @@ QSMS_EXPORT_API qsms_errors qsms_header_validate(qsms_connection_state* cns, con
 *
 * \param pubkey: The public key, distributed to clients
 * \param prikey: The private key, a secret key known only by the server
-* \param keyid: [const] The key identity string
+* \param keyid: [const] Readable QSMS_KEYID_SIZE-byte key identity.
+* \warning On cryptographic generation failure, both output records are cleared. A zero expiration indicates failure.
 */
 QSMS_EXPORT_API void qsms_generate_keypair(qsms_client_verification_key* pubkey, qsms_server_signature_key* prikey, const uint8_t* keyid);
 
@@ -990,7 +977,8 @@ QSMS_EXPORT_API void qsms_log_write(qsms_messages emsg, const char* msg);
 /*!
 * \brief Clear a packet's state
 *
-* \param packet: A pointer to the packet structure
+* \param packet: Caller-owned packet; pmessage must cover msglen writable bytes.
+* \note Erases payload and resets header without freeing the payload.
 */
 QSMS_EXPORT_API void qsms_packet_clear(qsms_network_packet* packet);
 
@@ -1003,6 +991,7 @@ QSMS_EXPORT_API void qsms_packet_clear(qsms_network_packet* packet);
 * \param packetin: [const] A pointer to the input packet structure
 *
 * \return: Returns the function error state
+* \warning The caller must provide accessible packet payload bytes and sufficient plaintext capacity; this legacy API cannot verify actual extents.
 */
 QSMS_EXPORT_API qsms_errors qsms_packet_decrypt(qsms_connection_state* cns, uint8_t* message, size_t* msglen, const qsms_network_packet* packetin);
 
@@ -1015,6 +1004,7 @@ QSMS_EXPORT_API qsms_errors qsms_packet_decrypt(qsms_connection_state* cns, uint
 * \param msglen: The length of the message array
 *
 * \return: Returns the function error state
+* \warning The caller must provide payload capacity for msglen plus the authentication tag. A transform failure invalidates the session.
 */
 QSMS_EXPORT_API qsms_errors qsms_packet_encrypt(qsms_connection_state* cns, qsms_network_packet* packetout, const uint8_t* message, size_t msglen);
 
@@ -1029,8 +1019,8 @@ QSMS_EXPORT_API void qsms_packet_error_message(qsms_network_packet* packet, qsms
 /*!
 * \brief Deserialize a byte array to a packet header
 *
-* \param packet: [const] The header byte array to deserialize
-* \param header: A pointer to the packet structure
+* \param header: [const] Readable QSMS_HEADER_SIZE-byte header.
+* \param packet: Caller-owned destination packet; payload pointer is retained.
 */
 QSMS_EXPORT_API void qsms_packet_header_deserialize(const uint8_t* header, qsms_network_packet* packet);
 
@@ -1038,7 +1028,7 @@ QSMS_EXPORT_API void qsms_packet_header_deserialize(const uint8_t* header, qsms_
 * \brief Serialize a packet header to a byte array
 *
 * \param packet: [const] A pointer to the packet structure to serialize
-* \param header: The header byte array
+* \param header: Caller-owned writable QSMS_HEADER_SIZE-byte header.
 */
 QSMS_EXPORT_API void qsms_packet_header_serialize(const qsms_network_packet* packet, uint8_t* header);
 
@@ -1054,15 +1044,15 @@ QSMS_EXPORT_API void qsms_packet_set_utc_time(qsms_network_packet* packet);
 *
 * \param packet: [const] A pointer to a network packet
 *
-* \return Returns true if the packet was received within the valid-time threhold
+* \return Returns true if the packet was received within the valid-time threshold
 */
 QSMS_EXPORT_API bool qsms_packet_time_valid(const qsms_network_packet* packet);
 
 /*!
 * \brief Serialize a packet to a byte array
 *
-* \param packet: [const] The header byte array to deserialize
-* \param pstream: A pointer to the packet structure
+* \param packet: [const] Input packet with msglen accessible payload bytes.
+* \param pstream: Caller-owned output of at least QSMS_HEADER_SIZE + packet->msglen bytes.
 * 
 * \return Returns the size of the byte stream
 */
@@ -1085,6 +1075,8 @@ QSMS_EXPORT_API bool qsms_public_key_compare(const qsms_client_verification_key*
 * \param enck: [const] The input encoded key
 *
 * \return: Returns true for success
+* \param enclen: Accessible encoded bytes, optionally including a trailing NUL.
+* \note The destination is unchanged on failure.
 */
 QSMS_EXPORT_API bool qsms_public_key_decode(qsms_client_verification_key* pubk, const char* enck, size_t enclen);
 
@@ -1096,6 +1088,7 @@ QSMS_EXPORT_API bool qsms_public_key_decode(qsms_client_verification_key* pubk, 
 * \param pubk: [const] A pointer to the public key structure
 *
 * \return: Returns the encoded string length
+* \note The destination capacity must be at least the value returned by qsms_public_key_encoding_size(). Returns zero on failure.
 */
 QSMS_EXPORT_API size_t qsms_public_key_encode(char* enck, size_t enclen, const qsms_client_verification_key* pubk);
 
@@ -1110,14 +1103,16 @@ QSMS_EXPORT_API size_t qsms_public_key_encoding_size(void);
 * \brief Decode a secret signature key structure and copy to an array
 *
 * \param kset: A pointer to the output server key structure
-* \param serk: [const] The input encoded secret key string
+* \param serk: [const] Readable QSMS_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Raw secret serialization is not encrypted or authenticated.
 */
 QSMS_EXPORT_API void qsms_signature_key_deserialize(qsms_server_signature_key* kset, const uint8_t* serk);
 
 /*!
 * \brief Encode a secret key structure and copy to a string
 *
-* \param serk: The output encoded public key string
+* \param serk: Writable QSMS_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Caller must protect and erase the serialized secret record.
 * \param kset: [const] A pointer to the secret server key structure
 */
 QSMS_EXPORT_API void qsms_signature_key_serialize(uint8_t* serk, const qsms_server_signature_key* kset);
@@ -1127,6 +1122,7 @@ QSMS_EXPORT_API void qsms_signature_key_serialize(uint8_t* serk, const qsms_serv
 *
 * \param pstream: [const] The header byte array to deserialize
 * \param packet: A pointer to the packet structure
+* \warning Legacy API: caller must provide a complete accessible header and payload, and sufficient packet payload capacity.
 */
 QSMS_EXPORT_API void qsms_stream_to_packet(const uint8_t* pstream, qsms_network_packet* packet);
 

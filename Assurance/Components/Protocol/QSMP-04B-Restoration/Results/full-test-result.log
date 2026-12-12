@@ -1,0 +1,18 @@
+QSMS-04B synchronized ratchet: Linux socketpair qualification
+MANUAL diagnostics: a=0/1 e=1 sent=1 bad=0, b=0/1 e=1 sent=2 bad=0
+PASS: crossed symmetric ratchet requests and binary exchange
+AUTO diagnostics: a=0/2 e=2 sent=2, b=0/2 e=2 sent=2
+PASS: automatic synchronized ratchets across two epochs
+PASS: legacy ratchet sender rejected without sequence mutation
+PASS: malformed authenticated-control record fails closed
+TCP family=2: initiator=0/1 epoch=1 responder=0/1 epoch=1
+PASS: native IPv4 TCP handshake, binary traffic and confirmed ratchet
+TCP family=10: initiator=0/1 epoch=1 responder=0/1 epoch=1
+PASS: native IPv6 TCP handshake, binary traffic and confirmed ratchet
+MULTI diagnostics: server=0 clients=22,0 confirmed=1,1 server completed=2
+PASS: simultaneous authenticated multi-client server sessions and synchronized ratchets
+PASS: post-drain application send rejected without state mutation
+PASS: authenticated wrong-epoch control rejected and terminated
+PASS: expired ratchet transaction fails closed
+PASS: wrong and expired credentials rejected before socket mutation
+Summary: 11 PASS / 0 FAIL

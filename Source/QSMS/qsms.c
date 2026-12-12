@@ -1,3 +1,54 @@
+/* 2021-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
 #include "qsms.h"
 #include "logger.h"
 #include "async.h"
@@ -8,6 +59,13 @@
 #include "stringutils.h"
 #include "timestamp.h"
 
+#if defined(QSMS_RATCHET_SYNC_INTEGRATION)
+#include "ratchet_sync.h"
+#if !defined(QSMS_CONFIG_DILITHIUM_KYBER) || !defined(QSC_DILITHIUM_S5P87) || !defined(QSC_KYBER_S5K4P1024)
+#error The synchronized Simplex revision is restricted to the ML-DSA-87/ML-KEM-1024 profile.
+#endif
+const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE] = QSMS_SYNC_PROFILE;
+#else
 #if defined(QSMS_CONFIG_DILITHIUM_KYBER)
 #	if defined(QSC_DILITHIUM_S1P44) && defined(QSC_KYBER_S1K2P512)
 const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE] = "dilithium-s1_kyber-s1_sha3_rcs256";
@@ -49,6 +107,7 @@ const char QSMS_CONFIG_STRING[QSMS_CONFIG_SIZE] = "sphincs+-s5s_mceliece-s7_sha3
 #		error Invalid parameter set!
 #	endif
 #endif
+#endif /* QSMS_RATCHET_SYNC_INTEGRATION */
 
 const char QSMS_ERROR_STRINGS[QSMS_ERROR_STRING_DEPTH][QSMS_ERROR_STRING_WIDTH] =
 {
@@ -106,6 +165,13 @@ const char QSMS_MESSAGE_STRINGS[QSMS_MESSAGE_STRING_DEPTH][QSMS_MESSAGE_STRING_W
 	"The host received a symmetric ratchet request"
 };
 
+/*!
+* \brief Close the network connection between hosts
+*
+* \param cns: A pointer to the connection state structure
+* \param err: The error message
+* \param notify: Notify the remote host connection is closing
+*/
 void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool notify)
 {
 	QSMS_ASSERT(cns != NULL);
@@ -114,7 +180,7 @@ void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool not
 	{
 		if (qsc_socket_is_connected(&cns->target) == true)
 		{
-			if (notify == true)
+			if (notify == true && cns->txseq != UINT64_MAX)
 			{
 				qsms_network_packet resp = { 0U };
 
@@ -140,19 +206,23 @@ void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool not
 					/* add the header to aad */
 					qsc_rcs_set_associated(&cns->txcpr, spct, QSMS_HEADER_SIZE);
 					/* encrypt the message */
-					qsc_rcs_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg));
-					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
+					if (qsc_rcs_transform(&cns->txcpr, resp.pmessage, pmsg, sizeof(pmsg)) == true)
+					{
+						qsc_socket_send_all(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
+					}
 				}
 				else
 				{
 					/* pre-established phase */
 					uint8_t spct[QSMS_HEADER_SIZE + 1U] = { 0U };
 
+					resp.msglen = QSMS_ERROR_MESSAGE_SIZE;
+					resp.sequence = QSMS_ERROR_SEQUENCE;
+
 					qsms_packet_header_serialize(&resp, spct);
 					spct[QSMS_HEADER_SIZE] = (uint8_t)err;
 					/* send the message */
-					qsc_socket_send(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
+					qsc_socket_send_all(&cns->target, spct, sizeof(spct), qsc_socket_send_flag_none);
 				}
 			}
 
@@ -163,6 +233,15 @@ void qsms_connection_close(qsms_connection_state* cns, qsms_errors err, bool not
 	}
 }
 
+/*!
+ * \brief Decrypt an error message.
+ *
+ * \param cns A pointer to the QSMS connection state structure.
+ * \param message [const] The serialized error packet.
+ * \param merr A pointer to an \c qsms_errors error value.
+ *
+ * \return Returns true if the message was decrypted successfully, false on failure.
+ */
 bool qsms_decrypt_error_message(qsms_errors* merr, qsms_connection_state* cns, const uint8_t* message)
 {
 	QSMS_ASSERT(merr != NULL);
@@ -180,19 +259,19 @@ bool qsms_decrypt_error_message(qsms_errors* merr, qsms_connection_state* cns, c
 	res = false;
 	err = qsms_error_invalid_input;
 
-	if (cns->exflag == qsms_flag_session_established)
+	if (merr != NULL && cns != NULL && message != NULL && cns->exflag == qsms_flag_session_established)
 	{
 		qsms_packet_header_deserialize(message, &pkt);
 		emsg = message + QSMS_HEADER_SIZE;
 
 		if (cns != NULL && message != NULL)
 		{
-			if (pkt.sequence == cns->rxseq + 1U)
+			if (pkt.flag == qsms_flag_error_condition && cns->rxseq != UINT64_MAX && pkt.sequence == cns->rxseq + 1U)
 			{
 				/* anti-replay; verify the packet time */
 				if (qsms_packet_time_valid(&pkt) == true)
 				{
-					if (pkt.msglen > QSMS_SIMPLEX_MACTAG_SIZE)
+					if (pkt.msglen == QSMS_SIMPLEX_MACTAG_SIZE + 1U)
 					{
 						qsc_rcs_set_associated(&cns->rxcpr, message, QSMS_HEADER_SIZE);
 						mlen = pkt.msglen - QSMS_SIMPLEX_MACTAG_SIZE;
@@ -203,8 +282,12 @@ bool qsms_decrypt_error_message(qsms_errors* merr, qsms_connection_state* cns, c
 							if (qsc_rcs_transform(&cns->rxcpr, dmsg, emsg, mlen) == true)
 							{
 								cns->rxseq += 1;
-								err = (qsms_errors)dmsg[0U];
+								err = (dmsg[0U] < QSMS_ERROR_STRING_DEPTH) ? (qsms_errors)dmsg[0U] : qsms_error_invalid_request;
 								res = true;
+							}
+							else
+							{
+								cns->exflag = qsms_flag_none;
 							}
 						}
 					}
@@ -213,11 +296,19 @@ bool qsms_decrypt_error_message(qsms_errors* merr, qsms_connection_state* cns, c
 		}
 	}
 
-	*merr = err;
+	if (merr != NULL)
+	{
+		*merr = err;
+	}
 
 	return res;
 }
 
+/*!
+* \brief Reset the connection state
+*
+* \param cns: A pointer to the connection state structure
+*/
 void qsms_connection_state_dispose(qsms_connection_state* cns)
 {
 	QSMS_ASSERT(cns != NULL);
@@ -227,6 +318,7 @@ void qsms_connection_state_dispose(qsms_connection_state* cns)
 		qsc_rcs_dispose(&cns->rxcpr);
 		qsc_rcs_dispose(&cns->txcpr);
 		qsc_memutils_secure_erase((uint8_t*)&cns->target, sizeof(qsc_socket));
+		cns->target.connection = QSC_UNINITIALIZED_SOCKET;
 		qsc_memutils_secure_erase(&cns->rtcs, QSMS_SIMPLEX_SYMMETRIC_KEY_SIZE);
 		cns->rxseq = 0U;
 		cns->txseq = 0U;
@@ -236,6 +328,13 @@ void qsms_connection_state_dispose(qsms_connection_state* cns)
 	}
 }
 
+/*!
+* \brief Return a pointer to a string description of an error code
+*
+* \param error: The error type
+* 
+* \return Returns a pointer to an error string or NULL
+*/
 const char* qsms_error_to_string(qsms_errors error)
 {
 	const char* dsc;
@@ -250,6 +349,14 @@ const char* qsms_error_to_string(qsms_errors error)
 	return dsc;
 }
 
+/*!
+* \brief Populate a packet header and set the creation time
+*
+* \param packetout: A pointer to the output packet structure
+* \param flag: The packet flag
+* \param sequence: The packet sequence number
+* \param msglen: The length of the message array
+*/
 void qsms_header_create(qsms_network_packet* packetout, qsms_flags flag, uint64_t sequence, uint32_t msglen)
 {
 	QSMS_ASSERT(packetout != NULL);
@@ -264,6 +371,18 @@ void qsms_header_create(qsms_network_packet* packetout, qsms_flags flag, uint64_
 	}
 }
 
+/*!
+* \brief Validate a packet header and timestamp
+*
+* \param cns: A pointer to the connection state structure
+* \param packetin: A pointer to the input packet structure
+* \param kexflag: The packet flag
+* \param pktflag: The packet flag
+* \param sequence: The packet sequence number
+* \param msglen: The length of the message array
+*
+* \return: Returns the function error state
+*/
 qsms_errors qsms_header_validate(qsms_connection_state* cns, const qsms_network_packet* packetin, qsms_flags kexflag, qsms_flags pktflag, uint64_t sequence, uint32_t msglen)
 {
 	QSMS_ASSERT(cns != NULL);
@@ -277,7 +396,8 @@ qsms_errors qsms_header_validate(qsms_connection_state* cns, const qsms_network_
 	{
 		if (packetin->flag == qsms_flag_error_condition)
 		{
-			if (packetin->pmessage != NULL)
+			if (packetin->pmessage != NULL && packetin->msglen == QSMS_ERROR_MESSAGE_SIZE && packetin->sequence == QSMS_ERROR_SEQUENCE &&
+				packetin->pmessage[0U] != 0U && packetin->pmessage[0U] < QSMS_ERROR_STRING_DEPTH)
 			{
 				merr = (qsms_errors)packetin->pmessage[0U];
 			}
@@ -331,6 +451,14 @@ qsms_errors qsms_header_validate(qsms_connection_state* cns, const qsms_network_
 	return merr;
 }
 
+/*!
+* \brief Generate a QSMS key-pair; generates the public and private asymmetric signature keys.
+*
+* \param pubkey: The public key, distributed to clients
+* \param prikey: The private key, a secret key known only by the server
+* \param keyid: [const] The key identity string
+* \warning On cryptographic generation failure, both output records are cleared. A zero expiration indicates failure.
+*/
 void qsms_generate_keypair(qsms_client_verification_key* pubkey, qsms_server_signature_key* prikey, const uint8_t* keyid)
 {
 	QSMS_ASSERT(prikey != NULL);
@@ -347,7 +475,12 @@ void qsms_generate_keypair(qsms_client_verification_key* pubkey, qsms_server_sig
 		qsc_memutils_copy(prikey->keyid, keyid, QSMS_KEYID_SIZE);
 
 		/* generate the signature key-pair */
-		qsms_signature_generate_keypair(prikey->verkey, prikey->sigkey, qsc_acp_generate);
+		if (qsms_signature_generate_keypair(prikey->verkey, prikey->sigkey, qsc_acp_generate) == false)
+		{
+			qsc_memutils_secure_erase(prikey, sizeof(*prikey));
+			qsc_memutils_clear(pubkey, sizeof(*pubkey));
+			return;
+		}
 
 		/* copy the key expiration, config, key-id, and the signatures verification key, to the public key structure */
 		pubkey->expiration = prikey->expiration;
@@ -357,6 +490,13 @@ void qsms_generate_keypair(qsms_client_verification_key* pubkey, qsms_server_sig
 	}
 }
 
+/*!
+* \brief Get the error string description
+*
+* \param emsg: The message enumeration
+* 
+* \return Returns a pointer to the message string or NULL
+*/
 const char* qsms_get_error_description(qsms_messages emsg)
 {
 	const char* dsc;
@@ -371,6 +511,13 @@ const char* qsms_get_error_description(qsms_messages emsg)
 	return dsc;
 }
 
+/*!
+* \brief Log the message, socket error, and string description
+*
+* \param emsg: The message enumeration
+* \param err: The socket exception enumeration
+* \param msg: [const] The message string
+*/
 void qsms_log_error(qsms_messages emsg, qsc_socket_exceptions err, const char* msg)
 {
 	QSMS_ASSERT(msg != NULL);
@@ -408,6 +555,11 @@ void qsms_log_error(qsms_messages emsg, qsc_socket_exceptions err, const char* m
 	}
 }
 
+/*!
+* \brief Log a message
+*
+* \param emsg: The message enumeration
+*/
 void qsms_log_message(qsms_messages emsg)
 {
 	const char* msg = qsms_get_error_description(emsg);
@@ -418,6 +570,11 @@ void qsms_log_message(qsms_messages emsg)
 	}
 }
 
+/*!
+* \brief Log a system error message
+*
+* \param err: The system error enumerator
+*/
 void qsms_log_system_error(qsms_errors err)
 {
 	char mtmp[QSMS_ERROR_STRING_WIDTH * 2U] = { 0 };
@@ -434,6 +591,12 @@ void qsms_log_system_error(qsms_errors err)
 	qsms_logger_write(mtmp);
 }
 
+/*!
+* \brief Log a message and description
+*
+* \param emsg: The message enumeration
+* \param msg: [const] The message string
+*/
 void qsms_log_write(qsms_messages emsg, const char* msg)
 {
 	QSMS_ASSERT(msg != NULL);
@@ -461,6 +624,12 @@ void qsms_log_write(qsms_messages emsg, const char* msg)
 	}
 }
 
+/*!
+* \brief Clear a packet's state
+*
+* \param packet: Caller-owned packet; pmessage must cover msglen writable bytes.
+* \note Erases payload and resets header without freeing the payload.
+*/
 void qsms_packet_clear(qsms_network_packet* packet)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -479,22 +648,32 @@ void qsms_packet_clear(qsms_network_packet* packet)
 	}
 }
 
+/*!
+* \brief Decrypt a message and copy it to the message output
+*
+* \param cns: A pointer to the connection state structure
+* \param message: The message output array
+* \param msglen: A pointer receiving the message length
+* \param packetin: [const] A pointer to the input packet structure
+*
+* \return: Returns the function error state
+* \warning The caller must provide accessible packet payload bytes and sufficient plaintext capacity; this legacy API cannot verify actual extents.
+*/
 qsms_errors qsms_packet_decrypt(qsms_connection_state* cns, uint8_t* message, size_t* msglen, const qsms_network_packet* packetin)
 {
-	QSMS_ASSERT(cns != NULL);
-	QSMS_ASSERT(packetin != NULL);
-	QSMS_ASSERT(message != NULL);
-	QSMS_ASSERT(msglen != NULL);
 
 	uint8_t hdr[QSMS_HEADER_SIZE] = { 0U };
 	qsms_errors qerr;
 
 	qerr = qsms_error_invalid_input;
-	*msglen = 0U;
-
-	if (cns != NULL && message != NULL && msglen != NULL && packetin != NULL)
+	if (msglen != NULL)
 	{
-		if (packetin->sequence == cns->rxseq + 1U)
+		*msglen = 0U;
+	}
+
+	if (cns != NULL && message != NULL && msglen != NULL && packetin != NULL && packetin->pmessage != NULL && packetin->msglen <= QSMS_MESSAGE_MAX)
+	{
+		if (packetin->flag == qsms_flag_encrypted_message && cns->rxseq != UINT64_MAX && packetin->sequence == cns->rxseq + 1U)
 		{
 			if (cns->exflag == qsms_flag_session_established)
 			{
@@ -517,6 +696,7 @@ qsms_errors qsms_packet_decrypt(qsms_connection_state* cns, uint8_t* message, si
 						else
 						{
 							*msglen = 0U;
+							cns->exflag = qsms_flag_none;
 							qerr = qsms_error_authentication_failure;
 						}
 					}
@@ -545,19 +725,27 @@ qsms_errors qsms_packet_decrypt(qsms_connection_state* cns, uint8_t* message, si
 	return qerr;
 }
 
+/*!
+* \brief Encrypt a message and build an output packet
+*
+* \param cns: A pointer to the connection state structure
+* \param packetout: A pointer to the output packet structure
+* \param message: [const] The input message array
+* \param msglen: The length of the message array
+*
+* \return: Returns the function error state
+* \warning The caller must provide payload capacity for msglen plus the authentication tag. A transform failure invalidates the session.
+*/
 qsms_errors qsms_packet_encrypt(qsms_connection_state* cns, qsms_network_packet* packetout, const uint8_t* message, size_t msglen)
 {
-	QSMS_ASSERT(cns != NULL);
-	QSMS_ASSERT(message != NULL);
-	QSMS_ASSERT(packetout != NULL);
 
 	qsms_errors qerr;
 
 	qerr = qsms_error_invalid_input;
 
-	if (cns != NULL && message != NULL && packetout != NULL)
+	if (cns != NULL && message != NULL && packetout != NULL && packetout->pmessage != NULL && msglen <= QSMS_MESSAGE_MAX - QSMS_SIMPLEX_MACTAG_SIZE && msglen != 0U)
 	{
-		if (cns->exflag == qsms_flag_session_established && msglen != 0)
+		if (cns->txseq != UINT64_MAX && cns->exflag == qsms_flag_session_established)
 		{
 			uint8_t hdr[QSMS_HEADER_SIZE] = { 0U };
 
@@ -569,9 +757,17 @@ qsms_errors qsms_packet_encrypt(qsms_connection_state* cns, qsms_network_packet*
 			qsms_packet_header_serialize(packetout, hdr);
 			qsc_rcs_set_associated(&cns->txcpr, hdr, QSMS_HEADER_SIZE);
 			/* encrypt the message */
-			(void)qsc_rcs_transform(&cns->txcpr, packetout->pmessage, message, msglen);
+			if (qsc_rcs_transform(&cns->txcpr, packetout->pmessage, message, msglen) == true)
+			{
+				qerr = qsms_error_none;
+			}
+			else
+			{
+				packetout->msglen = 0U;
+				cns->exflag = qsms_flag_none;
+				qerr = qsms_error_transmit_failure;
+			}
 
-			qerr = qsms_error_none;
 		}
 		else
 		{
@@ -582,6 +778,12 @@ qsms_errors qsms_packet_encrypt(qsms_connection_state* cns, qsms_network_packet*
 	return qerr;
 }
 
+/*!
+* \brief Populate a packet structure with an error message
+*
+* \param packet: A pointer to the packet structure
+* \param error: The error type
+*/
 void qsms_packet_error_message(qsms_network_packet* packet, qsms_errors error)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -596,6 +798,12 @@ void qsms_packet_error_message(qsms_network_packet* packet, qsms_errors error)
 	}
 }
 
+/*!
+* \brief Deserialize a byte array to a packet header
+*
+* \param header: [const] Readable QSMS_HEADER_SIZE-byte header.
+* \param packet: Caller-owned destination packet; payload pointer is retained.
+*/
 void qsms_packet_header_deserialize(const uint8_t* header, qsms_network_packet* packet)
 {
 	QSMS_ASSERT(header != NULL);
@@ -615,6 +823,12 @@ void qsms_packet_header_deserialize(const uint8_t* header, qsms_network_packet* 
 	}
 }
 
+/*!
+* \brief Serialize a packet header to a byte array
+*
+* \param packet: [const] A pointer to the packet structure to serialize
+* \param header: Caller-owned writable QSMS_HEADER_SIZE-byte header.
+*/
 void qsms_packet_header_serialize(const qsms_network_packet* packet, uint8_t* header)
 {
 	QSMS_ASSERT(header != NULL);
@@ -634,6 +848,11 @@ void qsms_packet_header_serialize(const qsms_network_packet* packet, uint8_t* he
 	}
 }
 
+/*!
+* \brief Sets the local UTC seconds time in the packet header
+*
+* \param packet: A pointer to a network packet
+*/
 void qsms_packet_set_utc_time(qsms_network_packet* packet)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -644,6 +863,13 @@ void qsms_packet_set_utc_time(qsms_network_packet* packet)
 	}
 }
 
+/*!
+* \brief Checks the local UTC seconds time against the packet sent time for validity within the packet time threshold
+*
+* \param packet: [const] A pointer to a network packet
+*
+* \return Returns true if the packet was received within the valid-time threshold
+*/
 bool qsms_packet_time_valid(const qsms_network_packet* packet)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -669,6 +895,14 @@ bool qsms_packet_time_valid(const qsms_network_packet* packet)
 	return res;
 }
 
+/*!
+* \brief Compares two public keys for equality
+*
+* \param a: [const] The first public key
+* \param b: [const] The second public key
+*
+* \return Returns true if the certificates are identical
+*/
 bool qsms_public_key_compare(const qsms_client_verification_key* a, const qsms_client_verification_key* b)
 {
 	QSMS_ASSERT(a != NULL);
@@ -695,66 +929,158 @@ bool qsms_public_key_compare(const qsms_client_verification_key* a, const qsms_c
 	return res;
 }
 
+/*! \brief Decodes a bounded legacy public credential without modifying the output on failure.
+* \param pubk: [ qsms_client_verification_key* ] Caller-owned destination.
+* \param enck: [const char*] Encoded credential, including an optional trailing NUL.
+* \param enclen: [size_t] Accessible input bytes.
+* \return [bool] True only for a complete record of the configured profile.
+*/
 bool qsms_public_key_decode(qsms_client_verification_key* pubk, const char* enck, size_t enclen)
 {
-	QSMS_ASSERT(pubk != NULL);
-	QSMS_ASSERT(enck != NULL);
-
-	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0 };
+	qsms_client_verification_key tmp = { 0U };
+	char dtm[QSC_TIMESTAMP_STRING_SIZE] = { 0U };
 	char* pvk;
 	size_t elen;
+	size_t i;
 	size_t spos;
 	size_t slen;
 	bool res;
 
 	res = false;
+	elen = qsms_public_key_encoding_size();
 
-	if (pubk != NULL && enck != NULL)
+	if (pubk == NULL || enck == NULL || enclen < elen - 2U || enclen > elen + 1U)
 	{
-		spos = sizeof(QSMS_PUBKEY_HEADER) - 1U;
-		++spos;
-
-		slen = sizeof(QSMS_PUBKEY_VERSION) - 1U;
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSMS_PUBKEY_CONFIG_PREFIX) - 1U;
-		slen = sizeof(QSMS_CONFIG_STRING) - 1U;
-
-		qsc_memutils_copy(pubk->config, enck + spos, slen);
-		spos += slen;
-		++spos;
-
-		spos += sizeof(QSMS_PUBKEY_KEYID_PREFIX) - 1U;
-		qsc_intutils_hex_to_bin(enck + spos, pubk->keyid, QSMS_KEYID_SIZE);
-		spos += (QSMS_KEYID_SIZE * 2U);
-		++spos;
-
-		spos += sizeof(QSMS_PUBKEY_EXPIRATION_PREFIX) - 1U;
-		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
-		qsc_memutils_copy(dtm, enck + spos, slen);
-		spos += QSC_TIMESTAMP_STRING_SIZE;
-		pubk->expiration = qsc_timestamp_datetime_to_seconds(dtm);
-
-		elen = qsc_encoding_base64_encoded_size(QSMS_ASYMMETRIC_VERIFY_KEY_SIZE);
-		pvk = qsc_memutils_malloc(elen);
-
-		if (pvk != NULL)
-		{
-			qsc_memutils_clear(pvk, elen);
-			elen = qsc_stringutils_remove_line_breaks(pvk, elen, enck + spos, enclen - spos);
-			res = qsc_encoding_base64_decode(pubk->verkey, QSMS_ASYMMETRIC_VERIFY_KEY_SIZE, pvk, elen);
-			qsc_memutils_alloc_free(pvk);
-		}
+		return false;
 	}
 
+	/* Legacy writers may include one terminating NUL in the stored extent. */
+	if (enck[enclen - 1U] == '\0')
+	{
+		--enclen;
+	}
+
+	/* The fixed prefix is fully inside the minimum accepted record extent. */
+	spos = 0U;
+	slen = sizeof(QSMS_PUBKEY_HEADER) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_HEADER, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMS_PUBKEY_VERSION) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_VERSION, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMS_PUBKEY_CONFIG_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_CONFIG_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	slen = sizeof(QSMS_CONFIG_STRING) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_CONFIG_STRING, slen) == false || enck[spos + slen] != '\n')
+	{
+		return false;
+	}
+	qsc_memutils_copy(tmp.config, QSMS_CONFIG_STRING, QSMS_CONFIG_SIZE);
+	spos += slen + 1U;
+	slen = sizeof(QSMS_PUBKEY_KEYID_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_KEYID_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	if (qsc_intutils_hex_to_bin_checked(enck + spos, QSMS_KEYID_SIZE * 2U, tmp.keyid, sizeof(tmp.keyid)) == false)
+	{
+		return false;
+	}
+	spos += QSMS_KEYID_SIZE * 2U;
+	if (enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+	slen = sizeof(QSMS_PUBKEY_EXPIRATION_PREFIX) - 1U;
+	if (qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_EXPIRATION_PREFIX, slen) == false)
+	{
+		return false;
+	}
+	spos += slen;
+	qsc_memutils_copy(dtm, enck + spos, sizeof(dtm) - 1U);
+	spos += sizeof(dtm) - 1U;
+	tmp.expiration = qsc_timestamp_datetime_to_seconds(dtm);
+	if (tmp.expiration == 0U || enck[spos] != '\n')
+	{
+		return false;
+	}
+	++spos;
+
+	elen = qsc_encoding_base64_encoded_size(QSMS_ASYMMETRIC_VERIFY_KEY_SIZE);
+	pvk = qsc_memutils_malloc(elen + 1U);
+	if (pvk != NULL)
+	{
+		/* Accept the legacy line wrapping and one optional blank line before the footer. */
+		for (i = 0U; i < elen && spos < enclen; ++i)
+		{
+			pvk[i] = enck[spos];
+			++spos;
+			if ((i + 1U) % QSMS_PUBKEY_LINE_LENGTH == 0U)
+			{
+				if (spos >= enclen || enck[spos] != '\n')
+				{
+					break;
+				}
+				++spos;
+			}
+		}
+		if (i == elen)
+		{
+			if (elen % QSMS_PUBKEY_LINE_LENGTH != 0U && spos < enclen && enck[spos] == '\n')
+			{
+				++spos;
+			}
+			if (spos < enclen && enck[spos] == '\n')
+			{
+				++spos;
+			}
+			slen = sizeof(QSMS_PUBKEY_FOOTER) - 1U;
+			if (enclen - spos == slen + 1U && enck[spos + slen] == '\n' &&
+				qsc_memutils_are_equal((const uint8_t*)enck + spos, (const uint8_t*)QSMS_PUBKEY_FOOTER, slen) == true &&
+				qsc_encoding_base64_decoded_size(pvk, elen) == QSMS_ASYMMETRIC_VERIFY_KEY_SIZE)
+			{
+				res = qsc_encoding_base64_decode(tmp.verkey, sizeof(tmp.verkey), pvk, elen);
+			}
+		}
+		qsc_memutils_alloc_free(pvk);
+	}
+	if (res == true)
+	{
+		*pubk = tmp;
+	}
 	return res;
 }
 
+/*! \brief Encodes the legacy public credential into a caller-owned bounded buffer.
+* \param enck: [char*] Destination of at least qsms_public_key_encoding_size() bytes.
+* \param enclen: [size_t] Accessible destination capacity.
+* \param pubk: [const qsms_client_verification_key*] Public credential.
+* \return [size_t] Bytes written, excluding optional NUL, or zero on failure.
+*/
 size_t qsms_public_key_encode(char* enck, size_t enclen, const qsms_client_verification_key* pubk)
 {
-	QSMS_ASSERT(enck != NULL);
-	QSMS_ASSERT(pubk != NULL);
 
 	char dtm[QSMS_TIMESTAMP_STRING_SIZE] = { 0 };
 	char hexid[(QSMS_KEYID_SIZE * 2U)] = { 0 };
@@ -765,8 +1091,25 @@ size_t qsms_public_key_encode(char* enck, size_t enclen, const qsms_client_verif
 
 	spos = 0U;
 
-	if (enck != NULL && pubk != NULL)
+	if (enck != NULL && pubk != NULL && enclen >= qsms_public_key_encoding_size() && pubk->expiration != 0U)
 	{
+		qsc_timestamp_seconds_to_datetime(pubk->expiration, dtm);
+		if (dtm[0U] == '\0')
+		{
+			return 0U;
+		}
+		elen = qsc_encoding_base64_encoded_size(QSMS_ASYMMETRIC_VERIFY_KEY_SIZE);
+		prvs = qsc_memutils_malloc(elen + 1U);
+		if (prvs == NULL)
+		{
+			return 0U;
+		}
+		if (qsc_encoding_base64_encode(prvs, elen + 1U, pubk->verkey, QSMS_ASYMMETRIC_VERIFY_KEY_SIZE) == false)
+		{
+			qsc_memutils_alloc_free(prvs);
+			return 0U;
+		}
+		qsc_memutils_clear(enck, qsms_public_key_encoding_size());
 		slen = sizeof(QSMS_PUBKEY_HEADER) - 1U;
 		qsc_memutils_copy(enck, QSMS_PUBKEY_HEADER, slen);
 		spos = slen;
@@ -801,24 +1144,14 @@ size_t qsms_public_key_encode(char* enck, size_t enclen, const qsms_client_verif
 		slen = sizeof(QSMS_PUBKEY_EXPIRATION_PREFIX) - 1U;
 		qsc_memutils_copy(enck + spos, QSMS_PUBKEY_EXPIRATION_PREFIX, slen);
 		spos += slen;
-		qsc_timestamp_seconds_to_datetime(pubk->expiration, dtm);
 		slen = QSC_TIMESTAMP_STRING_SIZE - 1U;
 		qsc_memutils_copy(enck + spos, dtm, slen);
 		spos += slen;
 		enck[spos] = '\n';
 		++spos;
 
-		slen = QSMS_ASYMMETRIC_VERIFY_KEY_SIZE;
-		elen = qsc_encoding_base64_encoded_size(slen);
-		prvs = qsc_memutils_malloc(elen);
-
-		if (prvs != NULL)
-		{
-			qsc_memutils_clear(prvs, elen);
-			qsc_encoding_base64_encode(prvs, elen, pubk->verkey, slen);
-			spos += qsc_stringutils_add_line_breaks(enck + spos, enclen - spos, QSMS_PUBKEY_LINE_LENGTH, prvs, elen);
-			qsc_memutils_alloc_free(prvs);
-		}
+		spos += qsc_stringutils_add_line_breaks(enck + spos, enclen - spos, QSMS_PUBKEY_LINE_LENGTH, prvs, elen);
+		qsc_memutils_alloc_free(prvs);
 
 		enck[spos] = '\n';
 		++spos;
@@ -832,6 +1165,11 @@ size_t qsms_public_key_encode(char* enck, size_t enclen, const qsms_client_verif
 	return spos;
 }
 
+/*!
+* \brief Get the key encoding string size
+*
+* \return Returns the size of the encoded string
+*/
 size_t qsms_public_key_encoding_size(void)
 {
 	size_t elen;
@@ -859,6 +1197,13 @@ size_t qsms_public_key_encoding_size(void)
 	return elen;
 }
 
+/*!
+* \brief Decode a secret signature key structure and copy to an array
+*
+* \param kset: A pointer to the output server key structure
+* \param serk: [const] Readable QSMS_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Raw secret serialization is not encrypted or authenticated.
+*/
 void qsms_signature_key_deserialize(qsms_server_signature_key* kset, const uint8_t* serk)
 {
 	QSMS_ASSERT(kset != NULL);
@@ -880,6 +1225,13 @@ void qsms_signature_key_deserialize(qsms_server_signature_key* kset, const uint8
 	}
 }
 
+/*!
+* \brief Encode a secret key structure and copy to a string
+*
+* \param serk: Writable QSMS_SIGNATURE_KEY_SERIALIZED_SIZE-byte secret record.
+* \warning Caller must protect and erase the serialized secret record.
+* \param kset: [const] A pointer to the secret server key structure
+*/
 void qsms_signature_key_serialize(uint8_t* serk, const qsms_server_signature_key* kset)
 {
 	QSMS_ASSERT(serk != NULL);
@@ -901,6 +1253,13 @@ void qsms_signature_key_serialize(uint8_t* serk, const qsms_server_signature_key
 	}
 }
 
+/*!
+* \brief Deserialize a byte array to a packet
+*
+* \param pstream: [const] The header byte array to deserialize
+* \param packet: A pointer to the packet structure
+* \warning Legacy API: caller must provide a complete accessible header and payload, and sufficient packet payload capacity.
+*/
 void qsms_stream_to_packet(const uint8_t* pstream, qsms_network_packet* packet)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -922,6 +1281,14 @@ void qsms_stream_to_packet(const uint8_t* pstream, qsms_network_packet* packet)
 	}
 }
 
+/*!
+* \brief Serialize a packet to a byte array
+*
+* \param packet: [const] Input packet with msglen accessible payload bytes.
+* \param pstream: Caller-owned output of at least QSMS_HEADER_SIZE + packet->msglen bytes.
+* 
+* \return Returns the size of the byte stream
+*/
 size_t qsms_packet_to_stream(const qsms_network_packet* packet, uint8_t* pstream)
 {
 	QSMS_ASSERT(packet != NULL);
@@ -950,6 +1317,11 @@ size_t qsms_packet_to_stream(const qsms_network_packet* packet, uint8_t* pstream
 }
 
 #if defined (QSMS_DEBUG_MODE)
+/*!
+* \brief Test the certificate encoding and decoding functions
+*
+* \return Returns true if the encoding tests succeed
+*/
 bool qsms_certificate_encoding_test(void)
 {
 	qsms_client_verification_key pcpy = { 0 };
@@ -961,7 +1333,10 @@ bool qsms_certificate_encoding_test(void)
 	bool res;
 
 	res = false;
-	qsc_acp_generate(keyid, sizeof(keyid));
+	if (qsc_acp_generate(keyid, sizeof(keyid)) == false)
+	{
+		return false;
+	}
 	qsms_generate_keypair(&pkey, &skey, keyid);
 
 	elen = qsms_public_key_encoding_size();
@@ -971,12 +1346,14 @@ bool qsms_certificate_encoding_test(void)
 	{
 		qsc_memutils_clear(enck, elen);
 
-		qsms_public_key_encode(enck, elen, &pkey);
-		qsms_public_key_decode(&pcpy, enck, elen);
-
-		res = qsms_public_key_compare(&pkey, &pcpy);
+		if (qsms_public_key_encode(enck, elen, &pkey) != 0U && qsms_public_key_decode(&pcpy, enck, elen) == true)
+		{
+			res = qsms_public_key_compare(&pkey, &pcpy);
+		}
 		qsc_memutils_alloc_free(enck);
 	}
+
+	qsc_memutils_secure_erase(&skey, sizeof(skey));
 
 	return res;
 }

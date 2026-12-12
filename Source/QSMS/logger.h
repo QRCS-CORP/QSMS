@@ -50,7 +50,13 @@
  */
 
 #ifndef QSMS_LOGGER_H
+/*! \brief QSMS logger header inclusion guard. */
 #define QSMS_LOGGER_H
+
+/*! \note Logging is process-wide. Initialize with NULL to retain an existing configuration or select the default.
+* Explicit disposal disables logging for all sessions until initialization. All operations are serialized;
+* callers must not rely on session-local log paths or call from asynchronous signal handlers.
+*/
 
 #include "qsmscommon.h"
 

@@ -1,0 +1,38 @@
+{
+  "schema": "qrcs-assurance-claims-staging",
+  "claims": [
+    {
+      "id": "QSMP-04B-Restoration",
+      "claim": "Historical targeted tests executed under recorded Linux configuration",
+      "result": "executed_linux_scope",
+      "scope": "public synchronized default profile; experimental opt-in, protocol/test objects instrumented; QSC not instrumented",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Provenance/README.md",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Provenance/manifest.json",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Harness/test-sync-QSMS.c",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Harness/test-legacy-QSMS.c",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Runners/run-linux-qualification.sh",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/legacy-kex-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/syntax-checks.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/invalid-profile-rejection.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/test-records.json"
+      ],
+      "acceptance": "review pending current-commit applicability"
+    },
+    {
+      "id": "QSMP-04D-Public-Baseline",
+      "claim": "Historical targeted tests executed under recorded Linux configuration",
+      "result": "executed_linux_scope",
+      "scope": "public legacy baseline; not full protocol regression",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Harness/qsms-baseline.c",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-build.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-run.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
+      ],
+      "acceptance": "review pending current-commit applicability"
+    }
+  ]
+}

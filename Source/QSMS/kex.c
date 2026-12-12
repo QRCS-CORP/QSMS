@@ -1,4 +1,56 @@
-﻿#include "kex.h"
+/* 2021-2026 Quantum Resistant Cryptographic Solutions Corporation
+ * All Rights Reserved.
+ *
+ * NOTICE:
+ * This software and all accompanying materials are the exclusive property of
+ * Quantum Resistant Cryptographic Solutions Corporation (QRCS). The intellectual
+ * and technical concepts contained herein are proprietary to QRCS and are
+ * protected under applicable Canadian, U.S., and international copyright,
+ * patent, and trade secret laws.
+ *
+ * CRYPTOGRAPHIC ALGORITHMS AND IMPLEMENTATIONS:
+ * - This software includes implementations of cryptographic primitives and
+ *   algorithms that are standardized or in the public domain, such as AES
+ *   and SHA-3, which are not proprietary to QRCS.
+ * - This software also includes cryptographic primitives, constructions, and
+ *   algorithms designed by QRCS, including but not limited to RCS, SCB, CSX, QMAC, and
+ *   related components, which are proprietary to QRCS.
+ * - All source code, implementations, protocol compositions, optimizations,
+ *   parameter selections, and engineering work contained in this software are
+ *   original works of QRCS and are protected under this license.
+ *
+ * LICENSE AND USE RESTRICTIONS:
+ * - This software is licensed under the Quantum Resistant Cryptographic Solutions
+ *   Public Research and Evaluation License (QRCS-PREL), 2025-2026.
+ * - Permission is granted solely for non-commercial evaluation, academic research,
+ *   cryptographic analysis, interoperability testing, and feasibility assessment.
+ * - Commercial use, production deployment, commercial redistribution, or
+ *   integration into products or services is strictly prohibited without a
+ *   separate written license agreement executed with QRCS.
+ * - Licensing and authorized distribution are solely at the discretion of QRCS.
+ *
+ * EXPERIMENTAL CRYPTOGRAPHY NOTICE:
+ * Portions of this software may include experimental, novel, or evolving
+ * cryptographic designs. Use of this software is entirely at the user's risk.
+ *
+ * DISCLAIMER:
+ * THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
+ * FOR A PARTICULAR PURPOSE, SECURITY, OR NON-INFRINGEMENT. QRCS DISCLAIMS ALL
+ * LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+ * ARISING FROM THE USE OR MISUSE OF THIS SOFTWARE.
+ *
+ * FULL LICENSE:
+ * This software is subject to the Quantum Resistant Cryptographic Solutions
+ * Public Research and Evaluation License (QRCS-PREL), 2025-2026. The complete license terms
+ * are provided in the accompanying LICENSE file or at https://www.qrcscorp.ca.
+ *
+ * Written by: John G. Underhill
+ * Contact: contact@qrcscorp.ca
+ */
+
+#include "kex.h"
+#include "transport.h"
 #include "acp.h"
 #include "encoding.h"
 #include "intutils.h"
@@ -10,18 +62,31 @@
 #include "timestamp.h"
 
 /** KEX-only receive timeout in milliseconds. */
+/*! \brief Legacy key exchange receive timeout in milliseconds. */
 #define QSMS_KEX_RECEIVE_TIMEOUT 30000
 
+/*! \brief Exact connect request message size in bytes. */
 #define KEX_CONNECT_REQUEST_MESSAGE_SIZE (QSMS_KEYID_SIZE + QSMS_CONFIG_SIZE)
+/*! \brief Exact connect request packet size in bytes. */
 #define KEX_CONNECT_REQUEST_PACKET_SIZE (QSMS_HEADER_SIZE + KEX_CONNECT_REQUEST_MESSAGE_SIZE)
+/*! \brief Exact connect response message size in bytes. */
 #define KEX_CONNECT_RESPONSE_MESSAGE_SIZE (QSMS_ASYMMETRIC_PUBLIC_KEY_SIZE + QSMS_SIMPLEX_HASH_SIZE + QSMS_ASYMMETRIC_SIGNATURE_SIZE)
+/*! \brief Exact connect response packet size in bytes. */
 #define KEX_CONNECT_RESPONSE_PACKET_SIZE (QSMS_HEADER_SIZE + KEX_CONNECT_RESPONSE_MESSAGE_SIZE)
 
+/*! \brief Exact exchange request message size in bytes. */
 #define KEX_EXCHANGE_REQUEST_MESSAGE_SIZE (QSMS_ASYMMETRIC_CIPHER_TEXT_SIZE)
+/*! \brief Exact exchange request packet size in bytes. */
 #define KEX_EXCHANGE_REQUEST_PACKET_SIZE (QSMS_HEADER_SIZE + KEX_EXCHANGE_REQUEST_MESSAGE_SIZE)
+/*! \brief Exact exchange response message size in bytes. */
 #define KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE (QSMS_SIMPLEX_HASH_SIZE + QSMS_SIMPLEX_MACTAG_SIZE)
+/*! \brief Exact exchange response packet size in bytes. */
 #define KEX_EXCHANGE_RESPONSE_PACKET_SIZE (QSMS_HEADER_SIZE + KEX_EXCHANGE_RESPONSE_MESSAGE_SIZE)
 
+/*! \brief Send a best-effort key exchange error on the connected socket.
+* \param sock: Borrowed connected socket.
+* \param error: Protocol error code.
+*/
 static void kex_send_network_error(const qsc_socket* sock, qsms_errors error)
 {
 	QSMS_ASSERT(sock != NULL);
@@ -34,10 +99,13 @@ static void kex_send_network_error(const qsc_socket* sock, qsms_errors error)
 		resp.pmessage = spct + QSMS_HEADER_SIZE;
 		qsms_packet_error_message(&resp, error);
 		qsms_packet_header_serialize(&resp, spct);
-		qsc_socket_send(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
+		qsc_socket_send_all(sock, spct, sizeof(spct), qsc_socket_send_flag_none);
 	}
 }
 
+/*! \brief Erase temporary initiator handshake material.
+* \param kcs: Exclusive writable handshake state.
+*/
 static void kex_simplex_client_reset(qsms_kex_simplex_client_state* kcs)
 {
 	QSMS_ASSERT(kcs != NULL);
@@ -51,6 +119,11 @@ static void kex_simplex_client_reset(qsms_kex_simplex_client_state* kcs)
 	}
 }
 
+/*! \brief Compare the intended server identity to the received identity.
+* \param keyid: Readable QSMS_KEYID_SIZE-byte expected identity.
+* \param message: Readable QSMS_KEYID_SIZE-byte received identity.
+* \return True when the identifiers match.
+*/
 static bool kex_simplex_server_keyid_verify(const uint8_t* keyid, const uint8_t* message)
 {
 	bool res;
@@ -60,6 +133,9 @@ static bool kex_simplex_server_keyid_verify(const uint8_t* keyid, const uint8_t*
 	return res;
 }
 
+/*! \brief Erase temporary responder handshake material.
+* \param kss: Exclusive writable handshake state.
+*/
 static void kex_simplex_server_reset(qsms_kex_simplex_server_state* kss)
 {
 	QSMS_ASSERT(kss != NULL);
@@ -119,6 +195,12 @@ sch := H(cfg || kid || pvk)
 The client sends the key identity string, and the configuration string to the server.
 C{ kid || cfg }-> S
 */
+/*! \brief Construct the initial connection request and transcript state.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsms_errors kex_simplex_client_connect_request(qsms_kex_simplex_client_state* kcs, qsms_connection_state* cns, qsms_network_packet* packetout)
 {
 	QSMS_ASSERT(kcs != NULL);
@@ -133,7 +215,7 @@ static qsms_errors kex_simplex_client_connect_request(qsms_kex_simplex_client_st
 	{
 		tm = qsc_timestamp_datetime_utc();
 
-		if (tm <= kcs->expiration)
+		if (tm != 0U && tm <= kcs->expiration)
 		{
 			/* copy the key-id and configuration string to the message */
 			qsc_memutils_copy(packetout->pmessage, kcs->keyid, QSMS_KEYID_SIZE);
@@ -151,6 +233,7 @@ static qsms_errors kex_simplex_client_connect_request(qsms_kex_simplex_client_st
 			qsc_sha3_update(&kstate, qsc_keccak_rate_256, kcs->verkey, QSMS_ASYMMETRIC_VERIFY_KEY_SIZE);
 			qsc_sha3_finalize(&kstate, qsc_keccak_rate_256, kcs->schash);
 
+			cns->receiver = false;
 			qerr = qsms_error_none;
 			cns->exflag = qsms_flag_connect_request;
 		}
@@ -186,6 +269,13 @@ cprtx(k1,n1)
 The client sends the cipher-text to the server.
 C{ cpt }-> S
 */
+/*! \brief Verify the responder exchange and construct the next key exchange request.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsms_errors kex_simplex_client_exchange_request(qsms_kex_simplex_client_state* kcs, qsms_connection_state* cns, const qsms_network_packet* packetin, qsms_network_packet* packetout)
 {
 	QSMS_ASSERT(kcs != NULL);
@@ -204,7 +294,7 @@ static qsms_errors kex_simplex_client_exchange_request(qsms_kex_simplex_client_s
 		mlen = QSMS_ASYMMETRIC_SIGNATURE_SIZE + QSMS_SIMPLEX_HASH_SIZE;
 
 		/* verify the asymmetric signature */
-		if (qsms_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->verkey) == true)
+		if (qsms_signature_verify(khash, &slen, packetin->pmessage, mlen, kcs->verkey) == true && slen == QSMS_SIMPLEX_HASH_SIZE)
 		{
 			qsc_keccak_state kstate = { 0 };
 			uint8_t phash[QSMS_SIMPLEX_HASH_SIZE] = { 0U };
@@ -234,7 +324,18 @@ static qsms_errors kex_simplex_client_exchange_request(qsms_kex_simplex_client_s
 				/* generate, and encapsulate the secret */
 
 				/* store the cipher-text in the message */
-				qsms_cipher_encapsulate(ssec, packetout->pmessage, pubk, qsc_acp_generate);
+				if (qsms_cipher_encapsulate(ssec, packetout->pmessage, pubk, qsc_acp_generate) == false)
+				{
+					qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+					qsc_memutils_secure_erase(&phash, sizeof(phash));
+					qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+					qsc_memutils_secure_erase(&ssec, sizeof(ssec));
+					qsc_memutils_secure_erase(&prnd, sizeof(prnd));
+					qsc_memutils_secure_erase(&khash, sizeof(khash));
+					cns->exflag = qsms_flag_none;
+					packetout->msglen = 0U;
+					return qsms_error_random_failure;
+				}
 
 				/* 3) transcript hash: sch = H(sch || cpt) */
 				qsc_sha3_initialize(&kstate);
@@ -314,6 +415,12 @@ If the flag is set to indicate an error state, the tunnel is torn down on both s
 otherwise the client tunnel is established and in an operational state.
 The client sets the operational state to session established, and is now ready to process data.
 */
+/*! \brief Verify the final authenticated key confirmation.
+* \param kcs: Borrowed initiator handshake state, writable unless const.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsms_errors kex_simplex_client_establish_verify(const qsms_kex_simplex_client_state* kcs, qsms_connection_state* cns, const qsms_network_packet* packetin)
 {
 	QSMS_ASSERT(kcs != NULL);
@@ -376,6 +483,13 @@ spkh := Ssk(pkh)
 The server sends a connect response message containing a signed hash of the public asymmetric encapsulation-key, and a copy of that key.
 S{ spkh || pk }-> C
 */
+/*! \brief Validate the initial request and construct the responder exchange.
+* \param kss: Borrowed writable responder handshake state.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
+*/
 static qsms_errors kex_simplex_server_connect_response(qsms_kex_simplex_server_state* kss, qsms_connection_state* cns, const qsms_network_packet* packetin, qsms_network_packet* packetout)
 {
 	QSMS_ASSERT(kss != NULL);
@@ -400,7 +514,7 @@ static qsms_errors kex_simplex_server_connect_response(qsms_kex_simplex_server_s
 			tm = qsc_timestamp_datetime_utc();
 
 			/* check the keys expiration date */
-			if (tm <= kss->expiration)
+			if (tm != 0U && tm <= kss->expiration)
 			{
 				/* get a copy of the configuration string */
 				qsc_memutils_copy(confs, (packetin->pmessage + QSMS_KEYID_SIZE), QSMS_CONFIG_SIZE);
@@ -425,7 +539,16 @@ static qsms_errors kex_simplex_server_connect_response(qsms_kex_simplex_server_s
 					qsc_memutils_clear(kss->prikey, QSMS_ASYMMETRIC_PRIVATE_KEY_SIZE);
 
 					/* generate the asymmetric encryption key-pair */
-					qsms_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate);
+					if (qsms_cipher_generate_keypair(kss->pubkey, kss->prikey, qsc_acp_generate) == false)
+					{
+						qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+						qsc_memutils_secure_erase(&phash, sizeof(phash));
+						qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+						qsc_memutils_secure_erase(&confs, sizeof(confs));
+						cns->exflag = qsms_flag_none;
+						packetout->msglen = 0U;
+						return qsms_error_random_failure;
+					}
 
 					/* assemble the connection-response packet */
 					qsms_header_create(packetout, qsms_flag_connect_response, cns->txseq, KEX_CONNECT_RESPONSE_MESSAGE_SIZE);
@@ -445,11 +568,21 @@ static qsms_errors kex_simplex_server_connect_response(qsms_kex_simplex_server_s
 
 					/* sign the hash and add it to the message */
 					mlen = 0U;
-					qsms_signature_sign(packetout->pmessage, &mlen, phash, QSMS_SIMPLEX_HASH_SIZE, kss->sigkey, qsc_acp_generate);
+					if (qsms_signature_sign(packetout->pmessage, &mlen, phash, QSMS_SIMPLEX_HASH_SIZE, kss->sigkey, qsc_acp_generate) == false || mlen != QSMS_ASYMMETRIC_SIGNATURE_SIZE + QSMS_SIMPLEX_HASH_SIZE)
+					{
+						qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+						qsc_memutils_secure_erase(&phash, sizeof(phash));
+						qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+						qsc_memutils_secure_erase(&confs, sizeof(confs));
+						cns->exflag = qsms_flag_none;
+						packetout->msglen = 0U;
+						return qsms_error_random_failure;
+					}
 
 					/* copy the public key to the message */
 					qsc_memutils_copy(packetout->pmessage + mlen, kss->pubkey, QSMS_ASYMMETRIC_PUBLIC_KEY_SIZE);
 
+					cns->receiver = true;
 					qerr = qsms_error_none;
 					cns->exflag = qsms_flag_connect_response;
 
@@ -492,6 +625,13 @@ The server sets the packet flag to exchange response, indicating that the encryp
 and sends the notification to the client. The server sets the operational state to session established, 
 and is now ready to process data.
 S{ f }-> C
+*/
+/*! \brief Process the initiator exchange and construct the responder reply.
+* \param kss: Borrowed writable responder handshake state.
+* \param cns: Exclusive session state.
+* \param packetin: Borrowed complete input frame with readable payload of its declared length.
+* \param packetout: Caller-owned output packet with capacity for the fixed profile-specific response.
+* \return Protocol status; a nonzero result rejects the exchange.
 */
 static qsms_errors kex_simplex_server_exchange_response(qsms_kex_simplex_server_state* kss, qsms_connection_state* cns, const qsms_network_packet* packetin, qsms_network_packet* packetout)
 {
@@ -555,7 +695,16 @@ static qsms_errors kex_simplex_server_exchange_response(qsms_kex_simplex_server_
 			/* 4) transcript hash transmit: cpt = Ek(sch) */
 			qsms_packet_header_serialize(packetout, shdr);
 			qsc_rcs_set_associated(&cns->txcpr, shdr, sizeof(shdr));
-			(void)qsc_rcs_transform(&cns->txcpr, packetout->pmessage, kss->schash, QSMS_SIMPLEX_HASH_SIZE);
+			if (qsc_rcs_transform(&cns->txcpr, packetout->pmessage, kss->schash, QSMS_SIMPLEX_HASH_SIZE) == false)
+			{
+				qsc_memutils_secure_erase(&ssec, sizeof(ssec));
+				qsc_memutils_secure_erase(&kstate, sizeof(kstate));
+				qsc_memutils_secure_erase(&shdr, sizeof(shdr));
+				qsc_memutils_secure_erase(&prnd, sizeof(prnd));
+				cns->exflag = qsms_flag_none;
+				packetout->msglen = 0U;
+				return qsms_error_transmit_failure;
+			}
 
 			qerr = qsms_error_none;
 			cns->exflag = qsms_flag_session_established;
@@ -575,6 +724,21 @@ static qsms_errors kex_simplex_server_exchange_response(qsms_kex_simplex_server_
 	return qerr;
 }
 
+/**
+ * \brief Execute the client-side Simplex key exchange.
+ *
+ * \details
+ * This function initiates and completes the Simplex key exchange from the client side.
+ * It exchanges the necessary cryptographic keys, verifies the server's identity using the remote verification key,
+ * and updates the QSMS connection state with the established session parameters.
+ *
+ * \param kcs A pointer to the simplex client key exchange state structure.
+ * \param cns A pointer to the current QSMS connection state.
+ *
+ * \return Returns a value of type \c qsms_errors representing the outcome of the key exchange process.
+ *
+ * \note This is an internal non-exportable API.
+ */
 qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* kcs, qsms_connection_state* cns)
 {
 	QSMS_ASSERT(kcs != NULL);
@@ -594,7 +758,10 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 
 	if (kcs != NULL && cns != NULL)
 	{
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMS_KEX_RECEIVE_TIMEOUT);
+		if (qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, QSMS_KEX_RECEIVE_TIMEOUT) != qsc_socket_exception_success)
+		{
+			return qsms_error_connection_failure;
+		}
 
 		brqt = qsc_memutils_malloc(lrqt);
 
@@ -610,7 +777,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 			if (qerr == qsms_error_none)
 			{
 				/* send the connection request */
-				slen = qsc_socket_send(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
+				slen = qsc_socket_send_all(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
 
 				if (slen == KEX_CONNECT_REQUEST_PACKET_SIZE)
 				{
@@ -623,7 +790,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 						resp.pmessage = brsp + QSMS_HEADER_SIZE;
 
 						/* blocking receive waits for server */
-						rlen = qsc_socket_receive(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+						rlen = (qsms_transport_receive(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_CONNECT_RESPONSE_PACKET_SIZE : 0U;
 
 						if (rlen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
 						{
@@ -640,7 +807,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 									
 								if (qerr == qsms_error_none)
 								{
-									slen = qsc_socket_send(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
+									slen = qsc_socket_send_all(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_send_flag_none);
 
 									if (slen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
 									{
@@ -648,7 +815,7 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 										qsc_memutils_clear(brsp, lrsp);
 										resp.pmessage = brsp + QSMS_HEADER_SIZE;
 
-										rlen = qsc_socket_receive(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+										rlen = (qsms_transport_receive(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_EXCHANGE_RESPONSE_PACKET_SIZE : 0U;
 
 										if (rlen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
 										{
@@ -702,7 +869,6 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 		}
 
 		kex_simplex_client_reset(kcs);
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsms_error_none)
 		{
@@ -717,6 +883,21 @@ qsms_errors qsms_kex_simplex_client_key_exchange(qsms_kex_simplex_client_state* 
 	return qerr;
 }
 
+/**
+ * \brief Execute the server-side Simplex key exchange.
+ *
+ * \details
+ * This function handles the Simplex key exchange on the server side. It processes the client's connection
+ * request, validates the provided cryptographic material, and updates the QSMS connection state with the
+ * negotiated session parameters.
+ *
+ * \param kss A pointer to the simplex server key exchange state structure.
+ * \param cns A pointer to the current QSMS connection state.
+ *
+ * \return Returns a value of type \c qsms_errors indicating the success or failure of the key exchange.
+ *
+ * \note This is an internal non-exportable API.
+ */
 qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* kss, qsms_connection_state* cns)
 {
 	QSMS_ASSERT(kss != NULL);
@@ -736,7 +917,10 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 
 	if (kss != NULL && cns != NULL)
 	{
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, QSMS_KEX_RECEIVE_TIMEOUT);
+		if (qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_send_time_out, QSMS_KEX_RECEIVE_TIMEOUT) != qsc_socket_exception_success)
+		{
+			return qsms_error_connection_failure;
+		}
 
 		brqt = qsc_memutils_malloc(lrqt);
 
@@ -746,7 +930,7 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 			reqt.pmessage = brqt + QSMS_HEADER_SIZE;
 
 			/* blocking receive waits for client */
-			rlen = qsc_socket_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+			rlen = (qsms_transport_receive(&cns->target, brqt, KEX_CONNECT_REQUEST_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_CONNECT_REQUEST_PACKET_SIZE : 0U;
 
 			if (rlen == KEX_CONNECT_REQUEST_PACKET_SIZE)
 			{
@@ -769,7 +953,7 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 						if (qerr == qsms_error_none)
 						{
 							qsms_packet_header_serialize(&resp, brsp);
-							slen = qsc_socket_send(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
+							slen = qsc_socket_send_all(&cns->target, brsp, KEX_CONNECT_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
 
 							if (slen == KEX_CONNECT_RESPONSE_PACKET_SIZE)
 							{
@@ -777,7 +961,7 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 								qsc_memutils_clear(brqt, lrqt);
 
 								/* wait for the exchange request */
-								rlen = qsc_socket_receive(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_socket_receive_flag_wait_all);
+								rlen = (qsms_transport_receive(&cns->target, brqt, KEX_EXCHANGE_REQUEST_PACKET_SIZE, qsc_timerex_stopwatch_start()) == true) ? KEX_EXCHANGE_REQUEST_PACKET_SIZE : 0U;
 
 								if (rlen == KEX_EXCHANGE_REQUEST_PACKET_SIZE)
 								{
@@ -795,7 +979,7 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 										{
 											qsms_packet_header_serialize(&resp, brsp);
 											/* send the exchange response */
-											slen = qsc_socket_send(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
+											slen = qsc_socket_send_all(&cns->target, brsp, KEX_EXCHANGE_RESPONSE_PACKET_SIZE, qsc_socket_send_flag_none);
 
 											if (slen == KEX_EXCHANGE_RESPONSE_PACKET_SIZE)
 											{
@@ -842,7 +1026,6 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 		}
 
 		kex_simplex_server_reset(kss);
-		(void)qsc_socket_set_option(&cns->target, qsc_socket_protocol_socket, qsc_socket_option_receive_time_out, 0);
 
 		if (qerr != qsms_error_none)
 		{
@@ -858,6 +1041,23 @@ qsms_errors qsms_kex_simplex_server_key_exchange(qsms_kex_simplex_server_state* 
 }
 
 #if defined(QSMS_KEX_TEST_ENABLED)
+/**
+ * \brief Run internal tests for the key exchange functions.
+ *
+ * \details
+ * This function executes a suite of internal tests designed to validate the correct operation of the QSMS
+ * key exchange mechanisms. The tests include:
+ *
+ * - Verifying the proper initialization and management of state structures for both Duplex and Simplex modes.
+ * - Testing the cryptographic operations involved in key generation, shared secret derivation, and session token hashing.
+ * - Ensuring that the key exchange functions correctly update the QSMS connection state.
+ *
+ * The function returns true if all internal tests pass, confirming the reliability and correctness of the key exchange implementation.
+ *
+ * \return Returns true if the key exchange tests succeed; otherwise, false.
+ *
+ * \note This is an internal non-exportable API.
+ */
 bool qsms_kex_test(void)
 {
 	qsms_kex_simplex_client_state skcs = { 0 };
@@ -875,7 +1075,11 @@ bool qsms_kex_test(void)
 	pckclt.pmessage = mclt;
 	pcksrv.pmessage = msrv;
 
-	qsms_signature_generate_keypair(skss.verkey, skss.sigkey, qsc_acp_generate);
+	if (qsms_signature_generate_keypair(skss.verkey, skss.sigkey, qsc_acp_generate) == false)
+	{
+		qsc_memutils_secure_erase(&skss, sizeof(skss));
+		return false;
+	}
 	qsc_memutils_copy(skcs.verkey, skss.verkey, QSMS_ASYMMETRIC_VERIFY_KEY_SIZE);
 
 	skcs.expiration = qsc_timestamp_datetime_utc() + QSMS_PUBKEY_DURATION_SECONDS;
@@ -907,6 +1111,11 @@ bool qsms_kex_test(void)
 			}
 		}
 	}
+
+	qsc_memutils_secure_erase(&skcs, sizeof(skcs));
+	qsc_memutils_secure_erase(&skss, sizeof(skss));
+	qsc_memutils_secure_erase(&cnc, sizeof(cnc));
+	qsc_memutils_secure_erase(&cns, sizeof(cns));
 
 	return res;
 }

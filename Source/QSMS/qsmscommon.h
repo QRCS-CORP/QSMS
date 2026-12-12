@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMS_COMMON_H
+/*! \brief QSMS qsmscommon header inclusion guard. */
 #define QSMS_COMMON_H
 
 #include "qsccommon.h"

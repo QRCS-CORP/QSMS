@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMS_SERVER_H
+/*! \brief QSMS server header inclusion guard. */
 #define QSMS_SERVER_H
 
 #include "qsms.h"
@@ -97,8 +98,8 @@ QSMS_EXPORT_API void qsms_server_pause(void);
  * \brief Quit the server.
  *
  * \details
- * This function gracefully shuts down the server by closing all active client connections and terminating the server's
- * listener. It is used to perform a complete shutdown of the server operations.
+ * This function requests shutdown. The server-start caller stops accepting, signals active sockets, joins
+ * receiver workers and closes its listener before returning. Callbacks must return cooperatively.
  */
 QSMS_EXPORT_API void qsms_server_quit(void);
 

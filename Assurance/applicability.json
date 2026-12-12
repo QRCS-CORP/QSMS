@@ -1,0 +1,16 @@
+{
+  "status": "temporary",
+  "executed_campaigns": [
+    "QSMP-04B-Restoration",
+    "QSMP-04D-Public-Baseline"
+  ],
+  "open_qualification_gates": [
+    "Windows MSVC native build and integration",
+    "Linux GCC/Clang release and sanitizer matrix on exact candidate sources",
+    "full inherited 19-test legacy suite for each product",
+    "cross-host, ARM and supported accelerator qualifications",
+    "lifecycle, cancellation, concurrent-session TSan coverage",
+    "wire revision/authenticated profile identifiers frozen to governing specification",
+    "static, coverage, fuzz and formal design proof publication"
+  ]
+}

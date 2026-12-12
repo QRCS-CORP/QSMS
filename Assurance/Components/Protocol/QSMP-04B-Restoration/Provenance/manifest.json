@@ -1,0 +1,54 @@
+{
+  "project": "QSMS",
+  "stage": "QSMP-04B restoration",
+  "provenance": "Reconstructed implementation, NOT byte-identical recovery of historical 04B integration archive",
+  "source_archive": "QSMS(1).zip",
+  "source_sha256": "285a2488469676c8060d2de7cae38ee001379886137ec11756bcb4c886d29e1c",
+  "dependency_archive": "QSC(8).zip",
+  "dependency_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "qsc_modified": false,
+  "feature_macro": "QSMS_RATCHET_SYNC_INTEGRATION",
+  "provisional_distinct_wire_profile": "qsms2_mldsa87_mlkem1024_rcs256",
+  "changed_files": [
+    {
+      "path": "QSMS/client.c",
+      "sha256": "8a1f082fcd6e98229d851a4d58dddbd4494b3e37195d096493ced4605e0934c7",
+      "original_sha256": "a589bb04ccd65203b196fcc418d35465e08cbaf7dfe87a81816151159623e8c1"
+    },
+    {
+      "path": "QSMS/qsms.c",
+      "sha256": "fa271eb2de5a5e676f3b11f7f72224fdbd87ac2fefa0bea6f9bb9bda1f8b183a",
+      "original_sha256": "208409cc8f086dc6770659baa5a9533a14662ed630bffc1b4fa72b4d5b3fd124"
+    },
+    {
+      "path": "QSMS/server.c",
+      "sha256": "129e2a49a29b7a61c1ee9c04e7111bab8f291eeca1a029216536be505290eb91",
+      "original_sha256": "0d46f0591dcd877753d6a67c9e60869eca6b612813178e98c23fb4fdffd14051"
+    },
+    {
+      "path": "QSMS/ratchet_sync.h",
+      "sha256": "fd631205f4d41a354e36b55b323ea42fffe461e1ef8319226439749adb76167e",
+      "original_sha256": null
+    }
+  ],
+  "qualification": {
+    "host": "Linux x86_64, GCC and Clang; QSC selected scalar modules",
+    "sync_native_test_groups": "11/11 PASS",
+    "legacy_in_memory_kex": "1/1 PASS",
+    "sync_asan_ubsan_lsan": "11/11 PASS (QSMS protocol and test instrumented; QSC NOT instrumented)",
+    "gcc_and_clang_werror_syntax": "six .c modules, sync and default, PASS",
+    "preprocessed_legacy_diff": "edited original sources exactly equal to legacy under -DNDEBUG",
+    "invalid_alternate_profile": "expected compile rejection PASS",
+    "reproduction_script": "run-linux-qualification.sh PASS",
+    "not_executed": [
+      "Windows/MSVC",
+      "ARM/macOS",
+      "TSan",
+      "alternate crypto profiles",
+      "full inherited legacy 19-test regression",
+      "full QSC sanitizer pass",
+      "cross-host tests",
+      "provisional wire identifier formal specification approval"
+    ]
+  }
+}

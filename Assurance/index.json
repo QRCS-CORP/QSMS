@@ -1,0 +1,59 @@
+{
+  "schema": "qrcs-qsmp-assurance-staging-v0.1",
+  "product": "QSMS",
+  "repository": "https://github.com/QRCS-CORP/QSMS",
+  "distribution": "public proof of concept",
+  "verified_remote_head_at_audit": "197875b8055c03100340005b68601c3e2925c853",
+  "source_archive": "QSMS-04B-restored-source-checkpoint.zip",
+  "qsc_dependency_archive": "QSC(8).zip",
+  "qsc_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+  "campaigns": [
+    {
+      "id": "QSMP-04B-Restoration",
+      "source": "QSMS(1).zip + restored 04B changes",
+      "status": "executed_linux_scope",
+      "groups": "11/11 synchronized tests, 11/11 ASan+UBSan+LSan; legacy 1/1",
+      "scope": "public synchronized default profile; experimental opt-in, protocol/test objects instrumented; QSC not instrumented",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Provenance/README.md",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Provenance/manifest.json",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Harness/test-sync-QSMS.c",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Harness/test-legacy-QSMS.c",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Runners/run-linux-qualification.sh",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/full-test-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/asan-ubsan-lsan-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/legacy-kex-result.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/syntax-checks.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/invalid-profile-rejection.log",
+        "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/test-records.json"
+      ],
+      "missing_requested_paths": []
+    },
+    {
+      "id": "QSMP-04D-Public-Baseline",
+      "source": "QSMS(1).zip, QSC(8).zip",
+      "status": "executed_linux_scope",
+      "groups": "2/2 targeted Simplex baseline groups",
+      "scope": "public legacy baseline; not full protocol regression",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Harness/qsms-baseline.c",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-build.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-run.log",
+        "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
+      ],
+      "missing_requested_paths": []
+    }
+  ],
+  "publication_state": "staging; current-source tests executed locally; GitHub CI and commercial release not yet accepted",
+  "builds_or_tests_run_during_packaging": true,
+  "source_differential_verified": "review source against GitHub before merging",
+  "current_local_campaign": {
+    "id": "QSMP-Current-Linux-QSC8",
+    "source_tree_sha256": "36a9d288cb4ca1ecd61a13e1f5f2190ddcdd55852bfd09e7b715d9869475eaac",
+    "status": "executed_local_review_pending",
+    "gcc_groups": 12,
+    "protocol_sanitizer_groups": 12,
+    "clang_groups": 12,
+    "results": "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/results.json"
+  }
+}

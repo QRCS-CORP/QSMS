@@ -1,0 +1,32 @@
+{
+  "repository": "QSMS",
+  "upstream_head": "197875b8055c03100340005b68601c3e2925c853",
+  "files": [
+    {
+      "path": "Source/QSMS/client.c",
+      "size": 68428,
+      "sha256": "8a1f082fcd6e98229d851a4d58dddbd4494b3e37195d096493ced4605e0934c7"
+    },
+    {
+      "path": "Source/QSMS/qsms.c",
+      "size": 40140,
+      "sha256": "fa271eb2de5a5e676f3b11f7f72224fdbd87ac2fefa0bea6f9bb9bda1f8b183a"
+    },
+    {
+      "path": "Source/QSMS/ratchet_sync.h",
+      "size": 12835,
+      "sha256": "fd631205f4d41a354e36b55b323ea42fffe461e1ef8319226439749adb76167e"
+    },
+    {
+      "path": "Source/QSMS/server.c",
+      "size": 23965,
+      "sha256": "129e2a49a29b7a61c1ee9c04e7111bab8f291eeca1a029216536be505290eb91"
+    },
+    {
+      "path": "Source/QSMS/transport.h",
+      "size": 5152,
+      "sha256": "bec13fa766fa581ab296646c3a21093b6b2010b2d4de45b0f7caf4c5893730bc"
+    }
+  ],
+  "note": "Not published to GitHub; private source still carries existing research/evaluation notice and is not commercial-release authorized. Source files were copied verbatim from supplied checkpoints; repo paths mapped to Source/."
+}

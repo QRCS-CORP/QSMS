@@ -50,7 +50,15 @@
  */
 
 #ifndef QSMS_CLIENT_H
+/*! \brief QSMS client header inclusion guard. */
 #define QSMS_CLIENT_H
+
+/*! \note Legacy session callbacks borrow the connection only for the duration of the call.
+* The sending callback must return cooperatively when socket I/O fails or the application stops.
+* Socket shutdown signals transport interruption; the session owner closes and disposes after joining the receiver.
+* Do not close or dispose a borrowed connection from a callback. Concurrent encrypt/send and ratchet ordering
+* remains caller-coordinated; quiesce peer traffic for ratchet operations.
+*/
 
 #include "qsms.h"
 #include "rcs.h"
@@ -80,7 +88,7 @@
  *   - Supports connection establishment over both IPv4 and IPv6.
  *
  * - **Simplex Key Exchange Connections:**
- *   - Establishes unidirectional secure connections (where the client typically verifies the server's identity)
+ *   - Establishes server-authenticated bidirectional secure connections (where the client typically verifies the server's identity)
  *     using the Simplex protocol.
  *   - Supports connection establishment over both IPv4 and IPv6.
  *
@@ -106,7 +114,8 @@
   * \param cns A pointer to the current QSMS connection state structure.
   *
   * \return Returns true if the symmetric ratchet request was successfully sent, otherwise false.
-  */
+  * \warning Only use with quiescent traffic in both directions and a ratchet-capable peer. The multi-client server does not support this operation.
+*/
 QSMS_EXPORT_API bool qsms_simplex_send_symmetric_ratchet_request(qsms_connection_state* cns);
 
 /**

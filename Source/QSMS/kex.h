@@ -50,6 +50,7 @@
  */
 
 #ifndef QSMS_KEX_H
+/*! \brief QSMS kex header inclusion guard. */
 #define QSMS_KEX_H
 
 #include "qsms.h"
@@ -59,25 +60,11 @@
  * \brief QSMS Key Exchange Functions.
  *
  * \details
- * This header file contains the internal key exchange functions for the Quantum Secure Messaging Protocol (QSMS).
- * QSMS supports two key exchange variants:
- * 
- * - **Duplex:** A bidirectional key exchange method that enables mutual authentication and secure session key
- *   establishment. Both parties exchange cryptographic material to derive a shared secret.
- *
- * - **Simplex:** A unidirectional key exchange method where typically the client verifies the server's identity.
- *
- * The file defines internal state structures for both the client and server roles in Duplex and Simplex key exchanges.
- * These structures encapsulate various cryptographic parameters such as key identities, session token hashes,
- * asymmetric keys (for encryption, signing, and verification), shared secrets, and session expiration times.
- *
- * The following internal (non-exportable) functions are declared:
- *
- * - \c qsms_kex_duplex_server_key_exchange: Executes the server-side Duplex key exchange.
- * - \c qsms_kex_duplex_client_key_exchange: Executes the client-side Duplex key exchange.
- * - \c qsms_kex_simplex_server_key_exchange: Executes the server-side Simplex key exchange.
- * - \c qsms_kex_simplex_client_key_exchange: Executes the client-side Simplex key exchange.
- * - \c qsms_kex_test: Runs a suite of internal tests to validate the correctness of the key exchange operations.
+ * This header declares the Simplex key exchange. The initiator authenticates the responder;
+ * after establishment, both peers can send and receive protected messages. The initiator and
+ * responder maintain distinct directional session cipher states.
+ * Both state records are temporary, profile-sized, and must remain under exclusive caller ownership.
+ * No Duplex key exchange implementation is supplied in this library.
  *
  * \note These functions and state structures are internal and are not part of the public QSMS API.
  */

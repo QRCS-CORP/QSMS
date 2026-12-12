@@ -1,0 +1,21 @@
+{
+  "source_campaign": "QSMP-04D-Public-Baseline",
+  "records": [
+    {
+      "id": "QSMP-04D-Public-Baseline-qsms-public-baseline-run-0002",
+      "result": "pass",
+      "reported_label": "QSMS native in-memory key exchange",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-run.log",
+      "line": 2,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    },
+    {
+      "id": "QSMP-04D-Public-Baseline-qsms-public-baseline-run-0003",
+      "result": "pass",
+      "reported_label": "QSMS certificate encoding and decoding",
+      "original_log": "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-run.log",
+      "line": 3,
+      "evidence_kind": "historical executed output, not rerun during packaging"
+    }
+  ]
+}
