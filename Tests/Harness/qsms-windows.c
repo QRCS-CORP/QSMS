@@ -60,7 +60,7 @@
 */
 static bool qsms_windows_kex_test(void)
 {
-    return qsms_kex_test();
+	return qsms_kex_test();
 }
 
 /*! \brief Test verification credential encoding and decoding.
@@ -68,7 +68,7 @@ static bool qsms_windows_kex_test(void)
 */
 static bool qsms_windows_credential_test(void)
 {
-    return qsms_certificate_encoding_test();
+	return qsms_certificate_encoding_test();
 }
 
 /*! \brief Verify invalid synchronized-owner arguments cannot admit a session.
@@ -77,16 +77,16 @@ static bool qsms_windows_credential_test(void)
 static bool qsms_windows_sync_validation_test(void)
 {
 #if defined(QSMS_RATCHET_SYNC_INTEGRATION)
-    qsms_sync_state state = { 0U };
-    bool res;
+	qsms_sync_state state = { 0U };
+	bool res;
 
-    res = qsms_sync_initialize(NULL, NULL) == false;
-    res = res && qsms_sync_initialize(&state, NULL) == false;
-    res = res && qsms_sync_request(NULL, qsms_sync_kind_symmetric) == qsms_sync_invalid;
-    res = res && qsms_sync_request(&state, qsms_sync_kind_symmetric) == qsms_sync_invalid;
-    return res;
+	res = qsms_sync_initialize(NULL, NULL) == false;
+	res = res && qsms_sync_initialize(&state, NULL) == false;
+	res = res && qsms_sync_request(NULL, qsms_sync_kind_symmetric) == qsms_sync_invalid;
+	res = res && qsms_sync_request(&state, qsms_sync_kind_symmetric) == qsms_sync_invalid;
+	return res;
 #else
-    return true;
+	return true;
 #endif
 }
 
@@ -95,46 +95,46 @@ static bool qsms_windows_sync_validation_test(void)
 */
 int main(void)
 {
-    unsigned pass;
-    unsigned fail;
+	unsigned pass;
+	unsigned fail;
 
-    pass = 0U;
-    fail = 0U;
-    printf("QSMS Windows native: %s\n", QSMS_CONFIG_STRING);
+	pass = 0U;
+	fail = 0U;
+	printf("QSMS Windows native: %s\n", QSMS_CONFIG_STRING);
 
-    if (qsms_windows_kex_test() == true)
-    {
-        puts("[PASS] native authenticated key exchange");
-        pass += 1U;
-    }
-    else
-    {
-        puts("[FAIL] native authenticated key exchange");
-        fail += 1U;
-    }
+	if (qsms_windows_kex_test() == true)
+	{
+		puts("[PASS] native authenticated key exchange");
+		pass += 1U;
+	}
+	else
+	{
+		puts("[FAIL] native authenticated key exchange");
+		fail += 1U;
+	}
 
-    if (qsms_windows_credential_test() == true)
-    {
-        puts("[PASS] verification credential encode/decode");
-        pass += 1U;
-    }
-    else
-    {
-        puts("[FAIL] verification credential encode/decode");
-        fail += 1U;
-    }
+	if (qsms_windows_credential_test() == true)
+	{
+		puts("[PASS] verification credential encode/decode");
+		pass += 1U;
+	}
+	else
+	{
+		puts("[FAIL] verification credential encode/decode");
+		fail += 1U;
+	}
 
-    if (qsms_windows_sync_validation_test() == true)
-    {
-        puts("[PASS] synchronized-owner invalid input rejection");
-        pass += 1U;
-    }
-    else
-    {
-        puts("[FAIL] synchronized-owner invalid input rejection");
-        fail += 1U;
-    }
+	if (qsms_windows_sync_validation_test() == true)
+	{
+		puts("[PASS] synchronized-owner invalid input rejection");
+		pass += 1U;
+	}
+	else
+	{
+		puts("[FAIL] synchronized-owner invalid input rejection");
+		fail += 1U;
+	}
 
-    printf("Summary: %u PASS / %u FAIL\n", pass, fail);
-    return fail == 0U ? EXIT_SUCCESS : EXIT_FAILURE;
+	printf("Summary: %u PASS / %u FAIL\n", pass, fail);
+	return fail == 0U ? EXIT_SUCCESS : EXIT_FAILURE;
 }
