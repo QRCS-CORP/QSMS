@@ -42,9 +42,22 @@
         "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
       ],
       "missing_requested_paths": []
+    },
+    {
+      "id": "QSMP-06-CI-Qualification",
+      "status": "executed_ci_scope",
+      "windows_run_id": 49020602529,
+      "linux_run_id": 49020602519,
+      "pinned_qsc_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "results": [
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json",
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/windows-msvc-x64.log",
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log"
+      ],
+      "limitation": "in-memory Windows tests and representative Linux; no Windows live sockets, no certification"
     }
   ],
-  "publication_state": "staging; current-source tests executed locally; GitHub CI and commercial release not yet accepted",
+  "publication_state": "Current GitHub native Windows/Linux CI verified on qualification branch; public research edition only, no certification",
   "builds_or_tests_run_during_packaging": true,
   "source_differential_verified": "review source against GitHub before merging",
   "current_local_campaign": {
