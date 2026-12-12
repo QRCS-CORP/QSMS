@@ -44,7 +44,7 @@ jobs:
       - name: Configure Visual Studio 2022 x64 scalar tests
         shell: pwsh
         run: |
-          cmake -S . -B build/windows -G 'Visual Studio 17 2022' -A x64 -DQSMP_BUILD_NATIVE_TESTS=ON '-DQSMP_NATIVE_PROFILE_LIST=${{ matrix.profiles }}' -DFETCHCONTENT_SOURCE_DIR_QSC="$env:GITHUB_WORKSPACE/dependency/QSC"
+          cmake -S . -B build/windows -G 'Visual Studio 17 2022' -A x64 -DQSMP_BUILD_NATIVE_TESTS=ON -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded '-DQSMP_NATIVE_PROFILE_LIST=${{ matrix.profiles }}' -DFETCHCONTENT_SOURCE_DIR_QSC="$env:GITHUB_WORKSPACE/dependency/QSC"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build native test executables (MSVC)
         shell: pwsh
