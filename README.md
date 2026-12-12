@@ -3,6 +3,7 @@
 ## Introduction
 
 [![Build](https://github.com/QRCS-CORP/QSMS/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMS/actions/workflows/build.yml)
+[![Windows native](https://github.com/QRCS-CORP/QSMS/actions/workflows/windows-native.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMS/actions/workflows/windows-native.yml)
 [![Native Assurance](https://github.com/QRCS-CORP/QSMS/actions/workflows/native-assurance.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMS/actions/workflows/native-assurance.yml)
 [![CodeQL](https://github.com/QRCS-CORP/QSMS/actions/workflows/codeql-analysis.yml/badge.svg?branch=main)](https://github.com/QRCS-CORP/QSMS/actions/workflows/codeql-analysis.yml)
 [![CodeFactor](https://www.codefactor.io/repository/github/qrcs-corp/qsms/badge)](https://www.codefactor.io/repository/github/qrcs-corp/qsms)
@@ -26,6 +27,10 @@
 
 
 > **Shared protocol source and native tests.** `Source/QSMS/` and `Tests/` match the QSMSE development core; FrodoKEM-SHAKE and HQC are included in both editions. [Assurance](Assurance/README.md) records fresh test receipts and independent release gates. The SDK adds commercial integration facilities, not a secret algorithm list.
+
+## Current qualified scope
+
+**Windows MSVC x64 native in-memory: PASS** (16/16 CTests; all twelve FrodoKEM/HQC profiles and legacy) and **Linux GCC scalar representative: PASS** (17/17 groups). [Executed Assurance](Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) | [Native quick start](Documentation/QUICKSTART.md) | [Supported/release boundaries](Documentation/RELEASE-STATUS.md). Neither result qualifies live Windows sockets, multi-host transport or commercial distribution.
 
 ## Documentation
 
@@ -225,11 +230,11 @@ The **public distribution contains the QSMS native library and tests**. The form
 3. Build the native library; run the source-matched tests through the supplied qualification runner where supported.
 4. Record compiler identity, flags, QSC commit/archive identity, and test results in [Assurance](Assurance/README.md).
 
-**Windows/MSVC qualification has not been demonstrated by the accompanying QSC(8) Linux logs.** Do not represent the historical interactive-console walkthroughs as current public examples.
+**Windows/MSVC in-memory native qualification is recorded separately under QSMP-06.** Do not represent the historical interactive-console walkthroughs as current public examples.
 
 #### Native protocol test (source-matched)
 
-The current test entry point is [Tests/README.md](Tests/README.md). Run tests against the source and QSC dependency version identified by the Assurance manifest; a successful build or an empty CTest run is not a test pass. The test scripts presently document the Linux scalar campaign and do not replace a Windows/MSVC native test receipt.
+The current test entry point is [Tests/README.md](Tests/README.md). Run tests against the source and QSC dependency version identified by the Assurance manifest; a successful build or an empty CTest run is not a test pass. The CTest/Windows MSVC evidence is recorded in [QSMP-06](Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md); the Linux/POSIX live tests retain their separate scope.
 
 ---
 

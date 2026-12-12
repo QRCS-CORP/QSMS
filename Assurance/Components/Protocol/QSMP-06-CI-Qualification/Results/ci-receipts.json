@@ -1,0 +1,87 @@
+{
+  "schema": "qrcs-qsmp-ci-qualification-v1",
+  "product": "QSMS",
+  "distribution": "public proof of concept",
+  "tested_git_commit": "60a21a3243e085498dbb945dd65ce83adbb5dab4",
+  "protocol_test_parity": {
+    "peer": "QSMSE",
+    "compared_git_blobs": 30,
+    "differences": 0
+  },
+  "qsc_dependency": {
+    "repository": "QRCS-CORP/QSC",
+    "pinned_commit": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b"
+  },
+  "windows": {
+    "runner": "windows-2022",
+    "compiler": "MSVC x64, scalar /MT",
+    "run_id": 49020602529,
+    "run_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529",
+    "result": "PASS",
+    "test_executions": 16,
+    "unique_configs": 13,
+    "profiles": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "legacy_repeats": 4,
+    "jobs": [
+      {
+        "profile_set": "1-3",
+        "job_id": 150781058091,
+        "result": "PASS",
+        "ctest_passed": 4,
+        "ctest_failed": 0
+      },
+      {
+        "profile_set": "4-6",
+        "job_id": 150781058374,
+        "result": "PASS",
+        "ctest_passed": 4,
+        "ctest_failed": 0
+      },
+      {
+        "profile_set": "7-9",
+        "job_id": 150781058498,
+        "result": "PASS",
+        "ctest_passed": 4,
+        "ctest_failed": 0
+      },
+      {
+        "profile_set": "10-12",
+        "job_id": 150781058440,
+        "result": "PASS",
+        "ctest_passed": 4,
+        "ctest_failed": 0
+      }
+    ],
+    "scope": "in-memory KEX, credential encoding, synchronized-owner invalid input"
+  },
+  "linux": {
+    "runner": "ubuntu-24.04",
+    "compiler": "GCC x86-64 scalar",
+    "run_id": 49020602519,
+    "run_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/49020602519",
+    "job_id": 150781058043,
+    "result": "PASS",
+    "functional_groups": 17,
+    "failed_or_incomplete": 0,
+    "scope": "legacy, synchronized, profile 1 representative"
+  },
+  "not_tested": [
+    "Windows live sockets, concurrency and peer ratchets",
+    "full QSC sanitizer instrumentation",
+    "ARM, multi-host and ISA qualification",
+    "updated-wire formal proof, certification or commercial SDK consumer readiness"
+  ]
+}

@@ -1,0 +1,12 @@
+QSMP-06 QSMS - filtered hosted Windows job outcomes
+Run: https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529
+Head: 60a21a3243e085498dbb945dd65ce83adbb5dab4
+QSC commit: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+
+Windows MSVC x64 profiles 1-3 | job 150781058091 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529/job/150781058091
+Windows MSVC x64 profiles 4-6 | job 150781058374 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529/job/150781058374
+Windows MSVC x64 profiles 7-9 | job 150781058498 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529/job/150781058498
+Windows MSVC x64 profiles 10-12 | job 150781058440 | 4/4 CTest passed | https://github.com/QRCS-CORP/QSMS/actions/runs/49020602529/job/150781058440
+
+Summary: 16/16 CTest executions passed; legacy tested four times; profiles 1-12 passed once each.
+Complete raw output is linked by individual immutable job ID above. This is a selected-line receipt, not a full compiler log.

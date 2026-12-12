@@ -41,3 +41,9 @@ endif()
 # Only the public protocol library is built. The former interactive sample
 # targets were removed. Real tests are run through Tests/run-native.py and
 # .github/workflows/native-assurance.yml, not an empty CTest registration.
+
+option(QSMP_BUILD_NATIVE_TESTS "Register Windows-portable native regression tests" OFF)
+if(QSMP_BUILD_NATIVE_TESTS)
+    enable_testing()
+    add_subdirectory(Tests)
+endif()
