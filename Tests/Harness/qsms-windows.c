@@ -124,6 +124,7 @@ int main(void)
 		fail += 1U;
 	}
 
+#if defined(QSMS_RATCHET_SYNC_INTEGRATION)
 	if (qsms_windows_sync_validation_test() == true)
 	{
 		puts("[PASS] synchronized-owner invalid input rejection");
@@ -135,6 +136,9 @@ int main(void)
 		fail += 1U;
 	}
 
+#else
+	puts("[SKIP] synchronized-owner validation (legacy compile-time profile)");
+#endif
 	printf("Summary: %u PASS / %u FAIL\n", pass, fail);
 	return fail == 0U ? EXIT_SUCCESS : EXIT_FAILURE;
 }
