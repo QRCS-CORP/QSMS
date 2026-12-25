@@ -61,6 +61,9 @@ def main():
             except subprocess.TimeoutExpired:
                 rec["exit"] = 124
                 f.write(b"\nExecution timed out.\n")
+        if rec["exit"] != 0:
+            print(f"[FAIL] {name} exit={rec['exit']}; diagnostic tail:", flush=True)
+            print("\n".join(log.read_text(errors="replace").splitlines()[-100:]), flush=True)
         return rec["exit"] == 0
 
     def require(name, argv, timeout=300, stdout_path=None):
@@ -103,7 +106,7 @@ def main():
         return binary
 
     def execute(name, test, configuration):
-        binary = build(name, test, configuration)
+        binary = build(name, test, [*configuration, "-DDEBUG"])
         require(name + "-runtime", [binary], 600)
         log = (out / (name + "-runtime.log")).read_text(errors="replace")
         m = re.search(r"Summary: (\d+) PASS / (\d+) FAIL", log)
