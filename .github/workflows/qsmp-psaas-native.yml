@@ -1,0 +1,91 @@
+name: QSMP PSAAS residual native qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  residual:
+    name: ${{ matrix.control }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        control: [sanitizers, race, coverage, fuzz, static]
+    steps:
+      - name: Checkout reviewed protocol and additive harness
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare protected paths against the reviewed source baseline
+        run: git diff --exit-code 6ad2c044f0641e0c2727e7c2cb2ef946d770262f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+      - name: Checkout exact QSC dependency
+        uses: actions/checkout@v4
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: dependency/QSC
+      - name: Record runner and provision explicit LLVM toolchain
+        run: |
+          mkdir -p build/psaas
+          (uname -a; cat /etc/os-release; lscpu; printf 'Runner image: %s %s\n' "$ImageOS" "$ImageVersion"; git rev-parse HEAD; git -C dependency/QSC rev-parse HEAD) > build/psaas/environment.txt
+          sudo apt-get update
+          sudo apt-get install -y clang-18 llvm-18
+          clang-18 --version >> build/psaas/environment.txt
+          llvm-cov-18 --version >> build/psaas/environment.txt
+      - name: Execute the selected residual control
+        env:
+          CONTROL: ${{ matrix.control }}
+        run: python3 Tests/Assurance/run-residual.py --mode "$CONTROL" --qsc dependency/QSC/Source/QSC --out build/psaas/"$CONTROL"
+      - name: Retain raw execution and analytical records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qsmp-${{ matrix.control }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/psaas/environment.txt
+            build/psaas/${{ matrix.control }}/
+            !build/psaas/${{ matrix.control }}/qsc-objects/
+          retention-days: 30
+          if-no-files-found: warn
+
+  codeql:
+    name: CodeQL protocol source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify reviewed source revision
+        run: git diff --exit-code 6ad2c044f0641e0c2727e7c2cb2ef946d770262f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+      - uses: actions/checkout@v4
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: dependency/QSC
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: c-cpp
+          build-mode: manual
+      - name: Extract actual production translation units
+        run: |
+          mkdir -p build/codeql-objects build/psaas/codeql
+          for source in Source/QSMS/*.c; do
+            gcc -std=gnu11 -O2 -pthread -D_POSIX_C_SOURCE=200809L -I dependency/QSC/Source/QSC -c "$source" -o "build/codeql-objects/$(basename "$source" .c).o"
+          done
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: qsmp-psaas-qsms
+          output: build/psaas/codeql
+          upload: never
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qsmp-codeql-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/psaas/codeql/
+          retention-days: 30
