@@ -933,7 +933,7 @@ QSMS_EXPORT_API void qsms_header_create(qsms_network_packet* packetout, qsms_fla
 * \param sequence: The packet sequence number
 * \param msglen: The length of the message array
 *
-* \return: Returns the function error state
+* \return: Protocol status, including qsms_error_channel_down when the receive counter is exhausted.
 */
 QSMS_EXPORT_API qsms_errors qsms_header_validate(qsms_connection_state* cns, const qsms_network_packet* packetin, qsms_flags kexflag, qsms_flags pktflag, uint64_t sequence, uint32_t msglen);
 

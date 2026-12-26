@@ -60,8 +60,6 @@ static uint64_t model_time;
 uint64_t nondet_u64(void);
 /*! \brief CBMC nondeterministic unsigned integers. \return Unconstrained 32-bit value. */
 uint32_t nondet_u32(void);
-/*! \brief CBMC path constraint. \param condition Condition required on proof paths. */
-void __CPROVER_assume(_Bool condition);
 /*! \brief Inject the symbolic wall clock at the QSC API boundary. \return Model time. */
 uint64_t qsc_timestamp_datetime_utc(void)
 {
@@ -69,7 +67,7 @@ uint64_t qsc_timestamp_datetime_utc(void)
 }
 
 /*! \brief Verify actual packet timestamp arithmetic and fixed-handshake header acceptance.
-* \note Handshake counters are bounded to 0..3 by KEX role entry points; raw exported validator is not a general session counter.
+* \note Includes every representable receive counter; other header fields follow the fixed handshake contract.
 * \return Zero if the assertions hold; CBMC reports counterexamples otherwise.
 */
 int main(void)
@@ -93,7 +91,6 @@ int main(void)
 	assert(valid == expected_valid);
 
 	prior = nondet_u64();
-	__CPROVER_assume(prior <= 3U);
 	connection.rxseq = prior;
 	connection.exflag = qsms_flag_connect_request;
 	expected = prior;
@@ -103,7 +100,7 @@ int main(void)
 	length = nondet_u32();
 	status = qsms_header_validate(&connection, &packet, qsms_flag_connect_request,
 		qsms_flag_connect_response, expected, length);
-	assert((status == qsms_error_none) == (expected_valid && packet.sequence == expected && packet.msglen == length));
+	assert((status == qsms_error_none) == (expected_valid && packet.sequence == expected && packet.msglen == length && prior != UINT64_MAX));
 	assert(connection.rxseq == (status == qsms_error_none ? prior + 1U : prior));
 
 	return 0;

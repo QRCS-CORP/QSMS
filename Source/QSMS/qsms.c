@@ -418,8 +418,15 @@ qsms_errors qsms_header_validate(qsms_connection_state* cns, const qsms_network_
 						{
 							if (cns->exflag == kexflag)
 							{
-								cns->rxseq += 1U;
-								merr = qsms_error_none;
+								if (cns->rxseq != UINT64_MAX)
+								{
+									cns->rxseq += 1U;
+									merr = qsms_error_none;
+								}
+								else
+								{
+									merr = qsms_error_channel_down;
+								}
 							}
 							else
 							{

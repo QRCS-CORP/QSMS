@@ -308,10 +308,9 @@ bool qsms_logger_write(const char* message)
 
 	if (message != NULL)
 	{
-		res = logger_exists_locked();
 		mlen = qsc_stringutils_string_size(message);
 
-		if (res == true && mlen <= QSMS_LOGGING_MESSAGE_MAX && mlen > 0U)
+		if (mlen > 0U && mlen <= QSMS_LOGGING_MESSAGE_MAX && logger_exists_locked() == true)
 		{
 			qsc_timestamp_current_datetime(buf);
 			qsc_stringutils_concat_strings(buf, sizeof(buf), dlm);
