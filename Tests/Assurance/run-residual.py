@@ -105,8 +105,8 @@ def main():
                                  test, *sources, library, "-lm", "-o", binary])
         return binary
 
-    def execute(name, test, configuration):
-        binary = build(name, test, [*configuration, "-DDEBUG"])
+    def execute(name, test, configuration, extra=()):
+        binary = build(name, test, [*configuration, "-DDEBUG"], extra)
         require(name + "-runtime", [binary], 600)
         log = (out / (name + "-runtime.log")).read_text(errors="replace")
         m = re.search(r"Summary: (\d+) PASS / (\d+) FAIL", log)
@@ -145,6 +145,8 @@ def main():
                 binaries.append(execute("synchronized", fixtures / (p + "-synchronized.c"), defs(sync=True)))
             else:
                 binaries.append(execute("packet-security", own / "packet-security.c", defs()))
+                auxiliary_link = ["-Wl,--wrap=qsc_memutils_secure_erase"] if family == "QSMS" else []
+                binaries.append(execute("auxiliary-security", own / "auxiliary-security.c", defs(sync=True), auxiliary_link))
                 binaries.append(execute("legacy", fixtures / (p + "-legacy.c"), defs()))
                 binaries.append(execute("synchronized", fixtures / (p + "-synchronized.c"), defs(sync=True)))
                 for profile in (1, 6, 7, 12):
