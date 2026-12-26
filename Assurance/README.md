@@ -4,6 +4,10 @@ This is the temporary, auditable engineering-assurance catalogue for **QSMS** (p
 
 **[Public/SDK common-source policy and profile assurance](SHARED-CORE.md).**
 
+## Integrated engineering review
+
+[Native engineering review and qualification receipts](EngineeringReview.md) records the current repository source and verified hosted qualification.
+
 ## Navigation
 
 - [Machine-readable evidence index](index.json)

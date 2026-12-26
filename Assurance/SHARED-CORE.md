@@ -1,7 +1,6 @@
 # Shared native protocol and test assurance (QSMS)
 
-The source files in `Source/QSMS/` and `Tests/` are synchronized with the
-corresponding **QSMSE** SDK development candidate. The FrodoKEM-SHAKE and HQC
+The native C/header files and ten common native test/build paths are synchronized with the corresponding **QSMSE** SDK development candidate. The public edition additionally contains supplemental assurance harnesses. The FrodoKEM-SHAKE and HQC
 profile selections (`QSMS_PRIVATE_PROFILE=1..12`) are included in both
 public and commercial protocol cores. The historical `PRIVATE` identifier is
 retained solely for API compatibility and does not restrict public compilation.
@@ -13,6 +12,4 @@ new public-source executions are stored in
 [`QSMP-Public-Profile-Parity/`](Components/Protocol/QSMP-Public-Profile-Parity/README.md).
 The two forms of evidence are not conflated.
 
-The included tests are local Linux-only code/behaviour checks. They do not
-establish Windows/MSVC, cross-host, ARM, full QSC-instrumented sanitizer,
-formal revised-wire security or FIPS certification.
+The archived profile-parity campaign is a Linux source/behaviour record. See the [integrated engineering review](EngineeringReview.md) for subsequent hosted Windows and public residual qualification.
