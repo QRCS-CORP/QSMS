@@ -25,3 +25,11 @@ Historical Eclipse metadata for removed demonstration applications and a .DS_Sto
 ## Disposition
 
 Integrated native qualification evidence accepted within its recorded scope. This review reconciles current source and documentation, not a completed commercial SDK release. Detailed residual findings are tracked in the protocol assurance campaign.
+
+## QPA-QSMP-FINAL — coordinated native engineering reconciliation
+
+Review date: 2026-12-25. Inspected main revision: `3ed474402a5bb6e4bab6adf1f8a11f6896400f99`. The native hosted qualification revision is `6ad2c044f0641e0c2727e7c2cb2ef946d770262f`. The recorded Linux job log reports 17/17 named groups passed; the four Windows job logs report 16/16 CTest executions passed (12 distinct synchronized profiles and four legacy executions). Each execution is retained in its original scope. The three regular cross-platform Build jobs are compilation checks, not additional test executions. The recorded six residual assurance jobs completed at `960782576ba40f60526fe978a12539f4c0c4cc11`. Later changes to supplemental analytical and residual harness files are tracked under the separate assurance campaign; no execution is attributed to those changed harnesses.
+
+Current edition-pair comparison: 17/17 native C/header files and 11/11 corresponding common test-directory files match by Git blob identity (including the two test documentation files). The common native source, native regression inputs and normal build workflows match the recorded native qualification revision.
+
+The public distribution still has historical IDE metadata and a generated finder metadata file; removal is pending owner authorization. The earlier package manifest is retained as staging provenance, not a current release inventory. Native engineering reconciliation is complete within the existing verified execution scope. No production source, native test, build configuration or license is changed by this record. Supplemental protocol-assurance acceptance remains a separate campaign. No new regression job is required for this documentation update.
