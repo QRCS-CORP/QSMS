@@ -161,7 +161,9 @@ def main():
                      "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections"]
             for role in ("coordinator", "responder"):
                 extra = ["-DQSMP_BINARY_RESPONDER"] if role == "responder" else []
-                binary = build("binary-" + role, "gcc", flags, [own / "ratchet-binary.c", own / "ratchet-boundaries.c"], extra)
+                # Link the real profile identifier from the production core; unused sections are discarded.
+                binary = build("binary-" + role, "gcc", flags, [own / "ratchet-binary.c",
+                               own / "ratchet-boundaries.c", src / (family.lower() + ".c")], extra)
                 hdr = require("binary-" + role + "-elf", ["readelf", "-h", binary])
                 if "ELF32" not in hdr or "Intel 80386" not in hdr:
                     raise RuntimeError("Unexpected relational binary architecture")
