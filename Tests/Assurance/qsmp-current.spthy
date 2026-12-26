@@ -1,0 +1,147 @@
+theory QSMS_Current
+
+begin
+
+builtins: hashing, signing, asymmetric-encryption, symmetric-encryption
+functions: kd/2, advance/1, seed/1, rekey/2
+
+// A registered verification key identifies the pinned credential.
+// Two independent fixed configurations are modeled; no runtime negotiation.
+rule Settings:
+  [ ] --> [ !Profile('profile_a'), !Profile('profile_b') ]
+
+rule Register:
+  [ Fr(~ltk) ] --> [ !Cred(pk(~ltk),~ltk), Out(pk(~ltk)) ]
+
+rule RevealSigning:
+  [ !Cred(a,sk) ] --[ RevealSigning(a) ]-> [ Out(sk) ]
+
+// Ephemeral exposure is conservative: even after erasure, the adversary
+// may ask for a modeled key. Secrecy lemmas explicitly exclude that event.
+rule RevealEphemeral:
+  [ !Ephemeral(a,esk) ] --[ RevealEphemeral(a) ]-> [ Out(esk) ]
+
+rule RevealSession:
+  [ !Session(sid,k) ] --[ RevealSession(sid) ]-> [ Out(k) ]
+
+// Header fields are public terms. No unique wall-clock assumption.
+// The server's signature covers the serialized response header and ephemeral key.
+rule ClientStart:
+  [ !Profile(p), !Cred(s,sk), Fr(~r) ]
+  --> [ CWait(~r,p,s), Out(<'request',p,s>) ]
+
+rule ServerOffer:
+  [ !Profile(p), !Cred(s,sk), In(<'request',p,s>), Fr(~esk), In(hdr) ]
+  --[ Offered(p,s,pk(~esk)) ]->
+  [ SWait(p,s,~esk,hdr), !Ephemeral(pk(~esk),~esk),
+    Out(<'offer',hdr,pk(~esk),sign(h(<hdr,pk(~esk)>),sk)>) ]
+
+rule ClientEncapsulate:
+  let ct = aenc(~z,epk)
+      th = h(<h(<h(<p,s>),h(<hdr,epk>)>),ct>)
+      k = kd(~z,th)
+  in
+  [ CWait(r,p,s), !Cred(s,sk),
+    In(<'offer',hdr,epk,sign(h(<hdr,epk>),sk)>), Fr(~z) ]
+  --[ ClientKey(p,s,epk,th,k) ]->
+  [ CConfirm(r,p,s,epk,th,k), Out(<'encapsulate',ct>) ]
+
+rule ServerConfirm:
+  let ct = aenc(z,pk(esk))
+      th = h(<h(<h(<p,s>),h(<hdr,pk(esk)>)>),ct>)
+      k = kd(z,th)
+  in
+  [ SWait(p,s,esk,hdr), In(<'encapsulate',ct>) ]
+  --[ ServerCommit(p,s,pk(esk),th,k) ]->
+  [ SOpen(th,k,'zero',s,s), !Session(th,k),
+    Out(senc(<'confirmation',th>,kd(k,'s2c'))) ]
+
+rule ClientConfirm:
+  [ CConfirm(r,p,s,epk,th,k), In(senc(<'confirmation',th>,kd(k,'s2c'))) ]
+  --[ ClientCommit(p,s,epk,th,k) ]->
+  [ COpen(th,k,'zero',s,s), !Session(th,k) ]
+
+lemma handshake_reachable: exists-trace
+  "Ex p s epk th k #i #j. ServerCommit(p,s,epk,th,k)@i & ClientCommit(p,s,epk,th,k)@j & #i < #j"
+
+lemma server_authentication:
+  "All p s epk th k #i. ClientCommit(p,s,epk,th,k)@i ==>
+    (Ex #j. ServerCommit(p,s,epk,th,k)@j & #j < #i)
+    | (Ex #r. RevealSigning(s)@r & #r < #i)
+    | (Ex #r. RevealEphemeral(epk)@r & #r < #i)
+    | (Ex #r. RevealSession(th)@r & #r < #i)"
+
+lemma client_key_secrecy:
+  "All p s epk th k #i #j. ClientCommit(p,s,epk,th,k)@i & K(k)@j ==>
+    (Ex #r. RevealSigning(s)@r & #r < #i)
+    | (Ex #r. RevealEphemeral(epk)@r)
+    | (Ex #r. RevealSession(th)@r)"
+
+lemma client_accept_once:
+  "All p s epk th k #i #j. ClientCommit(p,s,epk,th,k)@i & ClientCommit(p,s,epk,th,k)@j ==> #i = #j"
+
+// Barrier state is linear and exclusive. Transport ordering, size/timestamp
+// and sequence guards are C obligations rather than symbolic clock assumptions.
+// Old-key control and new-key confirmation are directionally distinct.
+rule CoordinatorPrepare:
+  [ COpen(sid,k,e,c,s) ]
+  --[ Prepared(sid,advance(e),'sym') ]->
+  [ CDrain(sid,k,e,c,s,'sym'),
+    Out(senc(<'prepare',advance(e),'sym'>,kd(k,'c2s'))) ]
+
+rule ResponderDrain:
+  [ SOpen(sid,k,e,c,s), In(senc(<'prepare',advance(e),kind>,kd(k,'c2s'))) ]
+  --[ Drained(sid,advance(e),kind) ]->
+  [ SExchange(sid,k,e,c,s,kind),
+    Out(senc(<'drained',advance(e),kind>,kd(k,'s2c'))) ]
+
+rule SymmetricExchange:
+  let nk = rekey(seed(k),~tok)
+  in
+  [ CDrain(sid,k,e,c,s,'sym'), In(senc(<'drained',advance(e),'sym'>,kd(k,'s2c'))), Fr(~tok) ]
+  --[ CandidateC(sid,advance(e),nk,'sym') ]->
+  [ CAck(sid,nk,e,c,s,'sym'),
+    Out(senc(<'symmetric',advance(e),~tok>,kd(k,'c2s'))),
+    Out(senc(<'confirm',advance(e),'sym'>,kd(nk,'c2s'))) ]
+
+rule SymmetricInstall:
+  let nk = rekey(seed(k),tok)
+  in
+  [ SExchange(sid,k,e,c,s,'sym'), In(senc(<'symmetric',advance(e),tok>,kd(k,'c2s'))) ]
+  --[ CandidateS(sid,advance(e),nk,'sym') ]->
+  [ SConfirmNew(sid,nk,e,c,s,'sym') ]
+
+rule ResponderConfirmNew:
+  [ SConfirmNew(sid,nk,e,c,s,kind), In(senc(<'confirm',advance(e),kind>,kd(nk,'c2s'))) ]
+  --[ EpochS(sid,advance(e),nk,kind) ]->
+  [ SOpen(sid,nk,advance(e),c,s), !Session(sid,nk),
+    Out(senc(<'confirmed',advance(e),kind>,kd(nk,'s2c'))) ]
+
+rule CoordinatorConfirmNew:
+  [ CAck(sid,nk,e,c,s,kind), In(senc(<'confirmed',advance(e),kind>,kd(nk,'s2c'))) ]
+  --[ EpochC(sid,advance(e),nk,kind) ]->
+  [ COpen(sid,nk,advance(e),c,s), !Session(sid,nk) ]
+
+// Interruption is modeled as destruction of one exclusive local state.
+rule CoordinatorAbort:
+  [ CDrain(sid,k,e,c,s,kind) ] --[ AbortedC(sid,advance(e)) ]-> [ ]
+rule ResponderAbort:
+  [ SExchange(sid,k,e,c,s,kind) ] --[ AbortedS(sid,advance(e)) ]-> [ ]
+
+lemma synchronized_reachable: exists-trace
+  "Ex sid e k #i #j. EpochS(sid,e,k,'sym')@i & EpochC(sid,e,k,'sym')@j & #i < #j"
+
+lemma confirmed_epoch_agreement:
+  "All sid e k kind #i. EpochC(sid,e,k,kind)@i ==>
+    (Ex #j. EpochS(sid,e,k,kind)@j & #j < #i)
+    | (Ex #r. RevealSession(sid)@r & #r < #i)
+    | (Ex a #r. RevealSigning(a)@r & #r < #i)
+    | (Ex a #r. RevealEphemeral(a)@r & #r < #i)"
+
+lemma confirmed_epoch_once:
+  "All sid e k1 k2 kind1 kind2 #i #j. EpochC(sid,e,k1,kind1)@i & EpochC(sid,e,k2,kind2)@j ==> #i = #j"
+
+lemma directional_separation:
+  "All sid e k kind #i. EpochC(sid,e,k,kind)@i ==> not (kd(k,'c2s') = kd(k,'s2c'))"
+
+end

@@ -1,0 +1,115 @@
+name: QSMP PSAAS analytical controls
+
+on:
+  workflow_dispatch:
+    inputs:
+      preflight:
+        description: "Limited integration preflight (required before full analytical dispatch)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  analytical:
+    name: ${{ matrix.control }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        control: [fault-state, cbmc, timing, binary, formal]
+    steps:
+      - name: Checkout reviewed protocol and additive harnesses
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guard the exact reviewed production and historical test inputs
+        run: git diff --exit-code 6ad2c044f0641e0c2727e7c2cb2ef946d770262f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+      - name: Checkout exact QSC dependency
+        uses: actions/checkout@v4
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: dependency/QSC
+      - name: Record environment
+        run: |
+          set -euo pipefail
+          mkdir -p build/analytical
+          (uname -a; cat /etc/os-release; lscpu; printf 'Runner image: %s %s\n' "$ImageOS" "$ImageVersion"; git rev-parse HEAD; git -C dependency/QSC rev-parse HEAD; gcc --version) > build/analytical/environment.txt
+      - name: Provision LLVM for fault and state fuzz
+        if: matrix.control == 'fault-state'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18
+      - name: Install exact previously qualified CBMC package
+        if: matrix.control == 'cbmc'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' | sha256sum -c
+          sha256sum cbmc.deb > build/analytical/cbmc-package.sha256
+          sudo apt-get update
+          sudo apt-get install -y ./cbmc.deb
+          cbmc --version
+      - name: Checkout exact previously exercised dudect revision
+        if: matrix.control == 'timing'
+        uses: actions/checkout@v4
+        with:
+          repository: oreparaz/dudect
+          ref: dc269651fb2567e46755cfb2a13d3875592968b5
+          path: dependency/dudect
+      - name: Install scoped BINSEC and relational dependencies
+        if: matrix.control == 'binary'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y opam z3 pkg-config libgmp-dev gcc-multilib
+          opam init --bare --disable-sandboxing -y
+          opam switch create assurance ocaml-base-compiler.4.14.2 -y
+          opam install binsec.0.11.3 -y 2>&1 | tee build/analytical/binsec-install.log
+          opam exec -- binsec -version | tee build/analytical/binsec-version.txt
+          opam list --installed > build/analytical/binsec-dependencies.txt
+          z3 --version > build/analytical/z3-version.txt
+      - name: Install exact previously exercised Tamarin release
+        if: matrix.control == 'formal'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y maude graphviz
+          mkdir -p tool
+          curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c
+          sha256sum tool/tamarin.tar.gz > build/analytical/tamarin-package.sha256
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          sudo install -m 0755 "$exe" /usr/local/bin/tamarin-prover
+          maude --version > build/analytical/maude-version.txt
+      - name: Execute exact protocol-owned control
+        env:
+          CONTROL: ${{ matrix.control }}
+          PREFLIGHT: ${{ inputs.preflight }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$PREFLIGHT" = true ]; then args+=(--smoke); fi
+          if [ "$CONTROL" = timing ]; then
+            git -C dependency/dudect rev-parse HEAD > build/analytical/dudect-revision.txt
+            header=$(find dependency/dudect -name dudect.h -type f -print -quit)
+            test -n "$header"
+            sha256sum "$header" > build/analytical/dudect-header.sha256
+            args+=(--dudect "$(dirname "$header")")
+          fi
+          python3 Tests/Assurance/run-analytical.py --mode "$CONTROL" --qsc dependency/QSC/Source/QSC --out build/analytical/"$CONTROL" "${args[@]}"
+      - name: Retain raw evidence and partial diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qsmp-analytical-${{ matrix.control }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/analytical/
+            !build/analytical/**/qsc-objects/
+          retention-days: 30
+          if-no-files-found: warn
