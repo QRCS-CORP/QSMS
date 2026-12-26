@@ -11,6 +11,25 @@ import shlex
 import subprocess
 
 
+def binsec_result(log):
+    """Accept only a secure, completed relational exploration with explicit path counters."""
+    verdict = re.search(r"(?m)^\[checkct:result\]\s+Program status is\s*:\s*(\w+)\b", log)
+    counters = {}
+    for name in ("total paths", "completed/cut paths", "pending paths", "discontinued paths",
+                 "failed assertions", "max path depth"):
+        match = re.search(r"(?m)^[ \t]*" + re.escape(name) + r"[ \t]+(\d+)[ \t]*$", log)
+        counters[name] = int(match[1]) if match else None
+    status = verdict[1] if verdict else None
+    accepted = (status == "secure" and counters["completed/cut paths"] is not None
+                and counters["completed/cut paths"] > 0 and counters["pending paths"] == 0
+                and counters["discontinued paths"] == 0 and counters["failed assertions"] == 0
+                and counters["total paths"] == counters["completed/cut paths"]
+                and counters["max path depth"] is not None
+                and "threat to completeness" not in log.lower()
+                and "exploration is incomplete" not in log.lower())
+    return {"status": status, "accepted": accepted, "counters": counters}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", required=True, choices=("fault-state", "cbmc", "timing", "binary", "formal"))
@@ -159,6 +178,10 @@ def main():
             require("binsec-version", ["opam", "exec", "--", "binsec", "-version"])
             flags = ["-m32", "-O2", "-fno-pie", "-no-pie", "-fno-stack-protector", "-fno-builtin",
                      "-ffunction-sections", "-fdata-sections", "-Wl,--gc-sections"]
+            # Fixed public-length loops and state initialization exceed BINSEC's default depth.
+            depth_limit = 100000
+            binary_results = []
+            metrics["binary"] = {"depth_limit": depth_limit, "roles": binary_results}
             for role in ("coordinator", "responder"):
                 extra = ["-DQSMP_BINARY_RESPONDER"] if role == "responder" else []
                 # Link the real profile identifier from the production core; unused sections are discarded.
@@ -170,10 +193,20 @@ def main():
                 require("binary-" + role + "-symbols", ["nm", "-S", binary])
                 require("binary-" + role + "-disassembly", ["objdump", "-d", binary])
                 require("binary-" + role + "-runtime", [binary])
-                log = require("binary-" + role + "-relational", ["opam", "exec", "--", "binsec", "-sse", "-checkct",
-                              "-sse-script", own / "ratchet-checkct.cfg", binary], 1200)
-                if not re.search(r"Program status is\s*:\s*secure\b", log) or not re.search(r"pending paths\s+0\b", log):
-                    raise RuntimeError("BINSEC/Rel result is not a completed secure scoped analysis")
+                rc, log_path = run("binary-" + role + "-relational", ["opam", "exec", "--", "binsec", "-sse",
+                                   "-checkct", "-sse-depth", str(depth_limit), "-sse-script",
+                                   own / "ratchet-checkct.cfg", binary], 1200)
+                log = log_path.read_text(errors="replace")
+                result = binsec_result(log)
+                result["role"] = role
+                result["exit"] = rc
+                result["accepted"] = result["accepted"] and rc == 0
+                binary_results.append(result)
+                print(json.dumps(result, sort_keys=True), flush=True)
+                if not result["accepted"]:
+                    print("\n".join(log.splitlines()[-100:]), flush=True)
+            if not all(result["accepted"] for result in binary_results):
+                raise RuntimeError("BINSEC/Rel did not complete secure scoped analysis for both roles")
         else:
             require("tamarin-version", ["tamarin-prover", "--version"])
             model = own / "qsmp-current.spthy"
