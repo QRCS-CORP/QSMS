@@ -1,0 +1,25 @@
+{
+  "job_id": 160301405118,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:26:06Z",
+  "completed": "2026-12-25T21:27:04Z",
+  "artifact": {
+    "name": "qsmp-codeql-51850333166-1",
+    "id": 17874180329,
+    "digest": "sha256:0664dab61fcd7854087b8bf45b3b18a6a7c4e6d743a93b8133a2ebaa82229114",
+    "bytes": 55161,
+    "expires_at": "2027-01-24T21:26:58Z",
+    "member": "QSMS-qsmp-codeql-51850333166-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/51850333166/artifacts/17874180329"
+  },
+  "report": "cpp.sarif",
+  "report_sha256": "5331112e9b6b3732cfebac53608eb2f95c8d4eed6bb09619c41891dc5670c8fa",
+  "tool": "2.27.7",
+  "extension_rule_descriptors": 58,
+  "sarif_results": 0,
+  "invocations": [
+    true
+  ]
+}

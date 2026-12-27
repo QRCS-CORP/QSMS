@@ -1,0 +1,87 @@
+{
+  "job_id": 160301405343,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:26:06Z",
+  "completed": "2026-12-25T21:27:49Z",
+  "artifact": {
+    "name": "qsmp-sanitizers-51850333166-1",
+    "id": 17874260549,
+    "digest": "sha256:f5a7271cca496fce25c2ea7f6a39c16d5f4b67b6a3446469fcd2ae7c5ed8e482",
+    "bytes": 15287744,
+    "expires_at": "2027-01-24T21:27:44Z",
+    "member": "QSMS-qsmp-sanitizers-51850333166-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/51850333166/artifacts/17874260549"
+  },
+  "report": "sanitizers/results.json",
+  "report_sha256": "94e6959b869e7239d0ef7524945e735ce4af6764b6e0ddeeee0b819d6a8e873b",
+  "reported_status": "execution-complete",
+  "environment_file": "environment.txt",
+  "environment_sha256": "2d25aa5760bfb6df6836d21db63e4b245aeb3a2ad93ef805821ea45451b4147c",
+  "command_count": 199,
+  "exit_counts": {
+    "0": 199
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "runtime": [
+    {
+      "id": "packet-security-runtime",
+      "log": "sanitizers/packet-security-runtime.log",
+      "sha256": "3d2bb52fe0c3d2cbf4fa5b006dcd2778413c5cf07a2d5d6d5c047433fc4c8416",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "legacy-runtime",
+      "log": "sanitizers/legacy-runtime.log",
+      "sha256": "7ca831162cabd1987cb8bb19ae5d331082504874be9d0cf03dd300d0dfff5294",
+      "summary": "Summary: 1 PASS / 0 FAIL",
+      "passed": 1,
+      "exit": 0
+    },
+    {
+      "id": "synchronized-runtime",
+      "log": "sanitizers/synchronized-runtime.log",
+      "sha256": "4fa5694faab47af6da6d6175e1411ceb38b2d28aa7634d01d7d5b57378c28d8b",
+      "summary": "Summary: 11 PASS / 0 FAIL",
+      "passed": 11,
+      "exit": 0
+    },
+    {
+      "id": "profile-1-runtime",
+      "log": "sanitizers/profile-1-runtime.log",
+      "sha256": "d2a08546959ef53ec5769591a884db3082118407aae9d73265b6fc6d3a96e90c",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-6-runtime",
+      "log": "sanitizers/profile-6-runtime.log",
+      "sha256": "96da2de30a254b156c600ffc8e68ecbd90ecc559526dfa6e726f5d0201eb9131",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-7-runtime",
+      "log": "sanitizers/profile-7-runtime.log",
+      "sha256": "54d116c8b08d5e7b008f42b53271acfde73455d1ae5aad760e14b11a6297eb00",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-12-runtime",
+      "log": "sanitizers/profile-12-runtime.log",
+      "sha256": "3136077d6ca0f9dae61516a14237ccd3fe44e0e009369836ba1841e9b1def480",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    }
+  ],
+  "qsc_instrumented_compiles": 181,
+  "leak_detection_enabled": true
+}

@@ -1,0 +1,33 @@
+{
+  "job_id": 160301405535,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:26:06Z",
+  "completed": "2026-12-25T21:57:25Z",
+  "artifact": {
+    "name": "qsmp-fuzz-51850333166-1",
+    "id": 17873684769,
+    "digest": "sha256:184c384698676f8b7d6bfffce0f503188fccb0ec1a6ac363e70377f8b9df39ec",
+    "bytes": 11443046,
+    "expires_at": "2027-01-24T21:57:20Z",
+    "member": "QSMS-qsmp-fuzz-51850333166-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/51850333166/artifacts/17873684769"
+  },
+  "report": "fuzz/results.json",
+  "report_sha256": "afb3b3b90009f3c5ba5b765395a2085f8828d40a9f28ff770991d8be1f4f603b",
+  "reported_status": "execution-complete",
+  "environment_file": "environment.txt",
+  "environment_sha256": "bcb87e3c65062d9b8b55d94ac0d4f8a243f73fb7e1012e45e92c13cefe6402b8",
+  "command_count": 189,
+  "exit_counts": {
+    "0": 189
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "parser": {
+    "log": "fuzz/parser-fuzz-runtime.log",
+    "sha256": "574265d1532d61c4409096f094173a9d35fe91596d5f33e63c6170a708f19b7c",
+    "executions": 62047985,
+    "seconds": 1801
+  }
+}

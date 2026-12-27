@@ -1,0 +1,286 @@
+{
+  "job_id": 160301405502,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:26:06Z",
+  "completed": "2026-12-25T21:27:30Z",
+  "artifact": {
+    "name": "qsmp-coverage-51850333166-1",
+    "id": 17873421938,
+    "digest": "sha256:d5c965ec5d1445314286494d472449001ededce9afa734867f024101bbe699aa",
+    "bytes": 8853301,
+    "expires_at": "2027-01-24T21:27:24Z",
+    "member": "QSMS-qsmp-coverage-51850333166-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/51850333166/artifacts/17873421938"
+  },
+  "report": "coverage/results.json",
+  "report_sha256": "fab34f0d363690a95e43d7b23a1e30702afd3da3a6991059412bb22228659d28",
+  "reported_status": "coverage-collected",
+  "environment_file": "environment.txt",
+  "environment_sha256": "44f1b209a8f29df7a85952d38474cdc12373add5359be90f4286bb4450e94699",
+  "command_count": 202,
+  "exit_counts": {
+    "0": 202
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "runtime": [
+    {
+      "id": "packet-security-runtime",
+      "log": "coverage/packet-security-runtime.log",
+      "sha256": "a1eee01f921c893f56b26e7fb0a72dfe3a9c78588868e4184609b2a89895e8a2",
+      "summary": "Summary: 4/4 passed",
+      "passed": 4,
+      "exit": 0
+    },
+    {
+      "id": "legacy-runtime",
+      "log": "coverage/legacy-runtime.log",
+      "sha256": "9639046dca6fba6bbce38219a7ced1643676fd6f270ab6659538911c27ca164d",
+      "summary": "Summary: 1 PASS / 0 FAIL",
+      "passed": 1,
+      "exit": 0
+    },
+    {
+      "id": "synchronized-runtime",
+      "log": "coverage/synchronized-runtime.log",
+      "sha256": "9056ddb77a66552fd5381d09bfc1dbcb26cb910f6157729161c1ff5f38ff569c",
+      "summary": "Summary: 11 PASS / 0 FAIL",
+      "passed": 11,
+      "exit": 0
+    },
+    {
+      "id": "profile-1-runtime",
+      "log": "coverage/profile-1-runtime.log",
+      "sha256": "dfd51873f7d14a390f833ef1fbf74e136550c11b0bcc017f2b21f3dd1d7b3734",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-6-runtime",
+      "log": "coverage/profile-6-runtime.log",
+      "sha256": "b4f72ee7640761c55d6a7356a7580f095a9bcaeb267e36cac9f6d49cd381b702",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-7-runtime",
+      "log": "coverage/profile-7-runtime.log",
+      "sha256": "e70362a2d906b777b38469031a062a43287ab809ae74311deb8a33779d113fed",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    },
+    {
+      "id": "profile-12-runtime",
+      "log": "coverage/profile-12-runtime.log",
+      "sha256": "1600c046869bcdbbf0b34891fe85612d2f2dd9d31e561ed8fed89f090912d157",
+      "summary": "Summary: 5 PASS / 0 FAIL",
+      "passed": 5,
+      "exit": 0
+    }
+  ],
+  "llvm": {
+    "file": "coverage/coverage.json",
+    "sha256": "dfa3837f277d62bd504124b73c7eaedc42a897a4d66f4de2b096dc0a908f0cbd",
+    "totals": {
+      "lines": {
+        "count": 3788,
+        "covered": 1789,
+        "percent": 47.22808870116156
+      },
+      "branches": {
+        "count": 1286,
+        "covered": 517,
+        "notcovered": 769,
+        "percent": 40.20217729393468
+      }
+    },
+    "files": [
+      {
+        "file": "QSMS/client.c",
+        "lines": {
+          "count": 1448,
+          "covered": 573,
+          "percent": 39.571823204419886
+        },
+        "branches": {
+          "count": 566,
+          "covered": 256,
+          "notcovered": 310,
+          "percent": 45.22968197879859
+        }
+      },
+      {
+        "file": "QSMS/connections.c",
+        "lines": {
+          "count": 252,
+          "covered": 138,
+          "percent": 54.761904761904766
+        },
+        "branches": {
+          "count": 88,
+          "covered": 33,
+          "notcovered": 55,
+          "percent": 37.5
+        }
+      },
+      {
+        "file": "QSMS/kex.c",
+        "lines": {
+          "count": 638,
+          "covered": 454,
+          "percent": 71.15987460815047
+        },
+        "branches": {
+          "count": 148,
+          "covered": 71,
+          "notcovered": 77,
+          "percent": 47.97297297297297
+        }
+      },
+      {
+        "file": "QSMS/logger.c",
+        "lines": {
+          "count": 177,
+          "covered": 27,
+          "percent": 15.254237288135593
+        },
+        "branches": {
+          "count": 56,
+          "covered": 4,
+          "notcovered": 52,
+          "percent": 7.142857142857142
+        }
+      },
+      {
+        "file": "QSMS/logger.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/private_profile.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/qsms.c",
+        "lines": {
+          "count": 798,
+          "covered": 472,
+          "percent": 59.14786967418546
+        },
+        "branches": {
+          "count": 298,
+          "covered": 120,
+          "notcovered": 178,
+          "percent": 40.26845637583892
+        }
+      },
+      {
+        "file": "QSMS/qsms.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/qsmscommon.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/ratchet_sync.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/server.c",
+        "lines": {
+          "count": 421,
+          "covered": 96,
+          "percent": 22.802850356294538
+        },
+        "branches": {
+          "count": 112,
+          "covered": 25,
+          "notcovered": 87,
+          "percent": 22.321428571428573
+        }
+      },
+      {
+        "file": "QSMS/server.h",
+        "lines": {
+          "count": 0,
+          "covered": 0,
+          "percent": 0
+        },
+        "branches": {
+          "count": 0,
+          "covered": 0,
+          "notcovered": 0,
+          "percent": 0
+        }
+      },
+      {
+        "file": "QSMS/transport.h",
+        "lines": {
+          "count": 54,
+          "covered": 29,
+          "percent": 53.70370370370371
+        },
+        "branches": {
+          "count": 18,
+          "covered": 8,
+          "notcovered": 10,
+          "percent": 44.44444444444444
+        }
+      }
+    ]
+  }
+}
