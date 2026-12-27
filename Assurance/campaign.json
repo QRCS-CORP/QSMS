@@ -2,13 +2,13 @@
   "schema_version": "1.1",
   "campaign_id": "QSMP-PA",
   "product": "QSMS",
-  "scope": "Public qualification of the pinned repair candidate. Earlier native and analytical records retain their original scopes.",
-  "stage": "PA-03",
+  "scope": "Public repair assessment on the exact PA-03 candidate. The current main branch remains unchanged.",
+  "stage": "PA-04",
   "stage_status": {
     "PA-01": null,
     "PA-02": "blocked",
     "PA-03": "complete_scoped",
-    "PA-04": "not_started",
+    "PA-04": "complete",
     "PA-05": "not_started"
   },
   "baseline": {
@@ -392,13 +392,13 @@
     "branches": 90
   },
   "blockers": [
-    "Full assurance remains subject to comprehensive source and design review, applicable shared controls and formal correspondence. The repair scope below is fixed.",
-    "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
-    "Distinguish analytical preflight from required full evidence and formal correspondence."
+    "Comprehensive source and design review, formal proof and correspondence, applicable analytical evidence, platform and independent endpoint acceptance, and dependency inheritance remain open.",
+    "The original coverage targets remain unmet. Keep the candidate fixture profile separate from the baseline.",
+    "The legacy extent contract remains subject to owner review for any broader use."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
   "execution_manifest_frozen": true,
-  "new_dispatches": 1,
+  "new_dispatches": 0,
   "acceptance": {
     "disposition": "pending",
     "authority": null,
@@ -538,5 +538,128 @@
     "actual_job_id": 160954718894,
     "retention_status": "verified",
     "execution_status": "pass"
-  }
+  },
+  "pa04": {
+    "status": "complete",
+    "date": "2026-12-26",
+    "scope": "F06 and F08 on the PA-03 public candidate only.",
+    "new_dispatches": 0,
+    "job_id": 160954718894,
+    "source_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+    "result": "scoped_accepted",
+    "full_assurance": "blocked",
+    "changed_conditions": {
+      "logger.c": {
+        "line": 313,
+        "llvm_true_false_counts": [
+          [
+            4,
+            1
+          ],
+          [
+            3,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "qsms.c": {
+        "line": 421,
+        "llvm_true_false_counts": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    "interpretation": "LLVM pairs record true and false counts in source order. Each changed condition took both outcomes. Counts apply only to this fixture.",
+    "findings": {
+      "F01": "Exact-size round trip only. Legacy buffer extents remain a caller responsibility. No API or risk decision.",
+      "F06": "Accepted for the candidate. Empty and oversized messages returned false and left the log length unchanged. Valid and disabled logging were also exercised.",
+      "F08": "Accepted for the candidate. The exhausted counter returned channel-down without mutation. The fixed handshake model verified timestamp, header acceptance and receive-state update under its recorded assumptions."
+    },
+    "verification": {
+      "groups": 8,
+      "packet_assertions": 3,
+      "generated_properties": 902,
+      "failed_properties": 0,
+      "scope": "The three named packet assertions are included in the generated property count. The fixture measurements do not establish whole-protocol coverage."
+    },
+    "integration": {
+      "main": "b225af738c1680882e01087cfdd58718e681c08a",
+      "merge_base": "39a891f06cf794f21907b5fe15450b55cc250c19",
+      "candidate": "9a70bc28a05c798c9ac76c97725a69b6c711e986",
+      "repair_tip": "690a524ff84f92c4c9d27762953f3986a844f67e",
+      "source_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+      "files": {
+        "Source/QSMS/logger.c": {
+          "main": "cb3831b45f80a54c179795fd6bb1e714a86fb461",
+          "candidate": "2fd6d49cba06f909992d5176035e3a0add259c09"
+        },
+        "Source/QSMS/qsms.c": {
+          "main": "ddddda823f2c37dd8a9192ed438b3f01754a2a07",
+          "candidate": "7a6301c5fa944f3dc4a93ff063477643eee5ddda"
+        },
+        "Source/QSMS/qsms.h": {
+          "main": "abd367b7daba71568ea53d1da9cf9f6a46aee0b3",
+          "candidate": "01ae08708783897576ab07df31ec3ecb82a6c47e"
+        },
+        "Tests/Assurance/auxiliary-security.c": {
+          "main": null,
+          "candidate": "4d9ad94f5f8947cf3c9b0410d1d71f6d3d250ae7"
+        },
+        "Tests/Assurance/packet-bmc.c": {
+          "main": "437a8530f2b0ba031da7a60c2de985105de66c9f",
+          "candidate": "c0aca43c2c756019379b94cd2c5aa0e52ab02a84"
+        },
+        "Tests/Assurance/run-residual.py": {
+          "main": "8618408147ae35f430fd4ee9b24f1260a581eee7",
+          "candidate": "e9b85326f031a5ea5cf5c185eb4281f896b03f13"
+        }
+      },
+      "converged_paths": [
+        "Tests/Assurance/run-analytical.py"
+      ],
+      "guard": {
+        "baseline": "6ad2c044f0641e0c2727e7c2cb2ef946d770262f",
+        "paths_changed": [
+          "Source/QSMS/logger.c",
+          "Source/QSMS/qsms.c",
+          "Source/QSMS/qsms.h"
+        ],
+        "workflows": [
+          ".github/workflows/qsmp-psaas-analytical.yml",
+          ".github/workflows/qsmp-psaas-native.yml"
+        ]
+      },
+      "automatic": [
+        ".github/workflows/build.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/native-assurance.yml",
+        ".github/workflows/windows-native.yml"
+      ],
+      "verdict": "ready_for_scoped_source_integration",
+      "production": [
+        "Source/QSMS/logger.c",
+        "Source/QSMS/qsms.c",
+        "Source/QSMS/qsms.h"
+      ],
+      "qualification_support": [
+        "Tests/Assurance/auxiliary-security.c",
+        "Tests/Assurance/packet-bmc.c",
+        "Tests/Assurance/run-residual.py"
+      ],
+      "source_decision": "Apply only the three recorded production blobs to the recorded main baseline if integration is authorized. The header change documents an existing status. No declaration, packet layout or profile selection changes.",
+      "tree_review": "Both histories advanced. Overlapping changes have identical final blobs. No conflicting production edit was found. Recheck identity if the target moves.",
+      "support_decision": "The two C fixtures were exercised. The general run-residual.py edit was outside the PA-03 execution path. Keep the isolated trigger workflow out of the production change.",
+      "guard_decision": "Both manual workflows still compare protected inputs to the earlier revision. The three production files differ. Preserve historical evidence and align any future guard with the approved baseline before reuse. No workflow change or rerun in PA-04.",
+      "ci_note": "The listed branch workflows have main triggers. Account for automatic CI before integration. No push to main or pull request occurred."
+    },
+    "acceptance_boundary": "The repair assessment is complete. The remaining gates apply to full assurance. No production integration, waiver or release approval occurred."
+  },
+  "acceptance_recommendation": "scoped_accepted"
 }
