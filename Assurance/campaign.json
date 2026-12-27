@@ -357,13 +357,13 @@
     "branches": 90
   },
   "blockers": [
-    "Reconcile source review, property mapping, applicable PA-00 controls and outstanding design decisions before freezing the execution manifest.",
+    "Full assurance remains subject to comprehensive source and design review, applicable shared controls and formal correspondence. The repair scope below is fixed.",
     "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
     "Distinguish analytical preflight from required full evidence and formal correspondence.",
     "The revised packet assertions and supplemental repair groups have no hosted result."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
-  "execution_manifest_frozen": false,
+  "execution_manifest_frozen": true,
   "new_dispatches": 0,
   "acceptance": {
     "disposition": "pending",
@@ -377,7 +377,7 @@
     "codeql_sarif_results": 0
   },
   "execution_manifest": {
-    "scope": "Fixed repair subset only. The PA-03 gate remains open for review. No previous job is selected for replay.",
+    "scope": "One public repair job, limited to the two listed steps on the pinned candidate. Execution requires separate authorization. All completed work stays excluded.",
     "dispatch_authorized": false,
     "job_id": "QSMS-PA02-REPAIRS",
     "workflow_revision": "690a524ff84f92c4c9d27762953f3986a844f67e",
@@ -450,6 +450,35 @@
       "evidence/cbmc/",
       "evidence/SHA256SUMS"
     ],
-    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence."
+    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence.",
+    "frozen": true,
+    "status": "planned",
+    "frozen_on": "2026-12-26",
+    "workflow_blob": "746fd63b70517fb3f86f3db45c68ceaa34dd1e2d",
+    "source_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "job_key": "repairs",
+    "run_id": null,
+    "actual_job_id": null,
+    "execution_status": "not_run",
+    "retention_status": "pending",
+    "artifact_name": "QSMS-repairs-<run_id>-<run_attempt>",
+    "inputs": {
+      "Tests/Assurance/auxiliary-security.c": "4d9ad94f5f8947cf3c9b0410d1d71f6d3d250ae7",
+      "Tests/Assurance/packet-bmc.c": "c0aca43c2c756019379b94cd2c5aa0e52ab02a84",
+      "Tests/Assurance/run-analytical.py": "73009b72d44bd49a280f297aefaa7b5897eb98e4",
+      "Tests/qsc-source-list.txt": "16508cbaa0d5942fc99529e621b7bc53fc09fe98"
+    },
+    "dependencies": [
+      "PA-03 dispatch authorization",
+      "Available GitHub-hosted Ubuntu runner",
+      "Pinned candidate and QSC checkout identities",
+      "Clang and LLVM 18, CBMC 6.6.0 with package digest enforced by workflow"
+    ],
+    "receipt_rule": "Record actual tag target, candidate, QSC, workflow run, attempt, job and artifact digest. Check every named group, instrumented diagnostics and all three packet assertions independently. Reject incomplete evidence. The LLVM export is specific to this candidate.",
+    "reuse_boundary": "Do not repeat earlier native, analytical or primitive jobs. The new candidate changes logger return handling and rejects exhausted receive counters. The existing packet proof has a narrower domain. The exact-extent round trip establishes no arbitrary-buffer safety claim."
+  },
+  "manifest_integrity": {
+    "encoding": "SHA-256 of compact sorted-key UTF-8 JSON for /execution_manifest, no final newline",
+    "sha256": "db6aef4b864df1d9788011f59ef03e21c5aca63c9c44e8c5f4fd9c919c8a918c"
   }
 }
