@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "campaign_id": "QSMP-PA",
   "product": "QSMS",
-  "scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+  "scope": "The named native repair groups, three bounded packet assertions and six distinct loopback endpoint groups on the matched production tree. Each result retains its original build, assumptions and workload.",
   "stage": "PA-05",
   "stage_status": {
     "PA-01": null,
@@ -78,12 +78,13 @@
       ],
       "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "The named packet, legacy, synchronized and listed profile cases completed under sanitizers. The candidate evidence covers only the separate auxiliary fixture.",
+      "scope": "The named packet, legacy, synchronized and listed profile cases completed under sanitizers. The candidate evidence covers only the separate auxiliary fixture. No address, undefined behavior or leak diagnostics in the recorded workload. This observation covers six distinct endpoint groups.",
       "repair_evidence": "QSMS-PA02-REPAIRS",
       "full_acceptance": "blocked",
       "job_refs": [
         "QSMS-sanitizers",
-        "QSMS-PA02-REPAIRS"
+        "QSMS-PA02-REPAIRS",
+        "QSMS-PUBLIC-ENDPOINTS"
       ]
     },
     {
@@ -106,12 +107,13 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Baseline LLVM coverage reached 1789/3788 lines (47.23%) and 517/1286 branches (40.20%). Both targets remain unmet. The candidate fixture uses a separate denominator.",
+      "scope": "Baseline LLVM coverage reached 1789/3788 lines (47.23%) and 517/1286 branches (40.20%). Both targets remain unmet. The candidate fixture uses a separate denominator. The endpoint profile is separate. See the common C mapping assessment in the endpoint receipt.",
       "repair_evidence": "QSMS-PA02-REPAIRS",
       "full_acceptance": "blocked",
       "job_refs": [
         "QSMS-coverage",
-        "QSMS-PA02-REPAIRS"
+        "QSMS-PA02-REPAIRS",
+        "QSMS-PUBLIC-ENDPOINTS"
       ]
     },
     {
@@ -149,10 +151,11 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Five fault groups and a 10-second stateful fuzz budget establish preflight execution only. Full path and state coverage remain open.",
+      "scope": "Five fault groups and a 10-second stateful fuzz budget establish preflight execution only. Full path and state coverage remain open. Two admission failures and two partial-header cases have endpoint evidence.",
       "full_acceptance": "blocked",
       "job_refs": [
-        "QSMS-fault-state"
+        "QSMS-fault-state",
+        "QSMS-PUBLIC-ENDPOINTS"
       ]
     },
     {
@@ -162,10 +165,13 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Tamarin parsed a model with 8 declared lemmas. Proof, non-vacuity and implementation correspondence remain open.",
+      "scope": "Tamarin parsed a model with 8 declared lemmas. Proof, non-vacuity and implementation correspondence remain open. Tamarin verified 0 of 2 selected reachability declarations. Formal acceptance remains open.",
       "full_acceptance": "blocked",
       "job_refs": [
-        "QSMS-formal"
+        "QSMS-formal",
+        "QSMS-PUBLIC-REACHABILITY",
+        "QSMS-PUBLIC-REACHABILITY-EC02",
+        "QSMS-PUBLIC-REACHABILITY-STEP2"
       ]
     },
     {
@@ -252,6 +258,57 @@
       "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
       "scope": "PA-03 public repair subset",
       "archive": "QSMP_PA03_Public_Evidence_2026-12-26.zip"
+    },
+    {
+      "run_id": 52145254320,
+      "attempt": 1,
+      "revision": "4ff7bd411f52d1f238358ffafe63123333f960e7",
+      "workflow": ".github/workflows/qsmp-public-execute-01.yml",
+      "workflow_blob": "a872c385763625db0dc8c37da8cf4ff0bcdb379c",
+      "workflow_sha256": "36c554df197b140c7f9934a31977587c89fcdb71bb7d7bdee4a7b588ef4cc56a",
+      "conclusion": "failure",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52145254320",
+      "source_matches": true,
+      "source_revision": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+      "source_basis": "Identical production tree at the recorded baseline.",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "Public endpoints and initial reachability",
+      "archive": "QSMP_Public_Residual_Evidence_2026-12-27.zip",
+      "archive_sha256": "0dff745326cef4ea9b5a3e9b820a4942df7bbabe4aaa1509890960981412917a"
+    },
+    {
+      "run_id": 52155939783,
+      "attempt": 1,
+      "revision": "6be6da54aa31bb2c957016ba9141cfdc279c0c11",
+      "workflow": ".github/workflows/qsmp-ec-reachability.yml",
+      "workflow_blob": "93235ccf87b01280f0b0d2306ebf1e2591001cde",
+      "workflow_sha256": "b90ed0a9ebb8be28e057d56c0fdd207a67825bd162dec42eeb13bd4e0ea98973",
+      "conclusion": "failure",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52155939783",
+      "source_matches": true,
+      "source_revision": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+      "source_basis": "Identical production tree at the recorded baseline.",
+      "qsc_revision": null,
+      "scope": "First public reachability recovery",
+      "archive": "QSMP_EC02_Public_Recovery_Evidence_2026-12-27.zip",
+      "archive_sha256": "0db303bc629ef2c17a9329bd525db3c72465f85615c6961ae3ed25ce04e319b0"
+    },
+    {
+      "run_id": 52167161859,
+      "attempt": 1,
+      "revision": "b21b1142c12a00ac9b1a38b56c07ce5d09dc8732",
+      "workflow": ".github/workflows/qsmp-step2-reachability.yml",
+      "workflow_blob": "8aa298e604cc277389cf18f0592929968b4e02e9",
+      "workflow_sha256": "9e3616e1f1875cc25a9f4d9eea6972910d3e113880ba64db3d53fe3ce6f07da7",
+      "conclusion": "failure",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52167161859",
+      "source_matches": true,
+      "source_revision": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+      "source_basis": "Identical production tree at the recorded baseline.",
+      "qsc_revision": null,
+      "scope": "Final public reachability under Step 2",
+      "archive": "QSMP_Final_Public_Evidence_2026-12-27.zip",
+      "archive_sha256": "6ca92784d8157e2b4f244356b267a85f2ace0317b2b2d419875fdb0e24b362de"
     }
   ],
   "jobs": [
@@ -424,12 +481,76 @@
       "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
+    },
+    {
+      "id": "QSMS-PUBLIC-ENDPOINTS",
+      "run_id": 52145254320,
+      "job_id": 161243284755,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52145254320/job/161243284755",
+      "control": "endpoints",
+      "property_ids": [
+        "QSMS-memory",
+        "QSMS-coverage",
+        "QSMS-fault-state"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json"
+    },
+    {
+      "id": "QSMS-PUBLIC-REACHABILITY",
+      "logical_job": "QSMS-PUBLIC-REACHABILITY",
+      "run_id": 52145254320,
+      "job_id": 161243284397,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52145254320/job/161243284397",
+      "control": "reachability",
+      "property_ids": [
+        "QSMS-formal"
+      ],
+      "execution": "fail",
+      "disposition": "pending",
+      "retention": "log_only",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+    },
+    {
+      "id": "QSMS-PUBLIC-REACHABILITY-EC02",
+      "logical_job": "QSMS-PUBLIC-REACHABILITY",
+      "run_id": 52155939783,
+      "job_id": 161277513895,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52155939783/job/161277513895",
+      "control": "reachability",
+      "property_ids": [
+        "QSMS-formal"
+      ],
+      "execution": "fail",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+    },
+    {
+      "id": "QSMS-PUBLIC-REACHABILITY-STEP2",
+      "logical_job": "QSMS-PUBLIC-REACHABILITY",
+      "run_id": 52167161859,
+      "job_id": 161313515253,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52167161859/job/161313515253",
+      "control": "reachability",
+      "property_ids": [
+        "QSMS-formal"
+      ],
+      "execution": "fail",
+      "disposition": "pending",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
     }
   ],
   "retained_archive_sha256": {
     "QSMP_PA02_Native_Evidence_2026-12-25.zip": "c6b56ce0a9ccfc005133e5f91b78157f9629ee864164354d970efa4d311921e1",
     "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe",
-    "QSMP_PA03_Public_Evidence_2026-12-26.zip": "7d32dfd4b49191ecafea37f39795d964a2d04c1579ab6d137ab321f117a2e3aa"
+    "QSMP_PA03_Public_Evidence_2026-12-26.zip": "7d32dfd4b49191ecafea37f39795d964a2d04c1579ab6d137ab321f117a2e3aa",
+    "QSMP_Public_Residual_Evidence_2026-12-27.zip": "0dff745326cef4ea9b5a3e9b820a4942df7bbabe4aaa1509890960981412917a",
+    "QSMP_EC02_Public_Recovery_Evidence_2026-12-27.zip": "0db303bc629ef2c17a9329bd525db3c72465f85615c6961ae3ed25ce04e319b0",
+    "QSMP_Final_Public_Evidence_2026-12-27.zip": "6ca92784d8157e2b4f244356b267a85f2ace0317b2b2d419875fdb0e24b362de"
   },
   "retention_note": "QRCS retains the original archives. Each result records the GitHub identifiers and verified digest. Hosted downloads have finite retention.",
   "reuse_decision": "Transfer PA-03 results by exact production tree identity. Preserve distinct baseline and fixture coverage denominators. Reuse outside the recorded source and configuration requires a separate applicability decision.",
@@ -438,20 +559,25 @@
     "branches": 90
   },
   "blockers": [
-    "Complete the remaining production source and design review, including the caller-owned buffer contract.",
-    "Reconcile whole-suite line and branch coverage against the 95% and 90% targets with documented feasibility decisions.",
-    "Establish applicable formal correspondence and non-vacuity and complete the outstanding timing and binary evidence review.",
-    "Resolve remaining dependency, platform and independent endpoint evidence for every claimed configuration."
+    "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
+    "Specification Table 5.8, section 10.4 and native synchronization and fragment controls still need reconciliation.",
+    "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
+    "The 95% line and 90% branch targets remain unmet. The common C mappings have 727 unobserved outcomes and zero approved exclusions.",
+    "Authenticated state fuzzing used a 10-second preflight budget against 1,800 seconds. Full state, fault and lifetime checks remain open.",
+    "The three bounded packet assertions cover only their recorded harness and bound.",
+    "Empirical timing has no samples. Binary analysis covers only the recorded preflight fixtures.",
+    "Reachability, model correspondence, non-vacuity and applicable formal proofs remain unresolved.",
+    "Independent peers, broader platform and instruction set coverage and dependency transfers remain limited to the recorded evidence."
   ],
   "prior_stage_note": "The retained PA-01 inventory has no separate sign-off in this public extract. The source identity and publication decision are in PA-05.",
   "execution_manifest_frozen": true,
   "new_dispatches": 0,
   "acceptance": {
     "disposition": "scoped_accepted",
-    "scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+    "scope": "The named native repair groups, three bounded packet assertions and six distinct loopback endpoint groups on the matched production tree. Each result retains its original build, assumptions and workload.",
     "authority": "QRCS Corporation",
-    "basis": "Owner instruction to integrate and publish the scoped results recommended in PA-04.",
-    "date": "2026-12-26",
+    "basis": "Owner direction to publish the supported results after the final public reachability attempt. Both owner decisions remain pending.",
+    "date": "2026-12-27",
     "full_acceptance": "blocked",
     "release_authorized": false,
     "owner_risk_waiver": false
@@ -819,5 +945,32 @@
         "Tests/Assurance/run-residual.py"
       ]
     }
+  },
+  "final_public_assessment": {
+    "date": "2026-12-27",
+    "execution": "closed",
+    "full_campaign": "blocked",
+    "retries_authorized": 0,
+    "logical_jobs_added_by_recovery": 0,
+    "production_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "baseline": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+    "source_review": {
+      "files": 17,
+      "definition_sites": 112,
+      "scope": "Contract review and challenge by the same reviewer."
+    },
+    "endpoint_groups": 6,
+    "endpoint_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
+    "formal_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json",
+    "positive_summaries": 0,
+    "selected_declarations": 2,
+    "formal_acceptance": "pending",
+    "owner_decisions": {
+      "F01": "pending",
+      "prior_endpoint_launch_exception": "pending",
+      "risk_waiver": false
+    },
+    "previous_publication": "pa05",
+    "earlier_fields": "Frozen manifests, dispatch counts and assessments retain their original scope."
   }
 }

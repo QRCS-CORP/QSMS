@@ -26,7 +26,7 @@
 
 ## Native assurance
 
-The public Simplex implementation passed [8 repair regression groups and three bounded packet assertions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md). The [assurance package](Assurance/README.md) identifies the integrated source, evidence and outstanding requirements for full acceptance.
+The public Simplex implementation passed [8 repair regression groups and three bounded packet assertions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md). Six [endpoint groups](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) also passed on Linux loopback. The [assurance package](Assurance/README.md) records the accepted scope and outstanding formal and engineering requirements.
 
 [Native quick start](Documentation/QUICKSTART.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [Earlier platform qualification](Assurance/EngineeringReview.md)
 

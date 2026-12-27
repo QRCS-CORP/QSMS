@@ -1,0 +1,272 @@
+{
+  "schema": "1.1",
+  "product": "QSMS",
+  "source_commit": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+  "core_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+  "property_id": "FP-01",
+  "logical_job": "QSMS-PUBLIC-REACHABILITY",
+  "disposition": "pending",
+  "initial": {
+    "job_id": 161243284397,
+    "id": "QSMS-PUBLIC-REACHABILITY",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52145254320/job/161243284397",
+    "conclusion": "failure",
+    "log_sha256": "7273eea39b564307174080d5450223d34041519734d51d1fdb6fc229fa0e3efa",
+    "started": "2026-12-27T17:29:31Z",
+    "completed": "2026-12-27T17:33:29Z",
+    "image": "20261129.29.1",
+    "artifact": null,
+    "exit_code": 143,
+    "upload": "skipped",
+    "retained": "Hosted job log and job metadata only",
+    "evidence_status": "unavailable",
+    "disposition": "pending",
+    "result": "inconclusive",
+    "observed": "Pinned Tamarin 1.10.0 package digest verified. Installed Maude 3.2-2build1. Runner received a shutdown signal during result collection. No solver output, version reports or command ledger survived. Underlying cause and individual progress unknown.",
+    "lemmas": {
+      "handshake_reachable": "no_result",
+      "synchronized_reachable": "no_result"
+    },
+    "verified_positive_traces": []
+  },
+  "initial_launch": {
+    "frozen_commit": "23b0461e05f4c90b41341c6bc4156a551b617e92",
+    "run_commit": "4ff7bd411f52d1f238358ffafe63123333f960e7",
+    "workflow": ".github/workflows/qsmp-public-execute-01.yml",
+    "workflow_sha256": "36c554df197b140c7f9934a31977587c89fcdb71bb7d7bdee4a7b588ef4cc56a",
+    "manifest_sha256": "abae6be7b251d47dc945fb41be0977333f3b2e2ffd57967071b76a173ecfabcb",
+    "deviation": "A branch push replaced the planned tag. Job definitions and protected inputs matched. Acceptance of the launch change remains open.",
+    "waiver": false
+  },
+  "first_recovery": {
+    "product": "QSMS",
+    "logical_job": "QSMS-PUBLIC-REACHABILITY",
+    "original_interruption": {
+      "run": 52145254320,
+      "attempt": 1,
+      "job": 161243284397,
+      "log_sha256": "7273eea39b564307174080d5450223d34041519734d51d1fdb6fc229fa0e3efa",
+      "exit": 143
+    },
+    "manifest_sha256": "9828d91a531749e603a5a45b06519c35c249cf718f4f11f9489959436cf8958e",
+    "run": 52155939783,
+    "job": 161277513895,
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52155939783/job/161277513895",
+    "attempt": 1,
+    "status": "completed",
+    "github_conclusion": "failure",
+    "started": "2026-12-27T18:56:59Z",
+    "completed": "2026-12-27T19:25:46Z",
+    "baseline": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+    "core_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "model_sha256": "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932",
+    "planned_commit": "a360024611915ad2e54d09e0f0e6238081a9c496",
+    "actual_commit": "6be6da54aa31bb2c957016ba9141cfdc279c0c11",
+    "planned_workflow_sha256": "fd5f7cdda1cc1a9363f4ef1642f8ab050a121abf8fd20415be013d3017f37d26",
+    "actual_workflow_sha256": "b90ed0a9ebb8be28e057d56c0fdd207a67825bd162dec42eeb13bd4e0ea98973",
+    "deviation": "Only the workflow changed. The live revision selects Maude 3.5, sequential search with one capability and a 6G heap limit, and independent checkpoint collection after successful setup. Same source tree, model, selectors and time limits. Preserve the actual launch identity.",
+    "artifacts": {
+      "handshake_reachable": {
+        "file": "17995270892.zip",
+        "id": 17995270892,
+        "name": "QSMS-reachability-handshake_reachable-52155939783-1",
+        "bytes": 2735,
+        "sha256": "460f72bf4cdd2b9aa39d8d558c7bf34f88d78e4613a4113f9de413c68a437422",
+        "member_checksums": 8,
+        "github_digest_match": true
+      },
+      "setup": {
+        "file": "17994830967.zip",
+        "id": 17994830967,
+        "name": "QSMS-reachability-setup-52155939783-1",
+        "bytes": 5043,
+        "sha256": "fbf09e7eeea91fb373e76040dab81d4ac35e13e5462a5967f8f2537b4e7c3c10",
+        "member_checksums": 11,
+        "github_digest_match": true
+      },
+      "synchronized_reachable": {
+        "file": "17994569804.zip",
+        "id": 17994569804,
+        "name": "QSMS-reachability-synchronized_reachable-52155939783-1",
+        "bytes": 2632,
+        "sha256": "f0a1fe81a7b6479d4f4c1499bfda846cb7257a5a850ce4884909a90b0bbe7afd",
+        "member_checksums": 8,
+        "github_digest_match": true
+      }
+    },
+    "targets": {
+      "handshake_reachable": {
+        "exit": 251,
+        "started": "2026-12-27T18:57:05Z",
+        "finished": "2026-12-27T19:10:40Z",
+        "seconds": 815,
+        "reported_heap_limit_bytes": 6442450944,
+        "peak_sampled_host_used_mib": 7107,
+        "observed": "heap_exhausted",
+        "step": "failure",
+        "summaries": 0,
+        "warnings": [
+          "tamarin-prover: Heap exhausted;"
+        ],
+        "warning_count": 1,
+        "max_recorded_cgroup_bytes": null,
+        "max_recorded_oom_kill": null
+      },
+      "synchronized_reachable": {
+        "exit": 124,
+        "started": "2026-12-27T19:10:41Z",
+        "finished": "2026-12-27T19:25:42Z",
+        "seconds": 901,
+        "reported_heap_limit_bytes": null,
+        "peak_sampled_host_used_mib": 6344,
+        "observed": "timeout",
+        "step": "failure",
+        "summaries": 0,
+        "warnings": [],
+        "warning_count": 0,
+        "max_recorded_cgroup_bytes": null,
+        "max_recorded_oom_kill": null
+      }
+    },
+    "tools": {
+      "tamarin": "1.10.0",
+      "tamarin_package_sha256": "538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c",
+      "maude": "3.5",
+      "maude_package_sha256": "e74cb8cf91b2d8b45440b54ef037180b581279358facf49f656e5b126eb7d1d3",
+      "maude_binary_sha256": "9da7d7e9ea81fd0c51be0aeb822845908dcd4c4cd109ea721538725f7de1eb6b",
+      "runner_image": "20261129.29.1",
+      "compatibility": "Hosted version and installation checks passed. The workflow checked Maude archive size and recorded its hash after retrieval."
+    },
+    "log_sha256": "1746138d964d1ada904366dc9a88d8b29124d2b222b83aa2d504deac5c1a0807",
+    "artifacts_expected": 3,
+    "artifacts_retained": 3,
+    "verified_summaries": 0
+  },
+  "final": {
+    "product": "QSMS",
+    "logical_job": "QSMS-PUBLIC-REACHABILITY",
+    "run": 52167161859,
+    "job": 161313515253,
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52167161859/job/161313515253",
+    "attempt": 1,
+    "started_utc": "2026-12-27T20:30:12Z",
+    "completed_utc": "2026-12-27T21:00:22Z",
+    "status": "completed",
+    "github_conclusion": "failure",
+    "commit": "b21b1142c12a00ac9b1a38b56c07ce5d09dc8732",
+    "baseline": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+    "core_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "workflow": ".github/workflows/qsmp-step2-reachability.yml",
+    "workflow_sha256": "9e3616e1f1875cc25a9f4d9eea6972910d3e113880ba64db3d53fe3ce6f07da7",
+    "model": "Tests/Assurance/qsmp-current.spthy",
+    "model_sha256": "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932",
+    "artifacts": {
+      "synchronized_reachable": {
+        "id": 18000161805,
+        "name": "QSMS-fp01-step2-synchronized_reachable-52167161859-1",
+        "bytes": 46671,
+        "sha256": "c541ad9c7090ed4980cbba6362ad756c1181186c2c1a8250c8ff45a4ca4f748a",
+        "payload_checksums": 14,
+        "github_digest_match": true
+      },
+      "handshake_reachable": {
+        "id": 17998309760,
+        "name": "QSMS-fp01-step2-handshake_reachable-52167161859-1",
+        "bytes": 3848,
+        "sha256": "257c9f49bd46dceb1dc0c3452acdd8553bffe74672aca233f151a513fb3f77dd",
+        "payload_checksums": 14,
+        "github_digest_match": true
+      },
+      "setup": {
+        "id": 17998159153,
+        "name": "QSMS-fp01-step2-setup-52167161859-1",
+        "bytes": 6033,
+        "sha256": "9f15efbd6c1d271691df3d40ae0077c0cc30d159bad56825521b9199901c7694",
+        "payload_checksums": 14,
+        "github_digest_match": true
+      }
+    },
+    "targets": {
+      "handshake_reachable": {
+        "step": "failure",
+        "available_bytes": 15755489280,
+        "result": "timeout",
+        "verified_summaries": 0,
+        "command": [
+          "tamarin-prover",
+          "--stop-on-trace=DFS",
+          "--heuristic=i",
+          "--prove=handshake_reachable",
+          "--output-json=evidence/handshake_reachable/trace.json",
+          "Tests/Assurance/qsmp-current.spthy",
+          "+RTS",
+          "-N2",
+          "-M10G",
+          "-s",
+          "-RTS"
+        ],
+        "exit": 124,
+        "elapsed_seconds": 901,
+        "summary_count": 0,
+        "warning_count": 0,
+        "solver_log_sha256": "398238cdbbec66282450c401af596a36fc6cc74c472c5e699c49d8a12f5973b9",
+        "trace_bytes": 0,
+        "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "trace_json_valid": false
+      },
+      "synchronized_reachable": {
+        "step": "failure",
+        "available_bytes": 15796473856,
+        "result": "timeout",
+        "verified_summaries": 0,
+        "command": [
+          "tamarin-prover",
+          "--stop-on-trace=DFS",
+          "--heuristic=i",
+          "--prove=synchronized_reachable",
+          "--output-json=evidence/synchronized_reachable/trace.json",
+          "Tests/Assurance/qsmp-current.spthy",
+          "+RTS",
+          "-N2",
+          "-M10G",
+          "-s",
+          "-RTS"
+        ],
+        "exit": 124,
+        "elapsed_seconds": 900,
+        "summary_count": 0,
+        "warning_count": 0,
+        "solver_log_sha256": "19b52bd2a412996d3c791dd0bc403f106ffb770c4fa14989e2a017402888669c",
+        "trace_bytes": 0,
+        "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "trace_json_valid": false
+      }
+    },
+    "setup": {
+      "tamarin": "1.10.0",
+      "maude": "3.5",
+      "prover_binary_sha256": "cdccc3c06cc68ccef5c4e47bc539904abbb645f85d2fac058103b6d7c4e3d098",
+      "source_revision": "cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32",
+      "runner_image": "20261129.29.1",
+      "available_bytes": 15791521792
+    },
+    "verified_summaries": 0,
+    "expected_summaries": 2,
+    "job_log_sha256": "5443ded7cf74e36f88eea18f4387a78f8ea4c27335916a9028593767c19cf64f",
+    "checkpoints_retained": 3,
+    "all_uploads_confirmed": true,
+    "runner_seconds": 1810,
+    "workflow_url": "https://github.com/QRCS-CORP/QSMS/blob/b21b1142c12a00ac9b1a38b56c07ce5d09dc8732/.github/workflows/qsmp-step2-reachability.yml",
+    "model_url": "https://github.com/QRCS-CORP/QSMS/blob/b21b1142c12a00ac9b1a38b56c07ce5d09dc8732/Tests/Assurance/qsmp-current.spthy",
+    "criteria": "A verified exists-trace summary for each selected declaration. Missing results, timeout, unsupported environment or unresolved warnings receive no automatic acceptance. Require matching inputs, completed checkpoint uploads, GitHub digests and verified member hashes. Preserve failure diagnostics. No automatic property promotion.",
+    "limits": {
+      "job_minutes": 45,
+      "per_declaration_seconds": 900,
+      "termination_grace_seconds": 10
+    },
+    "execution_manifest_sha256": "cf0693f1ea9c91d92b8b5f4b903bea7c59840097bd17d4a0df1f17f8bc7eeac8",
+    "reference_correction_sha256": "98b7e02c9de5bb64529a5b3c3c9e4279437ac2e6046885a54b59b0be85220631"
+  },
+  "review": "Tamarin verified 0 of 2 selected reachability declarations. Formal acceptance remains open.",
+  "scope": "A timeout, heap limit or interruption is inconclusive. A summary alone cannot establish full model correspondence or a security proof."
+}

@@ -8,18 +8,28 @@
     "QSMP-04D-QSC8-Private-Simplex",
     "QSMP-Current-Linux-QSC8",
     "QSMP-PA-03",
-    "QSMP-Public-Profile-Parity"
+    "QSMP-Public-Profile-Parity",
+    "QSMP-Public"
   ],
   "open_qualification_gates": [
-    "Complete the remaining production source and design review, including the caller-owned buffer contract.",
-    "Reconcile whole-suite line and branch coverage against the 95% and 90% targets with documented feasibility decisions.",
-    "Establish applicable formal correspondence and non-vacuity and complete the outstanding timing and binary evidence review.",
-    "Resolve remaining dependency, platform and independent endpoint evidence for every claimed configuration."
+    "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
+    "Specification Table 5.8, section 10.4 and native synchronization and fragment controls still need reconciliation.",
+    "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
+    "The 95% line and 90% branch targets remain unmet. The common C mappings have 727 unobserved outcomes and zero approved exclusions.",
+    "Authenticated state fuzzing used a 10-second preflight budget against 1,800 seconds. Full state, fault and lifetime checks remain open.",
+    "The three bounded packet assertions cover only their recorded harness and bound.",
+    "Empirical timing has no samples. Binary analysis covers only the recorded preflight fixtures.",
+    "Reachability, model correspondence, non-vacuity and applicable formal proofs remain unresolved.",
+    "Independent peers, broader platform and instruction set coverage and dependency transfers remain limited to the recorded evidence."
   ],
   "full_acceptance": "blocked",
-  "accepted_scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+  "accepted_scope": "The named native repair groups, three bounded packet assertions and six distinct loopback endpoint groups on the matched production tree. Each result retains its original build, assumptions and workload.",
   "source_commit": "498f38131da9aad6298a7340c9b1b3f1648ea51f",
   "repair_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
   "reproduction": "Assurance/Components/Protocol/QSMP-PA-03/README.md",
-  "historical_ci_receipt": "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json"
+  "historical_ci_receipt": "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json",
+  "endpoint_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
+  "formal_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json",
+  "execution": "closed",
+  "date": "2026-12-27"
 }

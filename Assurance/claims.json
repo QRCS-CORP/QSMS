@@ -68,6 +68,29 @@
         "Assurance/source-identity.json"
       ],
       "source_commit": "498f38131da9aad6298a7340c9b1b3f1648ea51f"
+    },
+    {
+      "id": "QSMS-PUBLIC-ENDPOINTS",
+      "claim": "Six distinct endpoint groups passed.",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "scope": "Two Linux processes from one implementation on IPv4 and IPv6 loopback. Each role handled allocation failures, recovered on fresh connections and exchanged authenticated data across one symmetric epoch. Only the initiator ran the two partial-header cases.",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
+        "Assurance/source-identity.json"
+      ],
+      "source_commit": "56885e677f00942f9b4fbb826acc941f6882f5f1"
+    },
+    {
+      "id": "QSMS-PUBLIC-REACHABILITY",
+      "claim": "Tamarin verified 0 of 2 selected reachability declarations. Formal acceptance remains open.",
+      "result": "inconclusive",
+      "acceptance": "pending",
+      "scope": "Positive reachability only. No formal property credit.",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+      ],
+      "source_commit": "56885e677f00942f9b4fbb826acc941f6882f5f1"
     }
   ]
 }

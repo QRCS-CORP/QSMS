@@ -2,6 +2,8 @@
 
 The [repair results](QSMP-PA-03/Results/README.md) trace the integrated behavior to its hosted job. The [baseline ledger](QSMP-PA-02/Results/README.md) provides the earlier environment and control results. The [acceptance record](../../README.md) defines how these measurements apply.
 
+The [endpoint receipt](QSMP-Public/Results/endpoints.json) lists the six distinct groups, role checks, sanitizer findings and coverage denominators. The [reachability record](QSMP-Public/Results/reachability.json) separates the original interruption, first recovery and final results for each selected declaration.
+
 ## Historical records
 
 - [QSMP-04B-Restoration](QSMP-04B-Restoration/README.md)

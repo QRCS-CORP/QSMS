@@ -92,6 +92,15 @@
       "evidence_paths": [
         "Assurance/Components/Protocol/QSMP-Public-Profile-Parity/README.md"
       ]
+    },
+    {
+      "id": "QSMP-Public",
+      "status": "scoped_accepted",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
+        "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+      ],
+      "formal_disposition": "pending"
     }
   ],
   "publication_state": "scoped_accepted",
@@ -146,5 +155,12 @@
     "qsc_dependency_archive": "QSC(8).zip",
     "qsc_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
     "source_inventory": "Assurance/source-staging-manifest.json"
+  },
+  "latest_assessment": {
+    "date": "2026-12-27",
+    "baseline": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+    "production_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "execution": "closed",
+    "full_acceptance": "blocked"
   }
 }
