@@ -1,0 +1,272 @@
+name: QSMS FP-01 revised reachability search
+on:
+  push:
+    branches: ['assurance/qsmp-step2-run']
+permissions:
+  contents: read
+concurrency:
+  group: qsmp-step2-fp01
+  cancel-in-progress: false
+jobs:
+  reachability:
+    name: reachability
+    if: github.repository == 'QRCS-CORP/QSMS' && github.event.before == '56885e677f00942f9b4fbb826acc941f6882f5f1' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODEL: Tests/Assurance/qsmp-current.spthy
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the recovery inputs and retain the hosted environment
+        id: inputs_ok
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/setup
+          exec > >(tee evidence/setup/install.log) 2>&1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 56885e677f00942f9b4fbb826acc941f6882f5f1
+          test "$(git rev-parse HEAD:Source/QSMS)" = b8513e550aa1ba018072b27217ff896bf25f43b7
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/qsmp-step2-reachability.yml
+          echo "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932  $MODEL" | sha256sum -c -
+          sha256sum "$MODEL" .github/workflows/qsmp-step2-reachability.yml > evidence/setup/inputs.sha256
+          git rev-parse HEAD HEAD^ HEAD:Source/QSMS > evidence/setup/revisions.log
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageVersion" > evidence/setup/run.log
+          (uname -a; lscpu; cat /etc/os-release; free -m; df -h .) > evidence/setup/environment.log
+          test "$(uname -m)" = x86_64
+          test "$(nproc)" -ge 2
+          mkdir maude
+          mkdir tool
+          curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c -
+          sha256sum tool/tamarin.tar.gz > evidence/setup/tamarin-package.sha256
+          curl -fsSL --retry 3 https://github.com/maude-lang/Maude/releases/download/Maude3.5/Maude-3.5-linux-x86_64.zip -o maude.zip
+          test "$(stat -c %s maude.zip)" = 2889852
+          sha256sum maude.zip | tee evidence/setup/maude-package.sha256
+          echo "e74cb8cf91b2d8b45440b54ef037180b581279358facf49f656e5b126eb7d1d3  maude.zip" | sha256sum -c -
+          unzip -q maude.zip -d maude
+          maudebin=$(find "$PWD/maude" -name maude -type f -print -quit)
+          test -f "$maudebin"
+          chmod +x "$maudebin"
+          export PATH="$(dirname "$maudebin"):$PATH"
+          export MAUDE_LIB="$(dirname "$maudebin")"
+          echo "$MAUDE_LIB" >> "$GITHUB_PATH"
+          echo "MAUDE_LIB=$MAUDE_LIB" >> "$GITHUB_ENV"
+          sha256sum "$maudebin" > evidence/setup/maude-binary.sha256
+          grep -q "^9da7d7e9ea81fd0c51be0aeb822845908dcd4c4cd109ea721538725f7de1eb6b  " evidence/setup/maude-binary.sha256
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          mkdir -p "$RUNNER_TEMP/qsmp-bin"
+          install -m 0755 "$exe" "$RUNNER_TEMP/qsmp-bin/tamarin-prover"
+          export PATH="$RUNNER_TEMP/qsmp-bin:$PATH"
+          echo "$RUNNER_TEMP/qsmp-bin" >> "$GITHUB_PATH"
+          sha256sum "$(command -v tamarin-prover)" > evidence/setup/prover.sha256
+          timeout 60 maude --version 2>&1 | tee evidence/setup/maude.log
+          timeout 60 tamarin-prover --version 2>&1 | tee evidence/setup/version.log
+          grep -Fx 3.5 evidence/setup/maude.log
+          if grep -qi 'unsupported version' evidence/setup/version.log; then exit 1; fi
+          grep -Fq '1.10.0' evidence/setup/version.log
+          printf '%s\n' handshake_reachable synchronized_reachable > evidence/setup/expected.txt
+          sed -nE 's/^lemma ([a-zA-Z0-9_]+):[[:space:]]*exists-trace.*/\1/p' "$MODEL" | diff -u evidence/setup/expected.txt -
+          grep -Fq 'Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32' evidence/setup/version.log
+          cat > evidence/setup/capacity.py <<'PY'
+          from pathlib import Path
+          available = 1024 * int(next(s for s in Path('/proc/meminfo').read_text().splitlines() if s.startswith('MemAvailable:')).split()[1])
+          path = Path('/sys/fs/cgroup/memory.max')
+          if path.exists() and path.read_text().strip() != 'max':
+              available = min(available, int(path.read_text()) - int(path.with_name('memory.current').read_text()))
+          print("available_bytes", available)
+          if available < 13 * 1024**3:
+              raise SystemExit('Insufficient available memory for the planned heap and reserve')
+          PY
+          python3 evidence/setup/capacity.py | tee evidence/setup/capacity.log
+      - name: Seal setup records
+        id: seal0
+        if: always() && hashFiles('evidence/setup/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/setup
+          sha256sum -- * > ../setup.sums
+          mv ../setup.sums SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - name: Save setup before proceeding
+        id: save0
+        if: always() && hashFiles('evidence/setup/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: QSMS-fp01-step2-setup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/setup/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Collect handshake_reachable
+        id: collect1
+        if: always() && !cancelled() && steps.inputs_ok.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success'
+        run: |
+          set -euo pipefail
+          target=handshake_reachable
+          dir=evidence/$target
+          mkdir -p "$dir"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$target" > "$dir/identity.log"
+          sha256sum --check --strict evidence/setup/inputs.sha256
+          sha256sum --check --strict evidence/setup/prover.sha256
+          sha256sum --check --strict evidence/setup/maude-binary.sha256
+          python3 evidence/setup/capacity.py | tee "$dir/capacity.log"
+          cmd=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove="$target" --output-json="$dir/trace.json" "$MODEL" +RTS -N2 -M10G -s -RTS)
+          printf '%s\n' "${cmd[*]}" > "$dir/command.log"
+          python3 -c 'import json,sys; print(json.dumps(dict(argv=sys.argv[1:],timeout_seconds=900,kill_grace_seconds=10)))' "${cmd[@]}" > "$dir/commands.jsonl"
+          date -u +%FT%TZ | tee "$dir/start.log"
+          meter=()
+          if test -x /usr/bin/time; then
+            meter=(/usr/bin/time -v -o "$dir/usage.log")
+          fi
+          timeout --signal=TERM --kill-after=10s 900s "${meter[@]}" "${cmd[@]}" > "$dir/$target.log" 2>&1 &
+          solver=$!
+          trap 'kill -TERM "$solver" 2>/dev/null || true; echo "runner shutdown during $target"; exit 143' TERM INT
+          while kill -0 "$solver" 2>/dev/null; do
+            {
+              date -u +%FT%TZ
+              free -m
+              for key in memory.current memory.max memory.events; do
+                if test -r "/sys/fs/cgroup/$key"; then
+                  echo "$key"
+                  cat "/sys/fs/cgroup/$key"
+                fi
+              done
+            } | tee -a "$dir/resources.log"
+            for tick in {1..15}; do
+              kill -0 "$solver" 2>/dev/null || break
+              sleep 1
+            done
+          done
+          rc=0
+          wait "$solver" || rc=$?
+          trap - TERM INT
+          date -u +%FT%TZ | tee "$dir/finish.log"
+          echo "$rc" | tee "$dir/exit.log"
+          grep -Ei 'warning|unsupported|wellformedness|heap exhausted|exists-trace\):' "$dir/$target.log" > "$dir/diagnostics.log" || true
+          grep -E "^[[:space:]]*$target[[:space:]]*\(exists-trace\):[[:space:]]*verified\b" "$dir/$target.log" > "$dir/summary.log" || true
+          if grep -Eiq 'unsupported version|wellformedness checks? failed' "$dir/$target.log"; then
+            echo 'Tool or theory diagnostics require review.' > "$dir/disposition.txt"
+            exit 1
+          fi
+          if test "$rc" = 124 || { test "$rc" = 251 && grep -Fqi 'heap exhausted' "$dir/$target.log"; }; then
+            echo 'Resource limit. No verdict.' > "$dir/disposition.txt"
+            echo 'processed=yes' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          test "$rc" = 0
+          test "$(grep -Ec "^[[:space:]]*$target[[:space:]]*\(exists-trace\):" "$dir/$target.log")" -eq 1
+          test "$(wc -l < "$dir/summary.log")" -eq 1
+          if grep -Eiq 'warning|unsupported' "$dir/$target.log"; then
+            echo 'Hold for diagnostics review.' > "$dir/disposition.txt"
+            exit 1
+          fi
+          echo 'Candidate witness. Verify diagnostics, archive integrity and correspondence before acceptance.' > "$dir/disposition.txt"
+          echo 'processed=yes' >> "$GITHUB_OUTPUT"
+      - name: Seal handshake_reachable records
+        id: seal1
+        if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/handshake_reachable
+          sha256sum -- * > ../handshake_reachable.sums
+          mv ../handshake_reachable.sums SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - name: Save handshake_reachable before proceeding
+        id: save1
+        if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: QSMS-fp01-step2-handshake_reachable-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/handshake_reachable/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Collect synchronized_reachable
+        id: collect2
+        if: always() && !cancelled() && steps.inputs_ok.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success' && steps.seal1.outcome == 'success' && steps.save1.outcome == 'success' && steps.collect1.outputs.processed == 'yes'
+        run: |
+          set -euo pipefail
+          target=synchronized_reachable
+          dir=evidence/$target
+          mkdir -p "$dir"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$target" > "$dir/identity.log"
+          sha256sum --check --strict evidence/setup/inputs.sha256
+          sha256sum --check --strict evidence/setup/prover.sha256
+          sha256sum --check --strict evidence/setup/maude-binary.sha256
+          python3 evidence/setup/capacity.py | tee "$dir/capacity.log"
+          cmd=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove="$target" --output-json="$dir/trace.json" "$MODEL" +RTS -N2 -M10G -s -RTS)
+          printf '%s\n' "${cmd[*]}" > "$dir/command.log"
+          python3 -c 'import json,sys; print(json.dumps(dict(argv=sys.argv[1:],timeout_seconds=900,kill_grace_seconds=10)))' "${cmd[@]}" > "$dir/commands.jsonl"
+          date -u +%FT%TZ | tee "$dir/start.log"
+          meter=()
+          if test -x /usr/bin/time; then
+            meter=(/usr/bin/time -v -o "$dir/usage.log")
+          fi
+          timeout --signal=TERM --kill-after=10s 900s "${meter[@]}" "${cmd[@]}" > "$dir/$target.log" 2>&1 &
+          solver=$!
+          trap 'kill -TERM "$solver" 2>/dev/null || true; echo "runner shutdown during $target"; exit 143' TERM INT
+          while kill -0 "$solver" 2>/dev/null; do
+            {
+              date -u +%FT%TZ
+              free -m
+              for key in memory.current memory.max memory.events; do
+                if test -r "/sys/fs/cgroup/$key"; then
+                  echo "$key"
+                  cat "/sys/fs/cgroup/$key"
+                fi
+              done
+            } | tee -a "$dir/resources.log"
+            for tick in {1..15}; do
+              kill -0 "$solver" 2>/dev/null || break
+              sleep 1
+            done
+          done
+          rc=0
+          wait "$solver" || rc=$?
+          trap - TERM INT
+          date -u +%FT%TZ | tee "$dir/finish.log"
+          echo "$rc" | tee "$dir/exit.log"
+          grep -Ei 'warning|unsupported|wellformedness|heap exhausted|exists-trace\):' "$dir/$target.log" > "$dir/diagnostics.log" || true
+          grep -E "^[[:space:]]*$target[[:space:]]*\(exists-trace\):[[:space:]]*verified\b" "$dir/$target.log" > "$dir/summary.log" || true
+          if grep -Eiq 'unsupported version|wellformedness checks? failed' "$dir/$target.log"; then
+            echo 'Tool or theory diagnostics require review.' > "$dir/disposition.txt"
+            exit 1
+          fi
+          if test "$rc" = 124 || { test "$rc" = 251 && grep -Fqi 'heap exhausted' "$dir/$target.log"; }; then
+            echo 'Resource limit. No verdict.' > "$dir/disposition.txt"
+            echo 'processed=yes' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          test "$rc" = 0
+          test "$(grep -Ec "^[[:space:]]*$target[[:space:]]*\(exists-trace\):" "$dir/$target.log")" -eq 1
+          test "$(wc -l < "$dir/summary.log")" -eq 1
+          if grep -Eiq 'warning|unsupported' "$dir/$target.log"; then
+            echo 'Hold for diagnostics review.' > "$dir/disposition.txt"
+            exit 1
+          fi
+          echo 'Candidate witness. Verify diagnostics, archive integrity and correspondence before acceptance.' > "$dir/disposition.txt"
+          echo 'processed=yes' >> "$GITHUB_OUTPUT"
+      - name: Seal synchronized_reachable records
+        id: seal2
+        if: always() && hashFiles('evidence/synchronized_reachable/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/synchronized_reachable
+          sha256sum -- * > ../synchronized_reachable.sums
+          mv ../synchronized_reachable.sums SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+      - name: Save synchronized_reachable before proceeding
+        id: save2
+        if: always() && hashFiles('evidence/synchronized_reachable/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: QSMS-fp01-step2-synchronized_reachable-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/synchronized_reachable/
+          if-no-files-found: error
+          retention-days: 90
