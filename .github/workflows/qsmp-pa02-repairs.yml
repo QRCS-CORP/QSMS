@@ -1,0 +1,87 @@
+name: QSMS PA-02 repair qualification
+on:
+  push:
+    tags: ['qsmp-pa03-repairs-*']
+permissions:
+  contents: read
+jobs:
+  repairs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9a70bc28a05c798c9ac76c97725a69b6c711e986
+          path: QSMS
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: QSC
+          persist-credentials: false
+      - name: Verify pinned inputs
+        id: inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir evidence
+          test "$(git -C QSMS rev-parse HEAD)" = 9a70bc28a05c798c9ac76c97725a69b6c711e986
+          test "$(git -C QSMS rev-parse HEAD:Source/QSMS)" = b8513e550aa1ba018072b27217ff896bf25f43b7
+          test "$(git -C QSC rev-parse HEAD)" = 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          printf '%s\n' "$GITHUB_SHA" "$(git -C QSMS rev-parse HEAD)" "$(git -C QSC rev-parse HEAD)" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > evidence/revisions.txt
+      - name: Auxiliary regression and separate LLVM coverage
+        working-directory: QSMS
+        shell: bash
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/evidence"
+          qsc="$GITHUB_WORKSPACE/QSC/Source/QSC"
+          exec > >(tee "$out/build.log") 2>&1
+          sudo apt-get update -qq
+          sudo apt-get install -y clang-18 llvm-18 libclang-rt-18-dev
+          clang-18 --version
+          llvm-cov-18 --version
+          mkdir objects
+          flags=(-std=gnu11 -O1 -g -pthread -D_POSIX_C_SOURCE=200809L -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -I "$qsc")
+          while IFS= read -r unit || [[ -n "$unit" ]]; do
+            [[ -n "$unit" ]] || continue
+            clang-18 "${flags[@]}" -c "$qsc/$unit" -o "objects/$unit.o"
+          done < Tests/qsc-source-list.txt
+          ar rcs libqsc.a objects/*.o
+          set -x
+          clang-18 "${flags[@]}" -DDEBUG -DQSMS_RATCHET_SYNC_INTEGRATION -DQSMS_KEX_TEST_ENABLED -I Source/QSMS -fprofile-instr-generate -fcoverage-mapping -Wl,--wrap=qsc_memutils_secure_erase Tests/Assurance/auxiliary-security.c Source/QSMS/client.c Source/QSMS/connections.c Source/QSMS/kex.c Source/QSMS/logger.c Source/QSMS/qsms.c Source/QSMS/server.c libqsc.a -lm -o auxiliary
+          set +x
+          LLVM_PROFILE_FILE="$out/auxiliary.profraw" timeout 600 ./auxiliary 2>&1 | tee "$out/auxiliary.log"
+          grep -Fx 'Summary: 8/8 passed' "$out/auxiliary.log"
+          test "$(grep -c ': PASS$' "$out/auxiliary.log")" -eq 8
+          llvm-profdata-18 merge -sparse "$out/auxiliary.profraw" -o "$out/auxiliary.profdata"
+          llvm-cov-18 export ./auxiliary -instr-profile="$out/auxiliary.profdata" Source/QSMS/client.c Source/QSMS/connections.c Source/QSMS/kex.c Source/QSMS/logger.c Source/QSMS/qsms.c Source/QSMS/server.c > "$out/auxiliary.json"
+          llvm-cov-18 report ./auxiliary -instr-profile="$out/auxiliary.profdata" Source/QSMS/client.c Source/QSMS/connections.c Source/QSMS/kex.c Source/QSMS/logger.c Source/QSMS/qsms.c Source/QSMS/server.c | tee "$out/coverage.txt"
+      - name: Check the revised packet contract
+        if: ${{ !cancelled() && steps.inputs.outcome == 'success' }}
+        working-directory: QSMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/evidence"
+          curl -fsSL --retry 3 https://github.com/diffblue/cbmc/releases/download/cbmc-6.6.0/ubuntu-24.04-cbmc-6.6.0-Linux.deb -o cbmc.deb
+          echo '8add27e726425984852b1de8ef44c7624e19e6b736a65ee2b8113da27c55a204  cbmc.deb' | tee "$out/cbmc-package.sha256" | sha256sum -c
+          sudo apt-get install -y ./cbmc.deb
+          python3 Tests/Assurance/run-analytical.py --mode cbmc --qsc ../QSC/Source/QSC --out "$out/cbmc"
+          grep -F 'VERIFICATION SUCCESSFUL' "$out/cbmc/packet-proof.log"
+      - name: Inventory evidence
+        if: always()
+        shell: bash
+        run: |
+          cd evidence
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QSMS-repairs-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
