@@ -1,0 +1,110 @@
+{
+  "standard": "QRCS-PSAAS-1.1",
+  "product": "QSMS",
+  "source": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+  "core_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+  "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "units": [
+    "client.c",
+    "connections.c",
+    "kex.c",
+    "logger.c",
+    "qsms.c",
+    "server.c"
+  ],
+  "workflow": ".github/workflows/qsmp-public-residual.yml",
+  "inputs": {
+    ".github/workflows/qsmp-public-residual.yml": "b42598e0fbc0714a8d7a188f2c6b414fa352763164ca7e3439dce1403f1263ed",
+    "Tests/Assurance/public-endpoints.c": "f2a7e77c88235f62fe6f163405892b5d9826713c68f9b3f639f680ded3740ed4",
+    "Tests/Assurance/public-execution.py": "7c27bb5fb22c103c4645822c4e521d5ee08ad060ed8f09fa81d69a8d0e1060fd",
+    "Tests/Assurance/qsmp-current.spthy": "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932",
+    "Tests/qsc-source-list.txt": "b45344d20cb6f4b508c257e9fcf048ef1cbe03f5c1ec143a82cab996470f3708"
+  },
+  "freeze_date": "2026-12-27",
+  "frozen": true,
+  "dispatch_authorized": false,
+  "launch": "Only on subsequent authorization, create the single qsmp-public-residual-01 tag in this repository at the reviewed preparation commit bound in the coordinated register. No tag created during preparation.",
+  "jobs": {
+    "endpoints": {
+      "properties": [
+        "AT-09",
+        "AT-10",
+        "AT-12",
+        "AT-15",
+        "SR-03",
+        "SR-08",
+        "SR-09",
+        "SR-11",
+        "SR-13",
+        "SR-14"
+      ],
+      "groups": [
+        "Connection admission allocation",
+        "Handshake admission allocation",
+        "IPv4 recovery and authenticated transition",
+        "IPv6 fresh session and authenticated transition",
+        "Partial header EOF",
+        "Partial header deadline"
+      ],
+      "limit_minutes": 40,
+      "child_seconds": 600,
+      "configuration": "Ubuntu 24.04 x86-64, default synchronized profile, DEBUG, Clang 18, LLVM 18, ASan, UBSan and leak detection. TCP loopback with two separate owner processes.",
+      "gap": "Earlier live peers shared one process. Prior fault groups intercepted malloc, entropy and send. This fixture intercepts the two different calloc sites before exchange, verifies subsequent admission and observes incomplete frame handling.",
+      "acceptance": "Both roles must report exact group names, expected errors with zero owner callbacks during admission failure, authenticated direction and epoch data, a confirmed rekey, and clean process exit. Require IPv4 and IPv6. Count the four shared groups once and the two distinct partial-header groups once. No sanitizer diagnostics. Require both raw profiles and all production C units in the LLVM export.",
+      "limits": "A fresh owner follows failure. No persistence, independent implementation, cross-host, resource saturation or whole-suite coverage inference.",
+      "evidence": [
+        "role-0.log",
+        "role-1.log",
+        "endpoints.profdata",
+        "coverage.json",
+        "compiler.log",
+        "coverage-tool.log",
+        "commands.jsonl"
+      ],
+      "id": "QSMS-PUBLIC-ENDPOINTS",
+      "command": "python3 Tests/Assurance/public-execution.py endpoints",
+      "runner": "ubuntu-24.04",
+      "execution": "not_run",
+      "disposition": "pending",
+      "artifact": "QSMS-endpoints-<run_id>-<attempt>"
+    },
+    "reachability": {
+      "properties": [
+        "FP-01"
+      ],
+      "lemmas": [
+        "handshake_reachable",
+        "synchronized_reachable"
+      ],
+      "limit_minutes": 45,
+      "seconds_per_lemma": 900,
+      "configuration": "Ubuntu 24.04 x86-64, Tamarin 1.10.0 with the verified release digest in the workflow. Record Maude version and diagnostics for review.",
+      "gap": "The prior run parsed the model only. The selected declarations require positive execution witnesses.",
+      "acceptance": "A verified exists-trace summary for each selected declaration. Missing results, timeout, unsupported environment or unresolved warnings receive no automatic acceptance.",
+      "limits": "Only positive model traces. No implementation correspondence or universal property inferred.",
+      "evidence": [
+        "version.log",
+        "maude.log",
+        "tamarin-package.sha256",
+        "commands.jsonl",
+        "handshake_reachable.log",
+        "synchronized_reachable.log"
+      ],
+      "id": "QSMS-PUBLIC-REACHABILITY",
+      "command": "python3 Tests/Assurance/public-execution.py reachability",
+      "runner": "ubuntu-24.04",
+      "execution": "not_run",
+      "disposition": "pending",
+      "artifact": "QSMS-reachability-<run_id>-<attempt>"
+    }
+  },
+  "timeout_minutes": 85,
+  "common_evidence": [
+    "environment.log",
+    "receipt.json",
+    "SHA256SUMS"
+  ],
+  "retention_days": 90,
+  "reuse": "No native baseline, parser fuzz, earlier fault groups, PA-03, binary preflight or SDK jobs. Retain previous results on their original inputs. Do not combine distinct coverage denominators.",
+  "boundary": "Frozen executable subset only. Keep the unresolved items in Assurance/campaign.json open. A runner result does not authorize full acceptance."
+}

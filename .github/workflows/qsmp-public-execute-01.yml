@@ -1,0 +1,67 @@
+name: QSMP public residual qualification
+on:
+  push:
+    branches: ['assurance/qsmp-residual-execution-01']
+permissions:
+  contents: read
+jobs:
+  public:
+    name: ${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { id: endpoints, minutes: 40 }
+          - { id: reachability, minutes: 45 }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check reviewed inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 56885e677f00942f9b4fbb826acc941f6882f5f1
+          git diff --exit-code HEAD^ HEAD -- Source Tests/Harness Tests/Assurance/qsmp-current.spthy Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+          mkdir evidence
+          (uname -a; lscpu; cat /etc/os-release; python3 --version; git rev-parse HEAD HEAD:Source/QSMS) > evidence/environment.log
+      - uses: actions/checkout@v4
+        if: matrix.id == 'endpoints'
+        with:
+          repository: QRCS-CORP/QSC
+          ref: 1a84e4d21b39bca680b08a7ce67c4ed185c7426b
+          path: .qsc
+          persist-credentials: false
+      - name: Install LLVM
+        if: matrix.id == 'endpoints'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang-18 llvm-18
+      - name: Install pinned Tamarin release
+        if: matrix.id == 'reachability'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y maude graphviz
+          mkdir tool
+          curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c
+          sha256sum tool/tamarin.tar.gz > evidence/tamarin-package.sha256
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          sudo install -m 0755 "$exe" /usr/local/bin/tamarin-prover
+      - name: Collect the selected result
+        run: python3 Tests/Assurance/public-execution.py ${{ matrix.id }}
+      - name: Retain result and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: QSMS-${{ matrix.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
