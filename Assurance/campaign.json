@@ -819,5 +819,175 @@
         "Tests/Assurance/run-residual.py"
       ]
     }
+  },
+  "public_engineering": {
+    "as_of": "2026-12-27",
+    "baseline": "56885e677f00942f9b4fbb826acc941f6882f5f1",
+    "full_acceptance": "blocked",
+    "manifest": "Tests/Assurance/public-execution.json",
+    "manifest_sha256": "abae6be7b251d47dc945fb41be0977333f3b2e2ffd57967071b76a173ecfabcb",
+    "new_dispatches": 0,
+    "review_scope": "Engineering evidence and contract reconciliation only. The assessment retains the PA-05 decision.",
+    "requirements": [
+      {
+        "number": 1,
+        "area": "Threats",
+        "references": "TM-05 TM-08",
+        "status": "partial",
+        "decision": "Treat local credentials and trust provisioning as externally managed. The owner aborts a failed transaction and shuts down the session. A new authenticated connection starts a new state. Revocation, restoration of saved state, rollback and compromise recovery have no demonstrated guarantee."
+      },
+      {
+        "number": 2,
+        "area": "Design",
+        "references": "DR-02 DR-03 DR-04 DR-05 DR-07 DR-10",
+        "status": "partial",
+        "decision": "Simplex authenticates the server. The client supplies the trusted verification record. The application owns client access control. Synchronized intent, crossing requests, drain, timeout and abort require correspondence beyond the historical exchange description. No proof transfers by profile name."
+      },
+      {
+        "number": 3,
+        "area": "Source",
+        "references": "SR-01 through SR-15",
+        "status": "partial",
+        "decision": "The production inventory, notice presence and definition locations match. Contract inspection covers adapter admission, disposal, callbacks, transport and the recorded repair paths. Complete function-level dispositions and a distinct challenge remain outstanding."
+      },
+      {
+        "number": 4,
+        "area": "Findings",
+        "references": "F01 F06 F08",
+        "status": "owner_decision",
+        "decision": "F06 and F08 are integrated with scoped evidence. The documented stream_to_packet precondition requires a readable complete header and declared payload plus adequate destination storage. The recorded exact-size result supports only this contract. No API change or risk waiver."
+      },
+      {
+        "number": 5,
+        "area": "Native and lifecycle",
+        "references": "AT-03 AT-06 AT-08 AT-09 AT-12",
+        "status": "partial",
+        "decision": "The endpoint job covers fresh sessions following admission failure and incomplete headers. Wider repeated-resource behavior, interrupted transitions, adverse profile cases and lifecycle interleavings remain open."
+      },
+      {
+        "number": 6,
+        "area": "Coverage",
+        "references": "SR-01 SR-08 SR-11 AT-09",
+        "status": "blocked",
+        "decision": "Preserve all measured paths, including transport, KEX, logging and owner control. No feasibility exclusion approved. The new profile has a separate denominator. No summation or retrospective threshold change."
+      },
+      {
+        "number": 7,
+        "area": "Fault and state",
+        "references": "AT-04 AT-10 SR-03 SR-09",
+        "status": "partial",
+        "decision": "Retain the 1,801-second parser result. Five fault groups and the ten-second state run are preflight evidence. The two admission faults are distinct. Full stateful qualification and remaining fault-path dispositions are outside the executable subset."
+      },
+      {
+        "number": 8,
+        "area": "Formal",
+        "references": "FP-01 through FP-20",
+        "status": "blocked",
+        "decision": "Check positive execution witnesses only. The 20 applicable objectives across both products remain unaccepted pending proof, correspondence and review. FP-03-S is inapplicable to unilateral authentication."
+      },
+      {
+        "number": 9,
+        "area": "Timing and binary",
+        "references": "SR-12",
+        "status": "blocked",
+        "decision": "Timing records contain no samples. Preserve the compiled fixture observations only. No general binary or timing assurance. "
+      },
+      {
+        "number": 10,
+        "area": "Platform and interoperability",
+        "references": "AT-15 SR-14",
+        "status": "partial",
+        "decision": "Preserve Windows in-memory and Linux native observations at the original revisions. The endpoint job supplies a separate process on each side. Advertised platform and ISA coverage and independent implementation claims require separate evidence."
+      },
+      {
+        "number": 11,
+        "area": "Dependency transfer",
+        "references": "DR-01 SR-06",
+        "status": "partial",
+        "decision": "The integration uses the pinned QSC source inventory. Three default asymmetric component files lack matching catalogue identity. Historical AES source identity applies only to that unit. Classic McEliece has no matching component record. No primitive rerun."
+      }
+    ],
+    "identity": {
+      "source_and_header_files": 17,
+      "definition_sites": 112,
+      "counts": {
+        "Source/QSMS/client.c": 32,
+        "Source/QSMS/client.h": 0,
+        "Source/QSMS/connections.c": 15,
+        "Source/QSMS/connections.h": 0,
+        "Source/QSMS/doxymain.h": 0,
+        "Source/QSMS/kex.c": 12,
+        "Source/QSMS/kex.h": 0,
+        "Source/QSMS/logger.c": 13,
+        "Source/QSMS/logger.h": 0,
+        "Source/QSMS/private_profile.h": 0,
+        "Source/QSMS/qsms.c": 29,
+        "Source/QSMS/qsms.h": 0,
+        "Source/QSMS/qsmscommon.h": 0,
+        "Source/QSMS/ratchet_sync.h": 0,
+        "Source/QSMS/server.c": 9,
+        "Source/QSMS/server.h": 0,
+        "Source/QSMS/transport.h": 2
+      },
+      "review_credit": "Definition anchors and file identity only. Conditional definitions are counted at their separate source locations."
+    },
+    "contracts": {
+      "client.c": "Admission allocates a connection and an exchange context. The adapter borrows the connected descriptor and invokes the owner after successful exchange. The caller closes the descriptor. The owner terminates on callback refusal.",
+      "transport.h": "The first received byte starts the deadline. A partial frame must complete within the same deadline. Idle wait for the first byte is distinct.",
+      "ratchet_sync.h": "The owner polls pending transactions. Abort moves to terminal state, clears pending state and disposes traffic contexts. The Simplex server owner retains its identity through worker joins.",
+      "packet": "The exhausted receive sequence is rejected without mutation. Legacy conversion requires caller-owned extents.",
+      "logger.c": "The original receipt covers disabled, valid, empty and oversized writes. Other file-system outcomes remain separately scoped."
+    },
+    "coverage": {
+      "lines": {
+        "covered": 1789,
+        "total": 3788,
+        "target_percent": 95,
+        "shortfall_at_original_denominator": 1810
+      },
+      "branches": {
+        "covered": 517,
+        "total": 1286,
+        "target_percent": 90,
+        "shortfall_at_original_denominator": 641
+      },
+      "exclusions": [],
+      "original_denominator_only": true
+    },
+    "dependency": {
+      "pin": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "catalogue": "afa3f060f58397181ecb115b35e7ce38d414e0d4",
+      "source_list_size": 181,
+      "identical_units": 177,
+      "differing_units": {
+        "aes.c": {
+          "pin": "b4ab4997aa51240ac2169d8a9b29c33112ebb77d",
+          "catalogue": "5fb63da07d6369f0a9bbf5b80d242cbdcbc57bf4"
+        },
+        "dilithiumbase.c": {
+          "pin": "4781f19009efd432d1225ebbdd67ac4e0fd89c1c",
+          "catalogue": "be00588f439f3c6327fe54f8ba1219a35e1e85e7"
+        },
+        "kyberbase.c": {
+          "pin": "bd7b3a8cecac3d034dc28659bdb856fc52c08c40",
+          "catalogue": "899eb65ce301f4aec46cfc5fd3e4b29709741210"
+        },
+        "kyberbase_avx2.c": {
+          "pin": "697587253896728269804a04fd5f91d8edbc1206",
+          "catalogue": "e944d4d3bdefe1fdc2b38ee07d890708439e1b70"
+        }
+      },
+      "historical_aes_source_match": "9f152147ba5cec62b443753dad9df3e1886da880",
+      "scope": "Source file equality does not imply build, link or interface equivalence. The catalogue comparison covers the entire build list including units that may not be linked."
+    },
+    "blocked_outside_manifest": [
+      "Full source and challenge review",
+      "F01 owner decision",
+      "Remaining adverse lifecycle, fault and stateful evidence",
+      "Whole-suite feasible coverage",
+      "Formal proof and specification correspondence",
+      "Timing and binary evidence",
+      "Advertised configurations and component applicability"
+    ]
   }
 }
