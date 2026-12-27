@@ -49,9 +49,9 @@
     {
       "id": "QSMP-PA-02",
       "claim": "Six native jobs passed and five distinct analytical preflight controls completed.",
-      "scope": "Earlier source and integration evidence only.",
+      "scope": "See campaign.json for each property and its original configuration.",
       "result": "recorded",
-      "acceptance": "scoped_accepted",
+      "acceptance": "Recorded executions. Coverage and preflight acceptance remain pending.",
       "evidence": [
         "Assurance/campaign.json",
         "Assurance/Components/Protocol/QSMP-PA-02/Results/README.md"

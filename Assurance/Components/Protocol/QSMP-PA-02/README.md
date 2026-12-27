@@ -4,4 +4,4 @@
 
 CodeQL recorded zero SARIF results. Clang reported 18 occurrences across 6 initializations. The assigned values were overwritten before use. QRCS retained R36 for maintainability review.
 
-The five analytical controls established the recorded preflight scope. The [result ledger](Results/README.md) separates each control from the [repair evidence](../QSMP-PA-03/README.md). Build, parsing and fixture outcomes carry no additional protocol proof or timing claim.
+ThreadSanitizer covered 11 synchronized groups. The five analytical controls established tool integration. Five fault groups and a ten-second stateful fuzz budget provided an initial execution check. The [result ledger](Results/README.md) separates each control from the [repair evidence](../QSMP-PA-03/README.md). Build, parsing and fixture outcomes carry no additional protocol proof or timing claim.

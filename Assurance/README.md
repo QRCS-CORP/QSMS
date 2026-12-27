@@ -33,13 +33,13 @@ The measurements use different source revisions and workloads. Each row has its 
 
 ## Formal and dependency evidence
 
-CBMC 6.6.0 verified timestamp validity, handshake header acceptance and the receive counter update in one bounded harness. Its 902 generated properties include the three named assertions. The [protocol specification](../docs/pdf/qsmp_specification.pdf), [formal description](../docs/pdf/qsmp_formal.pdf) and [symbolic model](../Tests/Assurance/qsmp-current.spthy) provide the design references. No protocol lemma is counted as proved by this publication. Full acceptance requires specification and implementation correspondence, reachable traces and reviewed proofs across applicable synchronization, fragmentation and extended profiles.
+CBMC 6.6.0 verified timestamp validity, handshake header acceptance and the receive counter update in one bounded harness. Its 902 generated properties include the three named assertions. The [protocol specification](../docs/pdf/qsmp_specification.pdf), [formal description](../docs/pdf/qsmp_formal.pdf) and [symbolic model](../Tests/Assurance/qsmp-current.spthy) provide the design references. Tamarin parsed 8 lemma declarations. Proof and non-vacuity remain open. The model still requires specification and implementation correspondence, reachable traces and reviewed proofs across applicable synchronization, fragmentation and extended profiles.
 
 The [QSC dependency](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b) supplies the cryptographic primitives. The [dependency map](dependency-map.json) separates that pin from the component assurance catalogue. Differences in the Kyber and Dilithium implementation files limit automatic inheritance. Classic McEliece has a separate configuration boundary.
 
 ## Acceptance and verification
 
-The [claims](claims.json) and [applicability record](applicability.json) define scoped acceptance. Full assurance also requires completion of the source and design review, timing and binary assessment, independent endpoint evidence and platform coverage. Historical platform results remain tied to the recorded builds. [Shared-core reuse](SHARED-CORE.md) requires matching source and configuration.
+The [claims](claims.json) and [applicability record](applicability.json) define scoped acceptance. The source and design review, adverse lifecycle cases, independent endpoint evidence and platform coverage remain incomplete. The timing preflight collected no samples. Binary observations apply only to the recorded builds. Historical platform results remain tied to the recorded builds. [Shared-core reuse](SHARED-CORE.md) requires matching source and configuration.
 
 At the published revision, verify the [checksums](SHA256SUMS) and compare the Git tree below with `b8513e550aa1ba018072b27217ff896bf25f43b7`. The [source record](source-identity.json) gives each file's length, Git blob and SHA-256 digest. These commands inspect existing data only.
 
