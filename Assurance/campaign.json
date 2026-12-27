@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "campaign_id": "QSMP-PA",
   "product": "QSMS",
-  "scope": "Public proof of concept. Hosted evidence reconciliation for PA-02.",
+  "scope": "Public proof of concept. PA-02 evidence and pending repair qualification.",
   "stage": "PA-02",
   "stage_status": {
     "PA-01": null,
@@ -56,7 +56,10 @@
       "Source/QSMS/qsms.c",
       "Source/QSMS/qsms.h"
     ],
-    "result": "Separate revision. These receipts do not qualify changed source."
+    "result": "Preserve the recorded executions at their original scope. Changes to the logger and header processing affect the repair candidate. No automatic transfer of whole-program conclusions to that revision.",
+    "core_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "main_checked": "b225af738c1680882e01087cfdd58718e681c08a",
+    "main_core_matches_receipts": true
   },
   "register_references": {
     "catalogue": "Assurance/index.json",
@@ -354,11 +357,10 @@
     "branches": 90
   },
   "blockers": [
-    "Review the public repair branch against the tested main revision and identify affected evidence before regression.",
     "Reconcile source review, property mapping, applicable PA-00 controls and outstanding design decisions before freezing the execution manifest.",
-    "Review Clang diagnostics across configurations and document their dispositions.",
     "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
-    "Distinguish analytical preflight from required full evidence and formal correspondence."
+    "Distinguish analytical preflight from required full evidence and formal correspondence.",
+    "The revised packet assertions and supplemental repair groups have no hosted result."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
   "execution_manifest_frozen": false,
@@ -367,5 +369,87 @@
     "disposition": "pending",
     "authority": null,
     "date": null
+  },
+  "diagnostics": {
+    "clang_occurrences": 18,
+    "distinct_initializations": 6,
+    "disposition": "The initial values are overwritten before use. Retain R36 for maintainability review.",
+    "codeql_sarif_results": 0
+  },
+  "execution_manifest": {
+    "scope": "Fixed repair subset only. The PA-03 gate remains open for review. No previous job is selected for replay.",
+    "dispatch_authorized": false,
+    "job_id": "QSMS-PA02-REPAIRS",
+    "workflow_revision": "690a524ff84f92c4c9d27762953f3986a844f67e",
+    "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+    "trigger": "qsmp-pa03-repairs-* tag at workflow_revision after approval",
+    "source": "9a70bc28a05c798c9ac76c97725a69b6c711e986",
+    "qsc": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "runner": "ubuntu-24.04",
+    "timeout_minutes": 45,
+    "permissions": "contents: read",
+    "configuration": "Synchronized default, DEBUG. Clang 18 with KEX test definitions and ASan, UBSan, LSan and LLVM coverage for the auxiliary fixture. CBMC 6.6.0 for the packet harness.",
+    "steps": [
+      {
+        "step": "Auxiliary regression and separate LLVM coverage",
+        "property_ids": [
+          "SR-01",
+          "SR-02",
+          "SR-03",
+          "SR-05",
+          "SR-09",
+          "AT-01",
+          "AT-02",
+          "AT-14"
+        ],
+        "test_ids": [
+          "Header acceptance and negative field paths",
+          "Exhausted header receive counter",
+          "Raw stream exact-extent and zeroization",
+          "Diagnostic lookup bounds",
+          "Logger lifecycle, retained output and disable",
+          "Invalid logger write status and file preservation",
+          "Uninitialized pool disposal contract",
+          "Connection pool reservation and release"
+        ],
+        "fixture": "Tests/Assurance/auxiliary-security.c",
+        "command": "LLVM_PROFILE_FILE=\"$out/auxiliary.profraw\" timeout 600 ./auxiliary",
+        "expected": "8/8 passed, clean sanitizers and readable LLVM profile. Report separately from prior coverage.",
+        "reuse": "First hosted measurement of the existing local repair fixtures. Collect instrumentation together."
+      },
+      {
+        "step": "Check the revised packet contract",
+        "property_ids": [
+          "SR-01",
+          "SR-02",
+          "SR-08",
+          "DR-05",
+          "DR-08",
+          "AT-14"
+        ],
+        "test_ids": [
+          "BMC-TIME-VALID",
+          "BMC-KEX-HEADER-ACCEPT",
+          "BMC-KEX-RXSEQ-UPDATE"
+        ],
+        "fixture": "Tests/Assurance/packet-bmc.c",
+        "command": "python3 Tests/Assurance/run-analytical.py --mode cbmc --qsc ../QSC/Source/QSC --out \"$out/cbmc\"",
+        "expected": "Conclusive verification of the revised assertions within 900 seconds, unwind 5 with unwinding assertions.",
+        "reuse": "The earlier check used the previous header implementation and counter domain. Retain it at that scope."
+      }
+    ],
+    "artifacts": [
+      "evidence/revisions.txt",
+      "evidence/build.log",
+      "evidence/auxiliary.log",
+      "evidence/auxiliary.profraw",
+      "evidence/auxiliary.profdata",
+      "evidence/auxiliary.json",
+      "evidence/coverage.txt",
+      "evidence/cbmc-package.sha256",
+      "evidence/cbmc/",
+      "evidence/SHA256SUMS"
+    ],
+    "retention": "Preserve logs on failure. Confirm each step, run identity and archive digest before accepting any evidence."
   }
 }
