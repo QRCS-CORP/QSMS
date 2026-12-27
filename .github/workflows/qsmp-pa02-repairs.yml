@@ -1,7 +1,7 @@
 name: QSMS PA-02 repair qualification
 on:
   push:
-    tags: ['qsmp-pa03-repairs-*']
+    branches: ['assurance/qsmp-pa03-run-01']
 permissions:
   contents: read
 jobs:
