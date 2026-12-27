@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "campaign_id": "QSMP-PA",
   "product": "QSMS",
-  "scope": "Public repair assessment on the exact PA-03 candidate. The current main branch remains unchanged.",
+  "scope": "Public evidence on the recorded native baseline, analytical preflight revisions and separate PA-03 candidate. Each receipt identifies its own execution.",
   "stage": "PA-04",
   "stage_status": {
     "PA-01": null,
@@ -74,19 +74,28 @@
       "controls": [
         "sanitizers"
       ],
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only",
-      "repair_evidence": "QSMS-PA02-REPAIRS"
+      "scope": "The named packet, legacy, synchronized and listed profile cases completed under sanitizers. The candidate evidence covers only the separate auxiliary fixture.",
+      "repair_evidence": "QSMS-PA02-REPAIRS",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-sanitizers",
+        "QSMS-PA02-REPAIRS"
+      ]
     },
     {
       "id": "QSMS-concurrency",
       "controls": [
         "race"
       ],
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "The synchronized TSan run passed 11 groups. Wider scheduling and platform coverage remain open.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-race"
+      ]
     },
     {
       "id": "QSMS-coverage",
@@ -95,17 +104,26 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only",
-      "repair_evidence": "QSMS-PA02-REPAIRS"
+      "scope": "Baseline LLVM coverage reached 1789/3788 lines (47.23%) and 517/1286 branches (40.20%). Both targets remain unmet. The candidate fixture uses a separate denominator.",
+      "repair_evidence": "QSMS-PA02-REPAIRS",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-coverage",
+        "QSMS-PA02-REPAIRS"
+      ]
     },
     {
       "id": "QSMS-parser-fuzz",
       "controls": [
         "fuzz"
       ],
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Recorded 62,047,985 parser executions in 1,801 seconds on the baseline. This result covers the seeded parser target only.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-fuzz"
+      ]
     },
     {
       "id": "QSMS-static",
@@ -113,9 +131,14 @@
         "static",
         "codeql"
       ],
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "CodeQL returned zero SARIF results. Clang reported 18 occurrences across 6 distinct overwritten initializations. R36 remains a maintainability item.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-codeql",
+        "QSMS-static"
+      ]
     },
     {
       "id": "QSMS-fault-state",
@@ -124,7 +147,11 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Five fault groups and a 10-second stateful fuzz budget establish preflight execution only. Full path and state coverage remain open.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-fault-state"
+      ]
     },
     {
       "id": "QSMS-formal",
@@ -133,7 +160,11 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Tamarin parsed a model with 8 declared lemmas. Proof, non-vacuity and implementation correspondence remain open.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-formal"
+      ]
     },
     {
       "id": "QSMS-timing",
@@ -142,7 +173,11 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "The role fixtures built and produced disassembly. The measurement list is empty. No empirical timing conclusion.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-timing"
+      ]
     },
     {
       "id": "QSMS-binary",
@@ -151,17 +186,26 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "The coordinator and responder preflights completed for the recorded binaries and assumptions. No general leakage or cross-build claim.",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-binary"
+      ]
     },
     {
       "id": "QSMS-bounded",
       "controls": [
         "cbmc"
       ],
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only",
-      "repair_evidence": "QSMS-PA02-REPAIRS"
+      "scope": "PA-02 established tool integration. PA-03 verified the three named packet assertions at unwind 5 with unwinding assertions. The result is limited to this harness and its assumptions.",
+      "repair_evidence": "QSMS-PA02-REPAIRS",
+      "full_acceptance": "blocked",
+      "job_refs": [
+        "QSMS-cbmc",
+        "QSMS-PA02-REPAIRS"
+      ]
     }
   ],
   "property_scope": "Evidence mapping for recovered controls only. Full property acceptance remains open.",
@@ -219,7 +263,7 @@
         "QSMS-static"
       ],
       "execution": "pass",
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/codeql.json"
     },
@@ -233,7 +277,7 @@
         "QSMS-memory"
       ],
       "execution": "pass",
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/sanitizers.json"
     },
@@ -247,7 +291,7 @@
         "QSMS-concurrency"
       ],
       "execution": "pass",
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/race.json"
     },
@@ -275,7 +319,7 @@
         "QSMS-parser-fuzz"
       ],
       "execution": "pass",
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/fuzz.json"
     },
@@ -289,7 +333,7 @@
         "QSMS-static"
       ],
       "execution": "pass",
-      "disposition": "pending",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/static.json"
     },
@@ -375,7 +419,7 @@
         "QSMS-bounded"
       ],
       "execution": "pass",
-      "disposition": "verified_within_fixture_and_packet_scope",
+      "disposition": "scoped_accepted",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
     }
@@ -402,7 +446,9 @@
   "acceptance": {
     "disposition": "pending",
     "authority": null,
-    "date": null
+    "date": null,
+    "recommendation": "scoped_accepted",
+    "full_assurance": "blocked"
   },
   "diagnostics": {
     "clang_occurrences": 18,
@@ -542,7 +588,7 @@
   "pa04": {
     "status": "complete",
     "date": "2026-12-26",
-    "scope": "F06 and F08 on the PA-03 public candidate only.",
+    "scope": "Public baseline and preflight results at their recorded revisions. Repair findings F06 and F08 apply only to the PA-03 candidate.",
     "new_dispatches": 0,
     "job_id": 160954718894,
     "source_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
@@ -659,7 +705,28 @@
       "guard_decision": "Both manual workflows still compare protected inputs to the earlier revision. The three production files differ. Preserve historical evidence and align any future guard with the approved baseline before reuse. No workflow change or rerun in PA-04.",
       "ci_note": "The listed branch workflows have main triggers. Account for automatic CI before integration. No push to main or pull request occurred."
     },
-    "acceptance_boundary": "The repair assessment is complete. The remaining gates apply to full assurance. No production integration, waiver or release approval occurred."
+    "acceptance_boundary": "The repair assessment is complete. The remaining gates apply to full assurance. No production integration, waiver or release approval occurred.",
+    "publication_boundary": {
+      "decision": "recommend_scoped_publication",
+      "standard": "QRCS-PSAAS-1.1 sections 3–6",
+      "baseline": "Cite the original run, configuration, QSC revision and result receipt for each baseline observation. The properties list sets the limit for each claim. Pending controls may be described as measurements or preflights only.",
+      "candidate": "Attribute F06 and F08 to 9a70bc28a05c798c9ac76c97725a69b6c711e986 only. The recorded main revision b225af738c1680882e01087cfdd58718e681c08a does not contain these repairs. Integration is separate from publication.",
+      "counts": {
+        "native_jobs": 6,
+        "analytical_preflights": 5,
+        "repair_jobs": 1,
+        "superseded_attempts": 0,
+        "outstanding_frozen_jobs": 0
+      },
+      "count_rule": "Count each logical job once. Do not add repeated runtime groups across instruments or add the three named assertions to the generated property count.",
+      "limitations": [
+        "Keep the F01 caller extent constraint visible. Source, design and adverse lifecycle review remain incomplete.",
+        "The model and timing preflights support no protocol proof or timing assurance. The binary observations apply only to the recorded builds.",
+        "The 95% line and 90% branch targets remain unchanged. No coverage exclusion or combined percentage.",
+        "Limit platform, API, interoperability and QSC claims to directly supported revisions and configurations. No independent endpoint, whole-product, commercial or release acceptance."
+      ],
+      "references": "Use the versioned repository receipts in jobs[].evidence as durable references. GitHub Actions URLs identify execution provenance and may expire."
+    }
   },
   "acceptance_recommendation": "scoped_accepted"
 }
