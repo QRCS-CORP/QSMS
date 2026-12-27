@@ -1,13 +1,14 @@
-# Protocol campaigns
+# QSMS protocol evidence
 
-| Campaign | Original execution | Stored record |
-|---|---|---|
-| QSMP-04B-Restoration | 11/11 synchronized tests, 11/11 ASan+UBSan+LSan; legacy 1/1 | [README](QSMP-04B-Restoration/README.md) |
-| QSMP-04D-Public-Baseline | 2/2 targeted Simplex baseline groups | [README](QSMP-04D-Public-Baseline/README.md) |
+The [repair results](QSMP-PA-03/Results/README.md) trace the integrated behavior to its hosted job. The [baseline ledger](QSMP-PA-02/Results/README.md) provides the earlier environment and control results. The [acceptance record](../../README.md) defines how these measurements apply.
 
-This catalogue does not include unverified 04C runtime logs or results from the distinct QSTP protocol.
+## Historical records
 
-- [QSMP-Current-Linux-QSC8](QSMP-Current-Linux-QSC8/README.md): newly executed staged-source protocol regression and profile matrix.
+- [QSMP-04B-Restoration](QSMP-04B-Restoration/README.md)
+- [QSMP-04D-Public-Baseline](QSMP-04D-Public-Baseline/README.md)
+- [QSMP-04D-QSC8-Private-Simplex](QSMP-04D-QSC8-Private-Simplex/README.md)
+- [QSMP-06-CI-Qualification](QSMP-06-CI-Qualification/README.md)
+- [QSMP-Current-Linux-QSC8](QSMP-Current-Linux-QSC8/README.md)
+- [QSMP-Public-Profile-Parity](QSMP-Public-Profile-Parity/README.md)
 
-- [FrodoKEM/HQC 12-profile original SDK-candidate campaign](QSMP-04D-QSC8-Private-Simplex/README.md): preserved historical scope.
-- [Public-source parity executions](QSMP-Public-Profile-Parity/README.md): current source, new local builds and test receipts.
+The archived records retain their original source and dependency identities. Their counts remain separate from the current repair results.

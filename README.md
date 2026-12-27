@@ -23,14 +23,12 @@
 
 > **Public proof of concept · Native C library and tests**  
 > [Implementation Assurance](Assurance/README.md) · [Protocol test runner](Tests/README.md) · [Specification](docs/pdf/qsmp_specification.pdf) · [Doxygen](docs/index.html)  
-> The Assurance catalogue contains source-matched Linux execution logs, manifests and open design/platform qualification gates. The corresponding private QSMSE SDK development project shares the native protocol core; its stable SDK interface, language wrappers and distribution package are separate development deliverables.
 
+## Native assurance
 
-> **Shared protocol source and native tests.** The native protocol source and common test harnesses are shared with the QSMSE development project; FrodoKEM-SHAKE and HQC are included in both editions. [Assurance](Assurance/README.md) records fresh test receipts and independent release gates. The commercial SDK is intended to add integration facilities, not a separate algorithm list.
+The public Simplex implementation passed [8 repair regression groups and three bounded packet assertions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md). The [assurance package](Assurance/README.md) identifies the integrated source, evidence and outstanding requirements for full acceptance.
 
-## Current qualified scope
-
-**Windows MSVC x64 native in-memory: PASS** (16/16 CTests; all twelve FrodoKEM/HQC profiles and legacy) and **Linux GCC scalar representative: PASS** (17/17 groups). [Executed Assurance](Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) | [Native quick start](Documentation/QUICKSTART.md) | [Supported/release boundaries](Documentation/RELEASE-STATUS.md). Neither result qualifies live Windows sockets, multi-host transport or commercial distribution.
+[Native quick start](Documentation/QUICKSTART.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [Earlier platform qualification](Assurance/EngineeringReview.md)
 
 ## Documentation
 
@@ -281,11 +279,9 @@ The current Linux qualification commands and supported flags are documented in [
 
 ---
 
-## Native regression tests and engineering Assurance
+## Native regression tests
 
-The 17 native C/header files and ten common native test/build files match the corresponding development edition; this public repository also contains supplemental protocol assurance harnesses. Tests in the public edition cover the same legacy, synchronized and extended Frodo/HQC paths. Historical SDK-candidate test records retain their original provenance; fresh public-source executions appear separately in [Assurance/SHARED-CORE.md](Assurance/SHARED-CORE.md).
-
-**QSMS is the public research and proof-of-concept protocol implementation**, separate from the [QSMSE commercial SDK](https://github.com/QRCS-CORP/QSMSE). The **same 12 FrodoKEM-SHAKE/HQC profiles** are available in this public implementation and the QSMSE protocol library. The planned commercial SDK integration surface and distribution are distinct from the public protocol core.
+QSMS is the public research and proof-of-concept implementation. The [shared-core record](Assurance/SHARED-CORE.md) defines how the native evidence applies to other distributions. SDK interfaces and packaging require separate qualification.
 
 The opt-in `QSMS_RATCHET_SYNC_INTEGRATION` configuration provides a native synchronized connection owner for authenticated ratchet transitions. It preserves the established authentication and KDF constructions while coordinating the old-key drain boundary and confirming possession of the new traffic keys. Simplex supports symmetric synchronized rekeys, including requests initiated by either endpoint, and multi-client server operation. It does not implement an asymmetric Simplex ratchet. Revised wire identifiers and compatibility must be configured consistently on both peers; the former interactive console projects are not part of this public repository.
 
@@ -296,9 +292,7 @@ The opt-in `QSMS_RATCHET_SYNC_INTEGRATION` configuration provides a native synch
 | Assurance catalogue | [Assurance/README.md](Assurance/README.md) | Source/dependency revisions, raw logs, checksums, results and open claims |
 | Public implementation | [Native library](Source/QSMS/) | The public distribution has no Client/Server console projects |
 
-**Current public-source qualification (Linux x86-64, QSC(8)):** GCC **72/72 groups** across the legacy/synchronized cases and full 12-profile matrix; GCC protocol/test sanitizers **17/17**; representative Clang **17/17**. These are executed results, with exact commands, dependency fingerprints and raw logs retained in [Public profile parity evidence](Assurance/Components/Protocol/QSMP-Public-Profile-Parity/README.md). They do not establish formal proof or complete platform acceptance.
-
-The Linux source-matched qualification runner is available after applying the matching Tests and Assurance repository overlays and supplying a compatible QSC source checkout:
+The earlier [Linux profile comparison](Assurance/Components/Protocol/QSMP-Public-Profile-Parity/README.md) used the native test runner. With a matching QSC checkout, its command sequence is given below. The [repair workflow](Assurance/Components/Protocol/QSMP-PA-03/README.md) records the separate inputs used for the integrated changes.
 
 ```bash
 bash Tests/build-qsc-linux.sh <QSC_SOURCE_DIR> build/qsc gcc
@@ -306,10 +300,6 @@ python3 Tests/run-native.py --repo . --qsc-include <QSC_SOURCE_DIR> \
   --qsc-library build/qsc/libqsc8.a --out build/native-assurance \
   --profiles all
 ```
-
-For the staged source and uploaded QSC(8) dependency, Linux x86-64 scalar evidence records **12/12 functional groups** and **12/12 protocol/test sanitizer groups**. The linked QSC dependency was not fully sanitizer-instrumented. These are executed native engineering tests, not Windows/MSVC or production-release acceptance, and not a proof of security for the revised wire protocol. The [Assurance catalogue](Assurance/README.md) records the actual tool, source identity, test method and remaining scope. Published protocol PDFs and generated Doxygen require revision correspondence review for later synchronized-wire changes.
-
----
 
 ## Cryptographic Dependencies
 

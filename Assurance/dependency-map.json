@@ -1,6 +1,25 @@
 {
   "protocol_product": "QSMS",
-  "required_dependency": "QSC(8).zip",
-  "dependency_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
-  "note": "QSC cryptographic-library evidence is not reproduced or claimed as QSMP protocol qualification. QSTP is a distinct protocol and its results are not attributed to QSMP."
+  "required_dependency": "QRCS-CORP/QSC@1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "note": "QSC component assurance transfers only within a matched source and build scope. QSMP owns protocol behavior and integration results.",
+  "hosted_qsc": {
+    "revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "register": "Assurance/campaign.json",
+    "scope": "Native, preflight and repair evidence at the recorded pin."
+  },
+  "historical_archive": {
+    "file": "QSC(8).zip",
+    "sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f"
+  },
+  "inheritance": {
+    "repository": "https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "component_catalogue": "https://github.com/QRCS-CORP/QSC/tree/afa3f060f58397181ecb115b35e7ce38d414e0d4/Assurance",
+    "status": "partial",
+    "catalogue_differences": [
+      "kyberbase.c",
+      "kyberbase_avx2.c",
+      "dilithiumbase.c"
+    ],
+    "additional_scope": "Classic McEliece profile evidence remains separate from the default repair configuration."
+  }
 }

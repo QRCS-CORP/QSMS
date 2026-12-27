@@ -1,12 +1,8 @@
 {
-  "schema": "qrcs-qsmp-assurance-staging-v0.1",
+  "schema": "qrcs-qsmp-assurance-1.1",
   "product": "QSMS",
   "repository": "https://github.com/QRCS-CORP/QSMS",
   "distribution": "public proof of concept",
-  "verified_remote_head_at_audit": "197875b8055c03100340005b68601c3e2925c853",
-  "source_archive": "QSMS-04B-restored-source-checkpoint.zip",
-  "qsc_dependency_archive": "QSC(8).zip",
-  "qsc_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
   "campaigns": [
     {
       "id": "QSMP-04B-Restoration",
@@ -54,20 +50,62 @@
         "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/windows-msvc-x64.log",
         "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log"
       ],
-      "limitation": "in-memory Windows tests and representative Linux; no Windows live sockets, no certification"
+      "limitation": "In-memory Windows tests and representative Linux groups at the recorded revision.",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json"
+      ]
+    },
+    {
+      "id": "QSMP-PA-02",
+      "status": "baseline_and_preflight_recorded",
+      "scope": "Public native qualification and analytical preflight",
+      "evidence_paths": [
+        "Assurance/campaign.json",
+        "Assurance/Components/Protocol/QSMP-PA-02/Results/README.md"
+      ]
+    },
+    {
+      "id": "QSMP-04D-QSC8-Private-Simplex",
+      "status": "historical",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-04D-QSC8-Private-Simplex/README.md"
+      ]
+    },
+    {
+      "id": "QSMP-Current-Linux-QSC8",
+      "status": "historical",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/README.md"
+      ]
+    },
+    {
+      "id": "QSMP-PA-03",
+      "status": "scoped_accepted",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-PA-03/README.md",
+        "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
+      ]
+    },
+    {
+      "id": "QSMP-Public-Profile-Parity",
+      "status": "historical",
+      "evidence_paths": [
+        "Assurance/Components/Protocol/QSMP-Public-Profile-Parity/README.md"
+      ]
     }
   ],
-  "publication_state": "Current GitHub native Windows/Linux CI verified on qualification branch; public research edition only, no certification",
-  "builds_or_tests_run_during_packaging": true,
-  "source_differential_verified": "review source against GitHub before merging",
+  "publication_state": "scoped_accepted",
+  "builds_or_tests_run_during_packaging": false,
+  "source_differential_verified": true,
   "current_local_campaign": {
     "id": "QSMP-Current-Linux-QSC8",
     "source_tree_sha256": "36a9d288cb4ca1ecd61a13e1f5f2190ddcdd55852bfd09e7b715d9869475eaac",
-    "status": "executed_local_review_pending",
+    "status": "historical",
     "gcc_groups": 12,
     "protocol_sanitizer_groups": 12,
     "clang_groups": 12,
-    "results": "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/results.json"
+    "results": "Assurance/Components/Protocol/QSMP-Current-Linux-QSC8/Results/results.json",
+    "scope": "Historical local source tree only."
   },
   "public_profile_parity": {
     "sdk_reference": "QSMSE",
@@ -94,6 +132,19 @@
         "pass_groups": 17,
         "failed_or_incomplete": 0
       }
-    ]
+    ],
+    "scope": "Historical profile comparison on the archived inputs."
+  },
+  "campaign_register": "Assurance/campaign.json",
+  "standard": "QRCS-PSAAS-1.1",
+  "source_commit": "498f38131da9aad6298a7340c9b1b3f1648ea51f",
+  "source_identity": "Assurance/source-identity.json",
+  "full_acceptance": "blocked",
+  "archive_provenance": {
+    "verified_remote_head_at_audit": "197875b8055c03100340005b68601c3e2925c853",
+    "source_archive": "QSMS-04B-restored-source-checkpoint.zip",
+    "qsc_dependency_archive": "QSC(8).zip",
+    "qsc_sha256": "fa46687ab7dad22a6135d126c446ffa38b651a3972b17cc2a162fd524207e88f",
+    "source_inventory": "Assurance/source-staging-manifest.json"
   }
 }

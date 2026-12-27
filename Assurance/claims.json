@@ -1,5 +1,5 @@
 {
-  "schema": "qrcs-assurance-claims-staging",
+  "schema": "qrcs-assurance-claims-1.1",
   "claims": [
     {
       "id": "QSMP-04B-Restoration",
@@ -19,7 +19,7 @@
         "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/invalid-profile-rejection.log",
         "Assurance/Components/Protocol/QSMP-04B-Restoration/Results/test-records.json"
       ],
-      "acceptance": "review pending current-commit applicability"
+      "acceptance": "Historical execution within the original scope."
     },
     {
       "id": "QSMP-04D-Public-Baseline",
@@ -32,7 +32,7 @@
         "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/qsms-public-baseline-run.log",
         "Assurance/Components/Protocol/QSMP-04D-Public-Baseline/Results/test-records.json"
       ],
-      "acceptance": "review pending current-commit applicability"
+      "acceptance": "Historical execution within the original scope."
     },
     {
       "id": "QSMP-06-CI-Qualification",
@@ -44,7 +44,30 @@
         "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/windows-msvc-x64.log",
         "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/linux-gcc-x64.log"
       ],
-      "acceptance": "engineering qualification only"
+      "acceptance": "Historical execution within the original scope."
+    },
+    {
+      "id": "QSMP-PA-02",
+      "claim": "Six native jobs passed and five distinct analytical preflight controls completed.",
+      "scope": "Earlier source and integration evidence only.",
+      "result": "recorded",
+      "acceptance": "scoped_accepted",
+      "evidence": [
+        "Assurance/campaign.json",
+        "Assurance/Components/Protocol/QSMP-PA-02/Results/README.md"
+      ]
+    },
+    {
+      "id": "QSMP-PA-03",
+      "claim": "8 auxiliary regression groups passed. CBMC verified three named packet assertions.",
+      "result": "pass",
+      "acceptance": "scoped_accepted",
+      "scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+        "Assurance/source-identity.json"
+      ],
+      "source_commit": "498f38131da9aad6298a7340c9b1b3f1648ea51f"
     }
   ]
 }

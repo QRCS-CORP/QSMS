@@ -1,18 +1,25 @@
 {
-  "status": "temporary",
+  "status": "scoped_accepted",
   "executed_campaigns": [
     "QSMP-04B-Restoration",
     "QSMP-04D-Public-Baseline",
-    "QSMP-06-CI-Qualification"
+    "QSMP-06-CI-Qualification",
+    "QSMP-PA-02",
+    "QSMP-04D-QSC8-Private-Simplex",
+    "QSMP-Current-Linux-QSC8",
+    "QSMP-PA-03",
+    "QSMP-Public-Profile-Parity"
   ],
   "open_qualification_gates": [
-    "Windows live socket, concurrent-session, ratchet and teardown qualification not covered by MSVC in-memory tests",
-    "Linux GCC/Clang release and sanitizer matrix on exact candidate sources",
-    "full inherited 19-test legacy suite for each product",
-    "cross-host, ARM and supported accelerator qualifications",
-    "lifecycle, cancellation, concurrent-session TSan coverage",
-    "wire revision/authenticated profile identifiers frozen to governing specification",
-    "static, coverage, fuzz and formal design proof publication"
+    "Complete the remaining production source and design review, including the caller-owned buffer contract.",
+    "Reconcile whole-suite line and branch coverage against the 95% and 90% targets with documented feasibility decisions.",
+    "Establish applicable formal correspondence and non-vacuity and complete the outstanding timing and binary evidence review.",
+    "Resolve remaining dependency, platform and independent endpoint evidence for every claimed configuration."
   ],
-  "current_ci_receipt": "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json"
+  "full_acceptance": "blocked",
+  "accepted_scope": "The public native core, the named regression groups and the bounded packet assertions on the matched source tree. Earlier results retain their original revisions and configurations.",
+  "source_commit": "498f38131da9aad6298a7340c9b1b3f1648ea51f",
+  "repair_receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+  "reproduction": "Assurance/Components/Protocol/QSMP-PA-03/README.md",
+  "historical_ci_receipt": "Assurance/Components/Protocol/QSMP-06-CI-Qualification/Results/ci-receipts.json"
 }

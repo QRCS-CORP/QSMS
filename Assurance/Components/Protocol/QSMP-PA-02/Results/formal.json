@@ -1,0 +1,28 @@
+{
+  "job_id": 160804883494,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-26T21:04:33Z",
+  "completed": "2026-12-26T21:05:03Z",
+  "artifact": {
+    "name": "qsmp-analytical-formal-52008438601-1",
+    "id": 17935690877,
+    "digest": "sha256:baff25c7217e5b4e3405f5adb4b1dd7ffdfe797609aebb25c196d7ea5ef68f78",
+    "bytes": 6473,
+    "expires_at": "2027-01-25T21:05:01Z",
+    "member": "QSMS-qsmp-analytical-formal-52008438601-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52008438601/artifacts/17935690877"
+  },
+  "report": "formal/results.json",
+  "report_sha256": "472487985528c68da914bc7970703e7a3dfd6be7e0e2770371d98b187268e23d",
+  "reported_status": "limited-smoke",
+  "environment_file": "environment.txt",
+  "environment_sha256": "3c6190c71495c46ce521f656039d2907bb4ac6fcce90e5a6829d3be9737849f0",
+  "command_count": 4,
+  "exit_counts": {
+    "0": 4
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "scope": "Limited integration preflight. Full qualification remains unverified."
+}

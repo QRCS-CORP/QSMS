@@ -1,7 +1,7 @@
 {
   "repository": "QSMS",
   "sdk_reference": "QSMSE",
-  "scope": "current public source and shared tests",
+  "scope": "Historical source and shared-test inventory. The integrated production identity is recorded in source-identity.json.",
   "files": [
     {
       "path": "Source/QSMS/QSMS.vcxproj",

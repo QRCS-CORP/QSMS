@@ -1,0 +1,44 @@
+{
+  "job_id": 160301405669,
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-25T21:26:06Z",
+  "completed": "2026-12-25T21:26:58Z",
+  "artifact": {
+    "name": "qsmp-static-51850333166-1",
+    "id": 17873746659,
+    "digest": "sha256:8eb4f77c1e93faff928d552dc7a994dedff3b82314ea197e51c047f684a9a6e4",
+    "bytes": 13719,
+    "expires_at": "2027-01-24T21:26:53Z",
+    "member": "QSMS-qsmp-static-51850333166-1.zip",
+    "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/51850333166/artifacts/17873746659"
+  },
+  "report": "static/results.json",
+  "report_sha256": "05c2cbe5a008e36f7f19c8aadb923e35a3f4cde0a9e557201026f5b91f8fe41c",
+  "reported_status": "diagnostics-collected",
+  "environment_file": "environment.txt",
+  "environment_sha256": "fbdf047beb8c02835777ce16d0b4671134d3e4cb1e99462fc07c5857011445ba",
+  "command_count": 27,
+  "exit_counts": {
+    "0": 27
+  },
+  "runner_image": "ubuntu24 20261129.29.1",
+  "warning_occurrences_by_log": {
+    "static/extended-frodo-client.log": 2,
+    "static/extended-frodo-logger.log": 1,
+    "static/extended-frodo-qsms.log": 1,
+    "static/extended-hqc-client.log": 2,
+    "static/extended-hqc-logger.log": 1,
+    "static/extended-hqc-qsms.log": 1,
+    "static/legacy-client.log": 2,
+    "static/legacy-logger.log": 1,
+    "static/legacy-qsms.log": 1,
+    "static/legacy-server.log": 2,
+    "static/synchronized-client.log": 2,
+    "static/synchronized-logger.log": 1,
+    "static/synchronized-qsms.log": 1
+  },
+  "total_warning_occurrences": 18,
+  "scope": "Occurrences across configurations. Deduplication and technical disposition remain separate."
+}

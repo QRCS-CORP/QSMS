@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Compare protected paths against the reviewed source baseline
-        run: git diff --exit-code 6ad2c044f0641e0c2727e7c2cb2ef946d770262f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+        run: git diff --exit-code 498f38131da9aad6298a7340c9b1b3f1648ea51f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
       - name: Checkout exact QSC dependency
         uses: actions/checkout@v4
         with:
@@ -62,7 +62,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Verify reviewed source revision
-        run: git diff --exit-code 6ad2c044f0641e0c2727e7c2cb2ef946d770262f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
+        run: git diff --exit-code 498f38131da9aad6298a7340c9b1b3f1648ea51f -- Source Tests/Harness Tests/CMakeLists.txt Tests/qsc-source-list.txt CMakeLists.txt LICENSE
       - uses: actions/checkout@v4
         with:
           repository: QRCS-CORP/QSC

@@ -1,53 +1,51 @@
-# QSMS Assurance
+# QSMS assurance
 
-This is the temporary, auditable engineering-assurance catalogue for **QSMS** (public protocol proof of concept). It is not a FIPS validation, formal protocol security proof, release authorization or certification.
+The QSMP Simplex implementation passed **8 of 8 repair regression groups** and **three bounded packet assertions**. The [hosted job](https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768/job/160954718894) exercised the same 19 production files published in [Source/QSMS](https://github.com/QRCS-CORP/QSMS/tree/498f38131da9aad6298a7340c9b1b3f1648ea51f/Source/QSMS). QRCS accepted these results for the recorded configuration on 26 December 2026 under QRCS-PSAAS-1.1.
 
-**[Public/SDK common-source policy and profile assurance](SHARED-CORE.md).**
+[Source identity](source-identity.json) · [Results](Components/Protocol/QSMP-PA-03/Results/README.md) · [Campaign register](campaign.json) · [Evidence catalogue](Components/Protocol/README.md)
 
-## Integrated engineering review
+## Protocol and trust boundary
 
-[Native engineering review and qualification receipts](EngineeringReview.md) records the current repository source and verified hosted qualification.
+The client verifies the server against a provisioned public key. Client authorization belongs to the application. The exchange establishes session keys. The transport processes framed messages and tracks receive state for each session. An active network peer can present malformed headers, repeat packets or interrupt delivery. The implementation must reject invalid input before committing a receive-state change. Trusted key provisioning, endpoint integrity and the memory supplied by native callers remain external assumptions.
 
-## Navigation
+## Integrated behavior
 
-- [Machine-readable evidence index](index.json)
-- [Claims and provenance](claims.json)
-- [Applicability and open gates](applicability.json)
-- [Dependency boundaries](dependency-map.json)
-- [File integrity register](SHA256SUMS)
-- [Protocol implementation and test campaigns](Components/Protocol/README.md)
+| Finding | Result | Evidence |
+|---|---|---|
+| F06 · Logger input | Empty and oversized messages return false and leave the log length unchanged. Valid writes and disabled logging retain their tested behavior. | [Logger source](https://github.com/QRCS-CORP/QSMS/blob/498f38131da9aad6298a7340c9b1b3f1648ea51f/Source/QSMS/logger.c) |
+| F08 · Receive sequence | With the counter exhausted, a valid header returns `qsms_error_channel_down` and preserves receive state. | [Packet source](https://github.com/QRCS-CORP/QSMS/blob/498f38131da9aad6298a7340c9b1b3f1648ea51f/Source/QSMS/qsms.c) |
+| F01 · Caller buffer sizes | The exact-extent round trip passed. Callers must supply a readable header and the full declared payload, with sufficient destination capacity. The broader API decision remains open. | [Interface](https://github.com/QRCS-CORP/QSMS/blob/498f38131da9aad6298a7340c9b1b3f1648ea51f/Source/QSMS/qsms.h) |
 
-## Evidence boundaries
+F07 was withdrawn. The pool checks confirmed that disposal respects the initialization guard.
 
-The retained files are **original source and log excerpts from actual prior QSMP development campaigns**, not new executions on GitHub. Entries identify their original source archives and the exact scope of each historical run. Rebuild and rerun against an immutable GitHub commit before publishing current-commit acceptance claims.
+The [engineering review](EngineeringReview.md) records the integration boundary. Both outcomes of every changed condition were observed in the repair fixture. The [register](campaign.json) records the counts under `pa04.changed_conditions`.
 
-**No QSTP qualification tests are counted as QSMP evidence.** QSTP may be linked separately as dependency or process precedent only.
+## Execution and coverage
 
-## New current-source local qualification
+The [repair job](Components/Protocol/QSMP-PA-03/README.md) used Ubuntu 24.04 x86-64, Clang 18.1.3 and the synchronized default debug configuration. AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer reported no diagnostics in the auxiliary log. The earlier [native baseline](Components/Protocol/QSMP-PA-02/README.md) passed six hosted jobs. Five separate preflight controls established tool integration.
 
-[**QSMP current-source Linux execution evidence**](Components/Protocol/QSMP-Current-Linux-QSC8/README.md) records newly executed tests, original output, exact staged source and QSC identities and unclosed release gates. GCC: **12** named groups; protocol-instrumented sanitizer: **12**; representative Clang: **12**. The counts refer to distinct execution configurations, not new security claims.
+| LLVM measurement | Lines covered | Branches covered |
+|---|---:|---:|
+| [Baseline](Components/Protocol/QSMP-PA-02/Results/coverage.json) | 1,789/3,788 (47.23%) | 517/1,286 (40.20%) |
+| [Repair fixture](Components/Protocol/QSMP-PA-03/Results/repairs.json) | 582/3,785 (15.38%) | 152/1,204 (12.62%) |
 
-## Full cryptographic profile inventory
+The measurements use different source revisions and workloads. Each row has its own denominator. Whole-suite coverage against the 95% line and 90% branch targets remains open, including the feasibility review for unexercised paths.
 
-The same 12 FrodoKEM-SHAKE/HQC KEM/signature combinations as QSMSE are available in this **public** implementation. [Historical candidate results](Components/Protocol/QSMP-04D-QSC8-Private-Simplex/README.md) and [fresh public-profile results](Components/Protocol/QSMP-Public-Profile-Parity/README.md) remain separate sources.
+## Formal and dependency evidence
 
-## Current status
+CBMC 6.6.0 verified timestamp validity, handshake header acceptance and the receive counter update in one bounded harness. Its 902 generated properties include the three named assertions. The [protocol specification](../docs/pdf/qsmp_specification.pdf), [formal description](../docs/pdf/qsmp_formal.pdf) and [symbolic model](../Tests/Assurance/qsmp-current.spthy) provide the design references. No protocol lemma is counted as proved by this publication. Full acceptance requires specification and implementation correspondence, reachable traces and reviewed proofs across applicable synchronization, fragmentation and extended profiles.
 
-- [QSMP-04B-Restoration](Components/Protocol/QSMP-04B-Restoration/README.md): 11/11 synchronized tests, 11/11 ASan+UBSan+LSan; legacy 1/1 — executed_linux_scope.
-- [QSMP-04D-Public-Baseline](Components/Protocol/QSMP-04D-Public-Baseline/README.md): 2/2 targeted Simplex baseline groups — executed_linux_scope.
+The [QSC dependency](https://github.com/QRCS-CORP/QSC/tree/1a84e4d21b39bca680b08a7ce67c4ed185c7426b) supplies the cryptographic primitives. The [dependency map](dependency-map.json) separates that pin from the component assurance catalogue. Differences in the Kyber and Dilithium implementation files limit automatic inheritance. Classic McEliece has a separate configuration boundary.
 
-## Interpretation and qualification gaps
+## Acceptance and verification
 
-Results are counted in their original units (test groups, configurations or compiler syntax checks). They must not be summed as independent cryptographic claims. Historical source and dependency hashes are in the archived manifests. In particular, ASan/UBSan/LSan instrumentation on the protocol and fixtures does not imply instrumentation of the linked QSC library. Windows/MSVC, ARM/macOS, alternate hardware ISA, full concurrency, runtime API/ABI, formal protocol model and publication acceptance remain open unless individually identified as executed.
+The [claims](claims.json) and [applicability record](applicability.json) define scoped acceptance. Full assurance also requires completion of the source and design review, timing and binary assessment, independent endpoint evidence and platform coverage. Historical platform results remain tied to the recorded builds. [Shared-core reuse](SHARED-CORE.md) requires matching source and configuration.
 
-## Reproduction
+At the published revision, verify the [checksums](SHA256SUMS) and compare the Git tree below with `b8513e550aa1ba018072b27217ff896bf25f43b7`. The [source record](source-identity.json) gives each file's length, Git blob and SHA-256 digest. These commands inspect existing data only.
 
-Use the `Runners/` and `Harness/` files inside each campaign; reconstruct their indicated workspaces with the **exact archived sources and `QSC(8).zip`**. The provided runner scripts originally operated on an isolated flat `QSMS/` or `QSMD/` tree beside `QSC/`. A GitHub CI runner must explicitly create that workspace before using these scripts. Do not treat `ctest` with no discovered tests as qualification.
+```sh
+(cd Assurance && sha256sum -c SHA256SUMS)
+git rev-parse HEAD:Source/QSMS
+```
 
-## Governance
-
-Preserve original logs and manifests, record SHA-256 and verified GitHub commit identities, and upgrade the catalogue incrementally. Only reviewed and source-matched results may be promoted from provisional staging to release assurance. The project repository's license governs public research use; private commercial license terms must be separately authorized and must not be replaced with QRCS-PREL by assumption.
-
-## QSMP-06 current GitHub qualification
-
-[Source-matched Windows/MSVC and Linux/GCC CI receipts](Components/Protocol/QSMP-06-CI-Qualification/README.md). The native in-memory Windows gate passed, but live Windows network and commercial SDK qualification remain outside this evidence.
+The [catalogue](index.json) links the archived records. The frozen manifest in [campaign.json](campaign.json) identifies the exact workflow inputs, compiler settings, artifact identifiers and retention scope. QRCS retains the underlying archives independently of GitHub download availability.
