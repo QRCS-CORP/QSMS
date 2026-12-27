@@ -1,0 +1,193 @@
+name: QSMP public reachability recovery
+on:
+  push:
+    branches: ['assurance/qsmp-ec-02-run']
+permissions:
+  contents: read
+concurrency:
+  group: qsmp-public-reachability-recovery
+  cancel-in-progress: false
+jobs:
+  reachability:
+    name: reachability
+    if: github.repository == 'QRCS-CORP/QSMS' && github.event.before == '56885e677f00942f9b4fbb826acc941f6882f5f1' && github.run_attempt == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODEL: Tests/Assurance/qsmp-current.spthy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the recovery inputs and retain the hosted environment
+        id: inputs_ok
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/setup
+          exec > >(tee evidence/setup/install.log) 2>&1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 56885e677f00942f9b4fbb826acc941f6882f5f1
+          test "$(git rev-parse HEAD:Source/QSMS)" = b8513e550aa1ba018072b27217ff896bf25f43b7
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/qsmp-ec-reachability.yml
+          echo "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932  $MODEL" | sha256sum -c -
+          sha256sum "$MODEL" .github/workflows/qsmp-ec-reachability.yml > evidence/setup/inputs.sha256
+          git rev-parse HEAD HEAD^ HEAD:Source/QSMS > evidence/setup/revisions.log
+          printf '%s\n' "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$ImageVersion" > evidence/setup/run.log
+          (uname -a; lscpu; cat /etc/os-release; free -m; df -h .) > evidence/setup/environment.log
+          mkdir maude
+          mkdir tool
+          curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+          echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c -
+          sha256sum tool/tamarin.tar.gz > evidence/setup/tamarin-package.sha256
+          curl -fsSL --retry 3 https://github.com/maude-lang/Maude/releases/download/Maude3.5/Maude-3.5-linux-x86_64.zip -o maude.zip
+          test "$(stat -c %s maude.zip)" = 2889852
+          sha256sum maude.zip | tee evidence/setup/maude-package.sha256
+          unzip -q maude.zip -d maude
+          maudebin=$(find "$PWD/maude" -name maude -type f -print -quit)
+          test -f "$maudebin"
+          chmod +x "$maudebin"
+          export PATH="$(dirname "$maudebin"):$PATH"
+          export MAUDE_LIB="$(dirname "$maudebin")"
+          echo "$MAUDE_LIB" >> "$GITHUB_PATH"
+          echo "MAUDE_LIB=$MAUDE_LIB" >> "$GITHUB_ENV"
+          sha256sum "$maudebin" > evidence/setup/maude-binary.sha256
+          tar -xf tool/tamarin.tar.gz -C tool
+          exe=$(find tool -type f -name tamarin-prover -print -quit)
+          test -n "$exe"
+          sudo install -m 0755 "$exe" /usr/local/bin/tamarin-prover
+          timeout 60 maude --version 2>&1 | tee evidence/setup/maude.log
+          timeout 60 tamarin-prover --version 2>&1 | tee evidence/setup/version.log
+          grep -Fx 3.5 evidence/setup/maude.log
+          if grep -qi 'unsupported version' evidence/setup/version.log; then exit 1; fi
+          grep -Fq '1.10.0' evidence/setup/version.log
+          printf '%s\n' handshake_reachable synchronized_reachable > evidence/setup/expected.txt
+          sed -nE 's/^lemma ([a-zA-Z0-9_]+):[[:space:]]*exists-trace.*/\1/p' "$MODEL" | diff -u evidence/setup/expected.txt -
+      - name: Seal setup records
+        if: always() && hashFiles('evidence/setup/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/setup
+          sha256sum -- * > ../setup.sums
+          mv ../setup.sums SHA256SUMS
+      - name: Save setup before proceeding
+        if: always() && hashFiles('evidence/setup/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: QSMS-reachability-setup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/setup/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Collect handshake_reachable
+        if: always() && !cancelled() && steps.inputs_ok.outcome == 'success'
+        run: |
+          set -euo pipefail
+          target=handshake_reachable
+          dir=evidence/$target
+          mkdir -p "$dir"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$target" > "$dir/identity.log"
+          printf 'tamarin-prover --stop-on-trace=SEQDFS --prove=%s %s +RTS -N1 -M6G -RTS\n' "$target" "$MODEL" | tee "$dir/command.log"
+          date -u +%FT%TZ | tee "$dir/start.log"
+          timeout --signal=TERM --kill-after=10s 900s tamarin-prover --stop-on-trace=SEQDFS --prove="$target" "$MODEL" +RTS -N1 -M6G -RTS > "$dir/$target.log" 2>&1 &
+          solver=$!
+          trap 'kill -TERM "$solver" 2>/dev/null || true; echo "runner shutdown during $target"; exit 143' TERM INT
+          while kill -0 "$solver" 2>/dev/null; do
+            {
+              date -u +%FT%TZ
+              free -m
+              for key in memory.current memory.max memory.events; do
+                if test -r "/sys/fs/cgroup/$key"; then
+                  echo "$key"
+                  cat "/sys/fs/cgroup/$key"
+                fi
+              done
+            } | tee -a "$dir/resources.log"
+            for tick in {1..15}; do
+              kill -0 "$solver" 2>/dev/null || break
+              sleep 1
+            done
+          done
+          rc=0
+          wait "$solver" || rc=$?
+          trap - TERM INT
+          date -u +%FT%TZ | tee "$dir/finish.log"
+          echo "$rc" | tee "$dir/exit.log"
+          grep -Ei 'warning|unsupported|wellformedness|exists-trace\):' "$dir/$target.log" | tee "$dir/diagnostics.log" || true
+          test "$rc" = 0
+          if grep -qi 'wellformedness checks failed' "$dir/$target.log"; then exit 1; fi
+          grep -E "^[[:space:]]*$target[[:space:]]*\\(exists-trace\\):[[:space:]]*verified\\b" "$dir/$target.log" | tee "$dir/summary.log"
+          test "$(wc -l < "$dir/summary.log")" -eq 1
+          echo 'Verified witness reported. Tool diagnostics and scope require review.' > "$dir/disposition.txt"
+      - name: Seal handshake_reachable records
+        if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/handshake_reachable
+          sha256sum -- * > ../handshake_reachable.sums
+          mv ../handshake_reachable.sums SHA256SUMS
+      - name: Save handshake_reachable before proceeding
+        if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: QSMS-reachability-handshake_reachable-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/handshake_reachable/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Collect synchronized_reachable
+        if: always() && !cancelled() && steps.inputs_ok.outcome == 'success'
+        run: |
+          set -euo pipefail
+          target=synchronized_reachable
+          dir=evidence/$target
+          mkdir -p "$dir"
+          printf '%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$target" > "$dir/identity.log"
+          printf 'tamarin-prover --stop-on-trace=SEQDFS --prove=%s %s +RTS -N1 -M6G -RTS\n' "$target" "$MODEL" | tee "$dir/command.log"
+          date -u +%FT%TZ | tee "$dir/start.log"
+          timeout --signal=TERM --kill-after=10s 900s tamarin-prover --stop-on-trace=SEQDFS --prove="$target" "$MODEL" +RTS -N1 -M6G -RTS > "$dir/$target.log" 2>&1 &
+          solver=$!
+          trap 'kill -TERM "$solver" 2>/dev/null || true; echo "runner shutdown during $target"; exit 143' TERM INT
+          while kill -0 "$solver" 2>/dev/null; do
+            {
+              date -u +%FT%TZ
+              free -m
+              for key in memory.current memory.max memory.events; do
+                if test -r "/sys/fs/cgroup/$key"; then
+                  echo "$key"
+                  cat "/sys/fs/cgroup/$key"
+                fi
+              done
+            } | tee -a "$dir/resources.log"
+            for tick in {1..15}; do
+              kill -0 "$solver" 2>/dev/null || break
+              sleep 1
+            done
+          done
+          rc=0
+          wait "$solver" || rc=$?
+          trap - TERM INT
+          date -u +%FT%TZ | tee "$dir/finish.log"
+          echo "$rc" | tee "$dir/exit.log"
+          grep -Ei 'warning|unsupported|wellformedness|exists-trace\):' "$dir/$target.log" | tee "$dir/diagnostics.log" || true
+          test "$rc" = 0
+          if grep -qi 'wellformedness checks failed' "$dir/$target.log"; then exit 1; fi
+          grep -E "^[[:space:]]*$target[[:space:]]*\\(exists-trace\\):[[:space:]]*verified\\b" "$dir/$target.log" | tee "$dir/summary.log"
+          test "$(wc -l < "$dir/summary.log")" -eq 1
+          echo 'Verified witness reported. Tool diagnostics and scope require review.' > "$dir/disposition.txt"
+      - name: Seal synchronized_reachable records
+        if: always() && hashFiles('evidence/synchronized_reachable/**') != ''
+        run: |
+          set -euo pipefail
+          cd evidence/synchronized_reachable
+          sha256sum -- * > ../synchronized_reachable.sums
+          mv ../synchronized_reachable.sums SHA256SUMS
+      - name: Save synchronized_reachable before proceeding
+        if: always() && hashFiles('evidence/synchronized_reachable/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: QSMS-reachability-synchronized_reachable-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/synchronized_reachable/
+          if-no-files-found: error
+          retention-days: 90
