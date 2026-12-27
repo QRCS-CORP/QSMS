@@ -2,12 +2,12 @@
   "schema_version": "1.1",
   "campaign_id": "QSMP-PA",
   "product": "QSMS",
-  "scope": "Public proof of concept. PA-02 evidence and pending repair qualification.",
-  "stage": "PA-02",
+  "scope": "Public qualification of the pinned repair candidate. Earlier native and analytical records retain their original scopes.",
+  "stage": "PA-03",
   "stage_status": {
     "PA-01": null,
     "PA-02": "blocked",
-    "PA-03": "not_started",
+    "PA-03": "complete_scoped",
     "PA-04": "not_started",
     "PA-05": "not_started"
   },
@@ -76,7 +76,8 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Recorded hosted execution only",
+      "repair_evidence": "QSMS-PA02-REPAIRS"
     },
     {
       "id": "QSMS-concurrency",
@@ -94,7 +95,8 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Recorded hosted execution only",
+      "repair_evidence": "QSMS-PA02-REPAIRS"
     },
     {
       "id": "QSMS-parser-fuzz",
@@ -158,7 +160,8 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Recorded hosted execution only"
+      "scope": "Recorded hosted execution only",
+      "repair_evidence": "QSMS-PA02-REPAIRS"
     }
   ],
   "property_scope": "Evidence mapping for recovered controls only. Full property acceptance remains open.",
@@ -188,6 +191,21 @@
       "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
       "scope": "analytical_preflight",
       "archive": "QSMP_PA02_Analytical_Preflight_2026-12-26.zip"
+    },
+    {
+      "run_id": 52055026768,
+      "attempt": 1,
+      "revision": "52feeae03bb65e61217aecc894e4909f475088c9",
+      "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+      "workflow_blob": "cf30ba2f5c9a4daf2329f495b038d9e6c025bcfc",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768",
+      "source_matches": true,
+      "source_revision": "9a70bc28a05c798c9ac76c97725a69b6c711e986",
+      "source_basis": "Pinned repair checkout, separate from the earlier baseline.",
+      "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+      "scope": "PA-03 public repair subset",
+      "archive": "QSMP_PA03_Public_Evidence_2026-12-26.zip"
     }
   ],
   "jobs": [
@@ -344,14 +362,31 @@
       "disposition": "pending",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-PA-02/Results/timing.json"
+    },
+    {
+      "id": "QSMS-PA02-REPAIRS",
+      "run_id": 52055026768,
+      "job_id": 160954718894,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768/job/160954718894",
+      "control": "repairs",
+      "property_ids": [
+        "QSMS-memory",
+        "QSMS-coverage",
+        "QSMS-bounded"
+      ],
+      "execution": "pass",
+      "disposition": "verified_within_fixture_and_packet_scope",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json"
     }
   ],
   "retained_archive_sha256": {
     "QSMP_PA02_Native_Evidence_2026-12-25.zip": "c6b56ce0a9ccfc005133e5f91b78157f9629ee864164354d970efa4d311921e1",
-    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe"
+    "QSMP_PA02_Analytical_Preflight_2026-12-26.zip": "4e22dfb146ae212ca95c1aee2b4803d85514230558ecf15286c6d38e76490abe",
+    "QSMP_PA03_Public_Evidence_2026-12-26.zip": "7d32dfd4b49191ecafea37f39795d964a2d04c1579ab6d137ab321f117a2e3aa"
   },
   "retention_note": "Original archives held by QRCS. The recorded GitHub artifact URLs have finite retention. Each member was checked against its GitHub digest and size.",
-  "reuse_decision": "Both runs have identical production source blobs and QSC pin. Preserve every unaffected execution. Assess changes before scheduling regression.",
+  "reuse_decision": "Keep the earlier baseline and candidate separate. The candidate receipt applies to the recorded auxiliary groups and packet checks. No replay or cumulative coverage inference.",
   "coverage_targets_percent": {
     "lines": 95,
     "branches": 90
@@ -359,12 +394,11 @@
   "blockers": [
     "Full assurance remains subject to comprehensive source and design review, applicable shared controls and formal correspondence. The repair scope below is fixed.",
     "Resolve measured coverage against the 95% line and 90% branch criteria with documented feasibility decisions.",
-    "Distinguish analytical preflight from required full evidence and formal correspondence.",
-    "The revised packet assertions and supplemental repair groups have no hosted result."
+    "Distinguish analytical preflight from required full evidence and formal correspondence."
   ],
   "prior_stage_note": "The earlier PA-01 sign-off was not available in the recovered register. This record reconciles existing PA-02 evidence only.",
   "execution_manifest_frozen": true,
-  "new_dispatches": 0,
+  "new_dispatches": 1,
   "acceptance": {
     "disposition": "pending",
     "authority": null,
@@ -480,5 +514,29 @@
   "manifest_integrity": {
     "encoding": "SHA-256 of compact sorted-key UTF-8 JSON for /execution_manifest, no final newline",
     "sha256": "db6aef4b864df1d9788011f59ef03e21c5aca63c9c44e8c5f4fd9c919c8a918c"
+  },
+  "pa03": {
+    "status": "complete_scoped",
+    "frozen_manifest": "execution_manifest",
+    "trigger_deviation": "Only the push filter changed on the isolated execution branch. The job body and both pinned checkouts are identical to the prepared inputs.",
+    "execution_branch": "assurance/qsmp-pa03-run-01",
+    "checkout": "9a70bc28a05c798c9ac76c97725a69b6c711e986",
+    "workflow_commit": "52feeae03bb65e61217aecc894e4909f475088c9",
+    "frozen_job": "QSMS-PA02-REPAIRS",
+    "job_count": 1,
+    "attempts": 1,
+    "accepted_groups": 8,
+    "packet_assertions": 3,
+    "receipt": "Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json",
+    "remaining_frozen_public_jobs": 0,
+    "acceptance": "Scoped execution complete. Full assurance remains open.",
+    "frozen_manifest_sha256": "db6aef4b864df1d9788011f59ef03e21c5aca63c9c44e8c5f4fd9c919c8a918c",
+    "manifest_revision": "5f889a3b2c7a4bb8526d4f896d5b91489b98d138",
+    "status_basis": "The immutable PA-02 manifest records planning status at freeze. This PA-03 receipt records the actual execution and supersedes the pending status. No tag was created.",
+    "dispatch_authorized": true,
+    "run_id": 52055026768,
+    "actual_job_id": 160954718894,
+    "retention_status": "verified",
+    "execution_status": "pass"
   }
 }

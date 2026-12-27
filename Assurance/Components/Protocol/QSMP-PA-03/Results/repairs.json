@@ -1,0 +1,150 @@
+{
+  "repo": "QSMS",
+  "branch": "assurance/qsmp-pa03-run-01",
+  "revision": "52feeae03bb65e61217aecc894e4909f475088c9",
+  "run_id": 52055026768,
+  "attempt": 1,
+  "job_id": 160954718894,
+  "job": "repairs",
+  "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768/job/160954718894",
+  "workflow": ".github/workflows/qsmp-pa02-repairs.yml",
+  "event": "push",
+  "runner": [
+    "ubuntu-24.04"
+  ],
+  "started": "2026-12-27T04:10:58Z",
+  "completed": "2026-12-27T04:12:54Z",
+  "conclusion": "success",
+  "steps": [
+    [
+      "Set up job",
+      "success"
+    ],
+    [
+      "Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Verify pinned inputs",
+      "success"
+    ],
+    [
+      "Auxiliary regression and separate LLVM coverage",
+      "success"
+    ],
+    [
+      "Check the revised packet contract",
+      "success"
+    ],
+    [
+      "Inventory evidence",
+      "success"
+    ],
+    [
+      "Run actions/upload-artifact@v4",
+      "success"
+    ],
+    [
+      "Post Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Post Run actions/checkout@v4",
+      "success"
+    ],
+    [
+      "Complete job",
+      "success"
+    ]
+  ],
+  "artifacts": [
+    {
+      "id": 17953339686,
+      "name": "QSMS-repairs-52055026768-1",
+      "bytes": 110541,
+      "digest": "sha256:cff52f31efd36b4d397518256904fd9584a381b108d8b16d3aae7a8448daa471",
+      "member": "QSMS-17953339686.zip",
+      "expires_at": "2027-03-27T04:10:55Z",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768/artifacts/17953339686"
+    }
+  ],
+  "verification": {
+    "source": "9a70bc28a05c798c9ac76c97725a69b6c711e986",
+    "qsc_revision": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+    "frozen_workflow": "690a524ff84f92c4c9d27762953f3986a844f67e",
+    "job_unchanged": true,
+    "member_checksums": 13,
+    "auxiliary_groups": [
+      "Header acceptance and negative field paths",
+      "Exhausted header receive counter",
+      "Raw stream exact-extent and zeroization",
+      "Diagnostic lookup bounds",
+      "Logger lifecycle, retained output and disable",
+      "Invalid logger write status and file preservation",
+      "Uninitialized pool disposal contract",
+      "Connection pool reservation and release"
+    ],
+    "diagnostics": "No ASan, LSan or UBSan diagnostics in the fixture log.",
+    "coverage_scope": "Single auxiliary run on the repair revision. Do not combine with the earlier baseline.",
+    "coverage_units": [
+      "client.c",
+      "connections.c",
+      "kex.c",
+      "logger.c",
+      "qsms.c",
+      "server.c"
+    ],
+    "coverage": {
+      "lines": {
+        "count": 3785,
+        "covered": 582,
+        "percent": 15.376486129458389
+      },
+      "branches": {
+        "count": 1204,
+        "covered": 152,
+        "percent": 12.624584717607974
+      },
+      "functions": {
+        "count": 110,
+        "covered": 38,
+        "percent": 34.54545454545455
+      }
+    },
+    "packet_contract_ids": [
+      "BMC-TIME-VALID",
+      "BMC-KEX-HEADER-ACCEPT",
+      "BMC-KEX-RXSEQ-UPDATE"
+    ],
+    "cbmc": "6.6.0",
+    "packet_result": "VERIFICATION SUCCESSFUL",
+    "unwind": 5,
+    "unwinding_assertions": true,
+    "compiler": [
+      "Ubuntu clang version 18.1.3 (1ubuntu1)"
+    ],
+    "workflow_sha256": "88a102bb94115dff89a1f7aa85028e2b96f910d2f1c266b7648112c1c67ae6fe",
+    "job_log_sha256": "325fb2ae1e56b03cc7f539412877de2316fbe3bfaf5669831538260b0c8f85bd",
+    "assertion_map": {
+      "BMC-TIME-VALID": "main.assertion.1",
+      "BMC-KEX-HEADER-ACCEPT": "main.assertion.2",
+      "BMC-KEX-RXSEQ-UPDATE": "main.assertion.3"
+    },
+    "cbmc_generated_properties": 902,
+    "cbmc_failed": 0,
+    "image": "ubuntu-24.04 20261129.29.1",
+    "target": "x86_64-pc-linux-gnu",
+    "instrumentation": [
+      "ASan",
+      "UBSan",
+      "LSan",
+      "LLVM coverage"
+    ],
+    "scope": "Only the named groups and bounded packet checks on the recorded candidate. Raw coverage is fixture-specific.",
+    "trigger": "Only the push filter changed on the execution branch. Both job definitions match the frozen workflow."
+  }
+}
