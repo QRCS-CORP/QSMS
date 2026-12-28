@@ -1,0 +1,353 @@
+name: QSMS-INITIAL-KEX
+'on':
+  push:
+    branches:
+    - assurance/qsmp-kex-c59a68f8-run
+permissions:
+  contents: read
+concurrency:
+  group: qsms-initial-kex-c59a68f8
+  cancel-in-progress: false
+jobs:
+  initial_exchange:
+    name: QSMS-INITIAL-KEX
+    if: github.repository == 'QRCS-CORP/QSMS' && github.event.before == 'a2ff883e15a9bbc506f7fd6c889a4097717ebe89' && github.run_attempt == '1' && github.event.forced == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - name: Check out the isolated workflow commit
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        fetch-depth: 2
+        persist-credentials: false
+    - name: Bind public inputs, derive the initial exchange and check pinned tools
+      id: prepare
+      run: |
+        set -euo pipefail
+        mkdir -p evidence/setup build
+        date -u +%FT%TZ > evidence/setup/start.log
+        exec > evidence/setup/setup.log 2>&1
+        test "$PWD" = "$GITHUB_WORKSPACE"
+        test "$(basename "$PWD")" = QSMS
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        test "$(git rev-parse HEAD^)" = a2ff883e15a9bbc506f7fd6c889a4097717ebe89
+        test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA a2ff883e15a9bbc506f7fd6c889a4097717ebe89"
+        test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/qsmp-initial-kex.yml
+        test "$(git rev-parse HEAD:Source/QSMS)" = b8513e550aa1ba018072b27217ff896bf25f43b7
+        test "$(uname -m)" = x86_64
+        test "$(nproc)" -ge 2
+        (uname -a; lscpu; cat /etc/os-release; free -m; df -h .) > evidence/setup/environment.log
+        test "$(git rev-parse HEAD:Tests/Assurance/qsmp-current.spthy)" = 95122b0365df5490299170cd5f2141b54962a266
+        echo "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932  Tests/Assurance/qsmp-current.spthy" | sha256sum -c -
+        test "$(git rev-parse HEAD:Tests/Assurance/run-analytical.py)" = 73009b72d44bd49a280f297aefaa7b5897eb98e4
+        echo "d7d20d15193e76730a955e1f42de6cd8d02c330a40a4f4cdb89bb2fc53797301  Tests/Assurance/run-analytical.py" | sha256sum -c -
+        test "$(git rev-parse HEAD:Tests/Assurance/state-fuzz.c)" = 8e30f236863acfeaeb32faf4e0c8f0e9860676fd
+        echo "877457c8c45c604cfcbb1fda1862211f384d93f20551fb7bdc96be075eec0153  Tests/Assurance/state-fuzz.c" | sha256sum -c -
+        test "$(git rev-parse HEAD:Tests/Assurance/ratchet-timing.c)" = 9ecfb22c8b8b2ae683b3fde53e266aea9944f90a
+        echo "e55f79e6c4dfe01e17cea6a616034f9f08a8deb573671f44ac8376f6b4d0dd5a  Tests/Assurance/ratchet-timing.c" | sha256sum -c -
+        test "$(git rev-parse HEAD:Tests/qsc-source-list.txt)" = 16508cbaa0d5942fc99529e621b7bc53fc09fe98
+        echo "b45344d20cb6f4b508c257e9fcf048ef1cbe03f5c1ec143a82cab996470f3708  Tests/qsc-source-list.txt" | sha256sum -c -
+        test "$(git rev-parse HEAD:Assurance/source-identity.json)" = 4ceb21778f6f0a2562e961cc42c43b267142fe6c
+        echo "44645a35dcb1d2b5833ec46dd8d85d38681801352a669006e363aeb977850a84  Assurance/source-identity.json" | sha256sum -c -
+        test "$(git rev-parse HEAD:.github/workflows/qsmp-psaas-analytical.yml)" = 45b8e10a3902fa9ddfa11aeb4aaa2f76fe774fe3
+        echo "ff7f8a2c3d47e2951a6f4b566545eb618d5c3c716ae91a249693bf8214dd8f92  .github/workflows/qsmp-psaas-analytical.yml" | sha256sum -c -
+        test "$(git rev-parse HEAD:Assurance/campaign.json)" = bbd2b15640a372fccfbce88d62c66e6bf17bf62d
+        python3 - <<'PY'
+        from pathlib import Path
+        import datetime, hashlib, json, os, re, subprocess
+        src = Path("Tests/Assurance/qsmp-current.spthy").read_bytes()
+        marker = b'// Barrier state is linear and exclusive. Transport ordering, size/timestamp'
+        if src.count(marker) != 1 or b"\n" + marker not in src:
+            raise SystemExit("Projection marker differs")
+        reduced = src.partition(marker)[0] + b"end\n"
+        if hashlib.sha256(reduced).hexdigest() != "25d8c3067f6f05e67b5d66023adb739a3d43fd7511310636d57684fb5870b70e":
+            raise SystemExit("Projection digest differs")
+        if re.findall(r"(?m)^rule (\w+):", reduced.decode()) != ['Settings', 'Register', 'RevealSigning', 'RevealEphemeral', 'RevealSession', 'ClientStart', 'ServerOffer', 'ClientEncapsulate', 'ServerConfirm', 'ClientConfirm']:
+            raise SystemExit("Rule set differs")
+        if re.findall(r"(?m)^lemma (\w+):", reduced.decode()) != ['handshake_reachable', 'server_authentication', 'client_key_secrecy', 'client_accept_once']:
+            raise SystemExit("Declaration set differs")
+        Path("build/initial-kex.spthy").write_bytes(reduced)
+        Path("evidence/setup/initial-kex.spthy").write_bytes(reduced)
+        r = {k: os.getenv(k) for k in ["GITHUB_REPOSITORY","GITHUB_SHA","GITHUB_REF","GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_JOB","GITHUB_WORKFLOW_SHA","ImageOS","ImageVersion","RUNNER_ARCH"]}
+        r.update(job_id="QSMS-INITIAL-KEX", manifest_sha256="c59a68f87b8c8c31283af4ae8157acb7f6a0389ea6335be7b4a34e47e55bf3f2", baseline="a2ff883e15a9bbc506f7fd6c889a4097717ebe89", source_tree="b8513e550aa1ba018072b27217ff896bf25f43b7",
+                 workflow_sha256=hashlib.sha256(Path(".github/workflows/qsmp-initial-kex.yml").read_bytes()).hexdigest(),
+                 started_utc=Path("evidence/setup/start.log").read_text().strip(),
+                 actual_job_id=None, review_required=True)
+        Path("evidence/setup/receipt.json").write_text(json.dumps(r, indent=2)+"\n")
+        PY
+        # Public metadata only. Retention reconciles the numeric ID if GitHub has not indexed this job yet.
+        python3 - <<'PY'
+        import json, os, urllib.request
+        from pathlib import Path
+        receipt = Path("evidence/setup/receipt.json")
+        data = json.loads(receipt.read_text())
+        url = os.environ["GITHUB_API_URL"] + "/repos/" + data["GITHUB_REPOSITORY"] + "/actions/runs/" + data["GITHUB_RUN_ID"] + "/attempts/1/jobs"
+        try:
+            with urllib.request.urlopen(url, timeout=12) as response:
+                jobs = [item for item in json.load(response)["jobs"] if item["name"] == data["job_id"]]
+            if len(jobs) == 1:
+                data["actual_job_id"] = jobs[0]["id"]
+                receipt.write_text(json.dumps(data, indent=2) + "\n")
+        except (OSError, KeyError, ValueError):
+            print("Reconcile numeric job ID from the hosted receipt")
+        PY
+        cat > evidence/setup/verdict.py <<'PY'
+        import datetime, json, re, sys
+        from pathlib import Path
+
+        target = sys.argv[1]
+        folder = Path("evidence") / target
+        log = (folder / "solver.log").read_text(errors="replace")
+        exit_code = int((folder / "exit.log").read_text())
+        quantifier = "exists-trace" if target == "handshake_reachable" else "all-traces"
+        summaries = re.findall(r"(?m)^[ \t]*" + re.escape(target) + r"[ \t]*\(([^)]+)\):[ \t]*([^\n]*)$", log)
+        bad = re.search(r"warning|unsupported version|wellformedness checks? failed|heap exhausted|out of memory|fatal error", log, re.I)
+        verified = (exit_code == 0 and not bad and len(summaries) == 1 and
+                    summaries[0][0] == quantifier and
+                    bool(re.fullmatch(r"verified[ \t]*\([0-9]+ steps?\)[ \t]*", summaries[0][1].strip())))
+        trace = folder / "trace.json"
+        trace_ok = None
+        if trace.exists() or quantifier == "exists-trace":
+            try:
+                data = json.loads(trace.read_bytes())
+                trace_ok = isinstance(data, (list, dict)) and bool(data)
+                if quantifier == "exists-trace":
+                    body = json.dumps(data)
+                    trace_ok = trace_ok and "ServerCommit" in body and "ClientCommit" in body
+            except (OSError, ValueError):
+                trace_ok = False
+            if quantifier == "exists-trace" or trace.exists() and trace.stat().st_size:
+                verified = verified and trace_ok
+        status = "verified" if verified else "inconclusive"
+        if exit_code == 0 and not bad and len(summaries) == 1 and summaries[0][0] == quantifier and summaries[0][1].startswith("falsified"):
+            status = "contrary"
+        result = dict(target=target, quantifier=quantifier, exit=exit_code, summaries=summaries,
+                      status=status, trace_checked=trace_ok, review_required=True,
+                      finished_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        (folder / "verdict.json").write_text(json.dumps(result, indent=2) + "\n")
+        print(target, status)
+        sys.exit(0 if verified else 1)
+        PY
+        mkdir maude
+        mkdir tool
+        curl -fsSL --retry 3 https://github.com/tamarin-prover/tamarin-prover/releases/download/1.10.0/tamarin-prover-1.10.0-linux64-ubuntu.tar.gz -o tool/tamarin.tar.gz
+        echo '538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c  tool/tamarin.tar.gz' | sha256sum -c -
+        sha256sum tool/tamarin.tar.gz > evidence/setup/tamarin-package.sha256
+        curl -fsSL --retry 3 https://github.com/maude-lang/Maude/releases/download/Maude3.5/Maude-3.5-linux-x86_64.zip -o maude.zip
+        test "$(stat -c %s maude.zip)" = 2889852
+        sha256sum maude.zip | tee evidence/setup/maude-package.sha256
+        echo "e74cb8cf91b2d8b45440b54ef037180b581279358facf49f656e5b126eb7d1d3  maude.zip" | sha256sum -c -
+        unzip -q maude.zip -d maude
+        maudebin=$(find "$PWD/maude" -name maude -type f -print -quit)
+        test -f "$maudebin"
+        chmod +x "$maudebin"
+        export PATH="$(dirname "$maudebin"):$PATH"
+        export MAUDE_LIB="$(dirname "$maudebin")"
+        echo "$MAUDE_LIB" >> "$GITHUB_PATH"
+        echo "MAUDE_LIB=$MAUDE_LIB" >> "$GITHUB_ENV"
+        sha256sum "$maudebin" > evidence/setup/maude-binary.sha256
+        grep -q "^9da7d7e9ea81fd0c51be0aeb822845908dcd4c4cd109ea721538725f7de1eb6b  " evidence/setup/maude-binary.sha256
+        tar -xf tool/tamarin.tar.gz -C tool
+        exe=$(find tool -type f -name tamarin-prover -print -quit)
+        test -n "$exe"
+        mkdir -p "$RUNNER_TEMP/qsmp-bin"
+        install -m 0755 "$exe" "$RUNNER_TEMP/qsmp-bin/tamarin-prover"
+        export PATH="$RUNNER_TEMP/qsmp-bin:$PATH"
+        echo "$RUNNER_TEMP/qsmp-bin" >> "$GITHUB_PATH"
+        sha256sum "$(command -v tamarin-prover)" > evidence/setup/prover.sha256
+        timeout 60 maude --version 2>&1 | tee evidence/setup/maude.log
+        timeout 60 tamarin-prover --version 2>&1 | tee evidence/setup/version.log
+        grep -Fx 3.5 evidence/setup/maude.log
+        if grep -qi 'unsupported version' evidence/setup/version.log; then exit 1; fi
+        grep -Fq '1.10.0' evidence/setup/version.log
+        grep -Fq 'Git revision: cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32' evidence/setup/version.log
+        cat > evidence/setup/capacity.py <<'PY'
+        from pathlib import Path
+        available = 1024 * int(next(s for s in Path('/proc/meminfo').read_text().splitlines() if s.startswith('MemAvailable:')).split()[1])
+        path = Path('/sys/fs/cgroup/memory.max')
+        if path.exists() and path.read_text().strip() != 'max':
+            available = min(available, int(path.read_text()) - int(path.with_name('memory.current').read_text()))
+        print("available_bytes", available)
+        if available < 13 * 1024**3:
+            raise SystemExit('Insufficient available memory for the planned heap and reserve')
+        PY
+        python3 evidence/setup/capacity.py | tee evidence/setup/capacity.log
+        sha256sum .github/workflows/qsmp-initial-kex.yml Tests/Assurance/qsmp-current.spthy build/initial-kex.spthy > evidence/setup/inputs.sha256
+        date -u +%FT%TZ > evidence/setup/finish.log
+    - name: Seal setup
+      id: seal0
+      if: always() && hashFiles('evidence/setup/**') != ''
+      run: |
+        set -euo pipefail
+        cd evidence/setup
+        sha256sum -- * > ../setup.sums
+        mv ../setup.sums SHA256SUMS
+        sha256sum --check --strict SHA256SUMS
+    - name: Retain setup
+      id: save0
+      if: always() && hashFiles('evidence/setup/**') != ''
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: qsmp-QSMS-INITIAL-KEX-${{ github.run_id }}-${{ github.run_attempt }}-setup
+        path: evidence/setup/
+        retention-days: 30
+        if-no-files-found: error
+    - name: Verify handshake_reachable
+      id: proof1
+      if: always() && !cancelled() && steps.prepare.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success'
+      run: |
+        set -euo pipefail
+        mkdir -p evidence/handshake_reachable
+        dest=evidence/handshake_reachable
+        date -u +%FT%TZ > "$dest/start.log"
+        cp evidence/setup/receipt.json "$dest/receipt.json"
+        (cd evidence/setup && sha256sum --check --strict SHA256SUMS)
+        sha256sum --check --strict evidence/setup/inputs.sha256
+        sha256sum --check --strict evidence/setup/prover.sha256
+        sha256sum --check --strict evidence/setup/maude-binary.sha256
+        python3 evidence/setup/capacity.py > "$dest/capacity.log"
+        argv=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove=handshake_reachable --output-json=evidence/handshake_reachable/trace.json build/initial-kex.spthy +RTS -N2 -M10G -s -RTS)
+        python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${argv[@]}" > "$dest/argv.json"
+        rc=0
+        timeout --signal=TERM --kill-after=10s 900s "${argv[@]}" > "$dest/solver.log" 2>&1 || rc=$?
+        echo "$rc" > "$dest/exit.log"
+        date -u +%FT%TZ > "$dest/finish.log"
+        python3 evidence/setup/verdict.py handshake_reachable
+    - name: Seal handshake_reachable
+      id: seal1
+      if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+      run: |
+        set -euo pipefail
+        cd evidence/handshake_reachable
+        sha256sum -- * > ../handshake_reachable.sums
+        mv ../handshake_reachable.sums SHA256SUMS
+        sha256sum --check --strict SHA256SUMS
+    - name: Retain handshake_reachable
+      id: save1
+      if: always() && hashFiles('evidence/handshake_reachable/**') != ''
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: qsmp-QSMS-INITIAL-KEX-${{ github.run_id }}-${{ github.run_attempt }}-handshake_reachable
+        path: evidence/handshake_reachable/
+        retention-days: 30
+        if-no-files-found: error
+    - name: Verify server_authentication
+      id: proof2
+      if: always() && !cancelled() && steps.prepare.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success' && steps.proof1.outcome == 'success' && steps.seal1.outcome == 'success' && steps.save1.outcome == 'success'
+      run: |
+        set -euo pipefail
+        mkdir -p evidence/server_authentication
+        dest=evidence/server_authentication
+        date -u +%FT%TZ > "$dest/start.log"
+        cp evidence/setup/receipt.json "$dest/receipt.json"
+        (cd evidence/setup && sha256sum --check --strict SHA256SUMS)
+        sha256sum --check --strict evidence/setup/inputs.sha256
+        sha256sum --check --strict evidence/setup/prover.sha256
+        sha256sum --check --strict evidence/setup/maude-binary.sha256
+        python3 evidence/setup/capacity.py > "$dest/capacity.log"
+        argv=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove=server_authentication --output-json=evidence/server_authentication/trace.json build/initial-kex.spthy +RTS -N2 -M10G -s -RTS)
+        python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${argv[@]}" > "$dest/argv.json"
+        rc=0
+        timeout --signal=TERM --kill-after=10s 900s "${argv[@]}" > "$dest/solver.log" 2>&1 || rc=$?
+        echo "$rc" > "$dest/exit.log"
+        date -u +%FT%TZ > "$dest/finish.log"
+        python3 evidence/setup/verdict.py server_authentication
+    - name: Seal server_authentication
+      id: seal2
+      if: always() && hashFiles('evidence/server_authentication/**') != ''
+      run: |
+        set -euo pipefail
+        cd evidence/server_authentication
+        sha256sum -- * > ../server_authentication.sums
+        mv ../server_authentication.sums SHA256SUMS
+        sha256sum --check --strict SHA256SUMS
+    - name: Retain server_authentication
+      id: save2
+      if: always() && hashFiles('evidence/server_authentication/**') != ''
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: qsmp-QSMS-INITIAL-KEX-${{ github.run_id }}-${{ github.run_attempt }}-server_authentication
+        path: evidence/server_authentication/
+        retention-days: 30
+        if-no-files-found: error
+    - name: Verify client_key_secrecy
+      id: proof3
+      if: always() && !cancelled() && steps.prepare.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success' && steps.proof1.outcome == 'success' && steps.seal1.outcome == 'success' && steps.save1.outcome == 'success'
+      run: |
+        set -euo pipefail
+        mkdir -p evidence/client_key_secrecy
+        dest=evidence/client_key_secrecy
+        date -u +%FT%TZ > "$dest/start.log"
+        cp evidence/setup/receipt.json "$dest/receipt.json"
+        (cd evidence/setup && sha256sum --check --strict SHA256SUMS)
+        sha256sum --check --strict evidence/setup/inputs.sha256
+        sha256sum --check --strict evidence/setup/prover.sha256
+        sha256sum --check --strict evidence/setup/maude-binary.sha256
+        python3 evidence/setup/capacity.py > "$dest/capacity.log"
+        argv=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove=client_key_secrecy --output-json=evidence/client_key_secrecy/trace.json build/initial-kex.spthy +RTS -N2 -M10G -s -RTS)
+        python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${argv[@]}" > "$dest/argv.json"
+        rc=0
+        timeout --signal=TERM --kill-after=10s 900s "${argv[@]}" > "$dest/solver.log" 2>&1 || rc=$?
+        echo "$rc" > "$dest/exit.log"
+        date -u +%FT%TZ > "$dest/finish.log"
+        python3 evidence/setup/verdict.py client_key_secrecy
+    - name: Seal client_key_secrecy
+      id: seal3
+      if: always() && hashFiles('evidence/client_key_secrecy/**') != ''
+      run: |
+        set -euo pipefail
+        cd evidence/client_key_secrecy
+        sha256sum -- * > ../client_key_secrecy.sums
+        mv ../client_key_secrecy.sums SHA256SUMS
+        sha256sum --check --strict SHA256SUMS
+    - name: Retain client_key_secrecy
+      id: save3
+      if: always() && hashFiles('evidence/client_key_secrecy/**') != ''
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: qsmp-QSMS-INITIAL-KEX-${{ github.run_id }}-${{ github.run_attempt }}-client_key_secrecy
+        path: evidence/client_key_secrecy/
+        retention-days: 30
+        if-no-files-found: error
+    - name: Verify client_accept_once
+      id: proof4
+      if: always() && !cancelled() && steps.prepare.outcome == 'success' && steps.seal0.outcome == 'success' && steps.save0.outcome == 'success' && steps.proof1.outcome == 'success' && steps.seal1.outcome == 'success' && steps.save1.outcome == 'success'
+      run: |
+        set -euo pipefail
+        mkdir -p evidence/client_accept_once
+        dest=evidence/client_accept_once
+        date -u +%FT%TZ > "$dest/start.log"
+        cp evidence/setup/receipt.json "$dest/receipt.json"
+        (cd evidence/setup && sha256sum --check --strict SHA256SUMS)
+        sha256sum --check --strict evidence/setup/inputs.sha256
+        sha256sum --check --strict evidence/setup/prover.sha256
+        sha256sum --check --strict evidence/setup/maude-binary.sha256
+        python3 evidence/setup/capacity.py > "$dest/capacity.log"
+        argv=(tamarin-prover --stop-on-trace=DFS --heuristic=i --prove=client_accept_once --output-json=evidence/client_accept_once/trace.json build/initial-kex.spthy +RTS -N2 -M10G -s -RTS)
+        python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${argv[@]}" > "$dest/argv.json"
+        rc=0
+        timeout --signal=TERM --kill-after=10s 900s "${argv[@]}" > "$dest/solver.log" 2>&1 || rc=$?
+        echo "$rc" > "$dest/exit.log"
+        date -u +%FT%TZ > "$dest/finish.log"
+        python3 evidence/setup/verdict.py client_accept_once
+    - name: Seal client_accept_once
+      id: seal4
+      if: always() && hashFiles('evidence/client_accept_once/**') != ''
+      run: |
+        set -euo pipefail
+        cd evidence/client_accept_once
+        sha256sum -- * > ../client_accept_once.sums
+        mv ../client_accept_once.sums SHA256SUMS
+        sha256sum --check --strict SHA256SUMS
+    - name: Retain client_accept_once
+      id: save4
+      if: always() && hashFiles('evidence/client_accept_once/**') != ''
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: qsmp-QSMS-INITIAL-KEX-${{ github.run_id }}-${{ github.run_attempt }}-client_accept_once
+        path: evidence/client_accept_once/
+        retention-days: 30
+        if-no-files-found: error
