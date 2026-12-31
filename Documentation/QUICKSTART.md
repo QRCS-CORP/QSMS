@@ -1,6 +1,6 @@
 # QSMS native build and test quick start
 
-[README](../README.md) | [Assurance](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) | [Tests](../Tests/README.md)
+[README](../README.md) | [Assurance](../Assurance/README.md) | [Tests](../Tests/README.md)
 
 Use a trusted checkout of `QRCS-CORP/QSC` at exact commit `1a84e4d21b39bca680b08a7ce67c4ed185c7426b` in `dependency/QSC`. This is a **native protocol evaluation** recipe, not a commercial SDK installation.
 
@@ -21,4 +21,4 @@ bash Tests/build-qsc-linux.sh dependency/QSC/Source/QSC build/qsc gcc
 python3 Tests/run-native.py --repo . --qsc-include dependency/QSC/Source/QSC --qsc-library build/qsc/libqsc8.a --out build/native-assurance --profiles representative
 ```
 
-Use `--profiles all` for the extended Linux suite and preserve per-case exit statuses. See [current CI qualification](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) for measured coverage and exclusions. Public source is research/evaluation only under the repository's QRCS-PREL license.
+Use `--profiles all` for the extended Linux suite and preserve per-case exit statuses. See [earlier native CI qualification](../Assurance/Components/Protocol/QSMP-06-CI-Qualification/README.md) for measured coverage and exclusions. Public source is research/evaluation only under the repository's QRCS-PREL license.

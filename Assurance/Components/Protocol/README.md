@@ -4,6 +4,8 @@ The [repair results](QSMP-PA-03/Results/README.md) trace the integrated behavior
 
 The [endpoint receipt](QSMP-Public/Results/endpoints.json) lists the six distinct groups, role checks, sanitizer findings and coverage denominators. The [reachability record](QSMP-Public/Results/reachability.json) separates the original interruption, first recovery and final results for each selected declaration.
 
+The [initial exchange receipt](QSMP-Public/Results/initial-kex.json) records 4 of 4 verified declarations on a separate model. See the [scope decision](../../README.md#initial-key-exchange) for the event definitions and limits.
+
 ## Historical records
 
 - [QSMP-04B-Restoration](QSMP-04B-Restoration/README.md)

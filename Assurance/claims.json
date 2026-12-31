@@ -83,7 +83,7 @@
     },
     {
       "id": "QSMS-PUBLIC-REACHABILITY",
-      "claim": "Tamarin verified 0 of 2 selected reachability declarations. Formal acceptance remains open.",
+      "claim": "The earlier full-model search verified 0 of 2 selected reachability declarations within its resource limits.",
       "result": "inconclusive",
       "acceptance": "pending",
       "scope": "Positive reachability only. No formal property credit.",
@@ -91,6 +91,26 @@
         "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
       ],
       "source_commit": "56885e677f00942f9b4fbb826acc941f6882f5f1"
+    },
+    {
+      "id": "QSMS-INITIAL-KEX",
+      "claim": "The initial exchange is reachable. Tamarin also verified server authentication, initial client key secrecy and single client acceptance.",
+      "result": {
+        "verified": 4,
+        "inconclusive": 0,
+        "witnesses": 1,
+        "verified_universal": 3
+      },
+      "execution": "success",
+      "retention": "verified",
+      "acceptance": "scoped_accepted",
+      "accepted_property": "FP-01",
+      "scope": "Initial exchange through confirmation. FP-01 has scoped credit for model executability. Concrete credentials, traffic keys, application data, rekeying and implementation correspondence remain separate.",
+      "evidence": [
+        "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json"
+      ],
+      "source_commit": "a2ff883e15a9bbc506f7fd6c889a4097717ebe89",
+      "workflow_commit": "cee1e7143d55cc5b659bff70223eab459c933ae1"
     }
   ]
 }

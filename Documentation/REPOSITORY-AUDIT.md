@@ -1,31 +1,12 @@
-# QSMS repository modernization and source reconciliation
+# QSMS repository audit
 
-- GitHub public proof-of-concept source was inspected at its pinned `main` revision.
-- This staging overlay changes protocol library code, C unit/loopback tests, a
-  separate native Linux Assurance workflow and the main README. It does not
-  publish a commercial SDK.
-- Existing build.yml remains a cross-platform **build** job. Its previous `ctest`
-  invocation discovered zero tests; it is removed rather than appearing to pass.
-- New native-assurance.yml executes named protocol tests with actual result
-  registration and uploads original execution records. QSC is pinned in that
-  workflow; the older CMakeLists.txt still uses `master` and is an open
-  reproducibility/build-system gate.
-- Public `docs/` Doxygen and original protocol PDFs have not been regenerated;
-  their revision correspondence and web links require an approved specification.
-- No modifications were made to QSC dependency source, project license,
-  published ABI declarations or the existing visual layouts of examples.
-- Stage and review on a branch based on the exact audited public `main` SHA;
-  include the exact shared QSMSE protocol source, including FrodoKEM and HQC parameter selection; do not include SDK wrappers, commercial-only examples or unpublished licensing terms.
+The public QSMP Simplex repository contains the C protocol library, native tests and assurance records. The [engineering review](../Assurance/EngineeringReview.md) records integration of F06 and F08. The [assessment](../Assurance/README.md) carries the 27 December 2026 scoped engineering decision.
 
-The latest [Assurance catalogue](../Assurance/README.md) distinguishes local
-newly executed results from historical evidence and full publication acceptance.
+| Record | Interpretation |
+|---|---|
+| [Production inventory](../Assurance/source-identity.json) | 17 C and header files plus two project files at the integrated revision |
+| [Native repair evidence](../Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | 8 groups and three bounded packet checks |
+| [Wire correspondence](../Assurance/README.md#wire-correspondence) | Native flags and the scope of synchronized updates |
+| [Evidence reuse](../Assurance/SHARED-CORE.md) | Shared protocol results transfer only with matching inputs and assumptions |
 
-## Public/core parity update
-
-The native `Source/QSMS/` library and `Tests/` now contain the same functional
-source and test fixtures as the QSMSE protocol development line (after applying
-the small SDK master-parity companion patch). Twelve Frodo/HQC profile selectors
-are intentionally public under the repository's existing QRCS-PREL license;
-the commercial SDK distinction is licensed integration, interfaces, wrappers,
-consumer examples and service. The original synchronized-wire qualification
-limitations remain open in the [Assurance catalogue](../Assurance/README.md).
+The build workflow records compilation. The native receipts identify executed groups. The original [modernization record](https://github.com/QRCS-CORP/QSMS/blob/a2ff883e15a9bbc506f7fd6c889a4097717ebe89/Documentation/REPOSITORY-AUDIT.md) and [package manifest](../PACKAGE-MANIFEST.json) describe the earlier delivery. The [current catalogue](../Assurance/index.json) identifies the evidence for this assessment.

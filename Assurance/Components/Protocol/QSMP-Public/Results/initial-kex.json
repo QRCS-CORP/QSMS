@@ -1,0 +1,279 @@
+{
+  "product": "QSMS",
+  "job_id": "QSMS-INITIAL-KEX",
+  "run_id": 52217781129,
+  "actual_job_id": 161476338632,
+  "attempt": 1,
+  "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/job/161476338632",
+  "conclusion": "success",
+  "public_baseline": "a2ff883e15a9bbc506f7fd6c889a4097717ebe89",
+  "workflow_commit": "cee1e7143d55cc5b659bff70223eab459c933ae1",
+  "workflow_sha256": "45430c6adadad9f9376e2aab41865763be76097b632eb81b96beaa667f4986b8",
+  "kex_source_sha256": "d567f1d07633e6de22f361eedd6231563acf25482c0ffb87512b4239978eac6a",
+  "manifest_sha256": "c59a68f87b8c8c31283af4ae8157acb7f6a0389ea6335be7b4a34e47e55bf3f2",
+  "verified_archives": 5,
+  "verified_members": 52,
+  "ordered_checkpoints": {
+    "setup": {
+      "artifact_id": 18017794673,
+      "sha256": "6be7094c8827698d32d4b83f2df2c6f36e2914dea6591098820107ad0bc0fe77",
+      "verified_members": 16,
+      "available_bytes": 15783460864,
+      "start_utc": "2026-12-28T03:34:01Z",
+      "end_utc": "2026-12-28T03:34:03Z",
+      "elapsed_seconds": 2,
+      "cpu_count": 4,
+      "image": "20261129.29.1",
+      "os": "ubuntu24",
+      "arch": "X64",
+      "projection_sha256": "25d8c3067f6f05e67b5d66023adb739a3d43fd7511310636d57684fb5870b70e",
+      "tool_pins": {
+        "tamarin_git": "cb62c305f8c8b8c1e664152aa33c95b7b8d5ef32",
+        "tamarin_package_sha256": "538fe055b65f419aac4710015948f0e6a2253d2f61958c136e2d2bd67981028c",
+        "maude_zip_sha256": "e74cb8cf91b2d8b45440b54ef037180b581279358facf49f656e5b126eb7d1d3",
+        "maude_binary_sha256": "9da7d7e9ea81fd0c51be0aeb822845908dcd4c4cd109ea721538725f7de1eb6b"
+      },
+      "bytes": 8766,
+      "name": "qsmp-QSMS-INITIAL-KEX-52217781129-1-setup",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/artifacts/18017794673",
+      "tamarin": "1.10.0",
+      "maude": "3.5",
+      "projection_member": "initial-kex.spthy"
+    },
+    "handshake_reachable": {
+      "artifact_id": 18018712459,
+      "sha256": "d326a291a1a8311904f2cd43f5f38434d918d1234da8e7cf0abe70823e9def91",
+      "verified_members": 9,
+      "available_bytes": 15732805632,
+      "start_utc": "2026-12-28T03:34:04Z",
+      "end_utc": "2026-12-28T03:34:05Z",
+      "elapsed_seconds": 1,
+      "quantifier": "exists-trace",
+      "exit_code": 0,
+      "solver_log_sha256": "d47ea447da6ddfced92b9ff17fa8b786276f89701c0c9f8ba97b9f568d39c154",
+      "verdict": "verified",
+      "proof_steps": 9,
+      "witness": {
+        "graph_id": "trace_QSMS_Current_SL2-AS0-CL0-A1-C1-NB_handshake_reachable-ServerOffer_case_1-ClientEncapsulate-ServerOffer-ClientEncapsulate-ServerConfirm-ClientStart_case_1-ServerOffer",
+        "profile": "profile_a",
+        "server_node": "#i",
+        "client_node": "#j",
+        "server_precedes_client": true,
+        "matching_commit_fields": 5,
+        "matching_client_key": true,
+        "explicit_reveal_events": 0,
+        "role_nodes": [
+          "ServerConfirm",
+          "ClientConfirm",
+          "ServerOffer",
+          "ClientEncapsulate",
+          "ClientStart",
+          "ClientStart"
+        ]
+      },
+      "bytes": 19416,
+      "name": "qsmp-QSMS-INITIAL-KEX-52217781129-1-handshake_reachable",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/artifacts/18018712459",
+      "statement": "Ex p s epk th k #i #j. ServerCommit(p,s,epk,th,k)@i & ClientCommit(p,s,epk,th,k)@j & #i < #j",
+      "argv": [
+        "tamarin-prover",
+        "--stop-on-trace=DFS",
+        "--heuristic=i",
+        "--prove=handshake_reachable",
+        "--output-json=evidence/handshake_reachable/trace.json",
+        "build/initial-kex.spthy",
+        "+RTS",
+        "-N2",
+        "-M10G",
+        "-s",
+        "-RTS"
+      ]
+    },
+    "server_authentication": {
+      "artifact_id": 18019031743,
+      "sha256": "109145ed24b24a48cb5d8366dc1c191685afb4393acb897c76b34b1c1e5d5f4c",
+      "verified_members": 9,
+      "available_bytes": 15711719424,
+      "start_utc": "2026-12-28T03:34:06Z",
+      "end_utc": "2026-12-28T03:34:07Z",
+      "elapsed_seconds": 1,
+      "quantifier": "all-traces",
+      "exit_code": 0,
+      "solver_log_sha256": "fba6c6056139aef4fbc125c8f2952caac0edb979a9238aa4ffbe8cd5a3de7086",
+      "verdict": "verified",
+      "proof_steps": 46,
+      "bytes": 5159,
+      "name": "qsmp-QSMS-INITIAL-KEX-52217781129-1-server_authentication",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/artifacts/18019031743",
+      "statement": "All p s epk th k #i. ClientCommit(p,s,epk,th,k)@i ==>\n    (Ex #j. ServerCommit(p,s,epk,th,k)@j & #j < #i)\n    | (Ex #r. RevealSigning(s)@r & #r < #i)\n    | (Ex #r. RevealEphemeral(epk)@r & #r < #i)\n    | (Ex #r. RevealSession(th)@r & #r < #i)",
+      "argv": [
+        "tamarin-prover",
+        "--stop-on-trace=DFS",
+        "--heuristic=i",
+        "--prove=server_authentication",
+        "--output-json=evidence/server_authentication/trace.json",
+        "build/initial-kex.spthy",
+        "+RTS",
+        "-N2",
+        "-M10G",
+        "-s",
+        "-RTS"
+      ]
+    },
+    "client_key_secrecy": {
+      "artifact_id": 18018438900,
+      "sha256": "ee5dc8835e1af873a40970f49e115e52d150388571ed64a67b5c7cb504383e9b",
+      "verified_members": 9,
+      "available_bytes": 15711113216,
+      "start_utc": "2026-12-28T03:34:08Z",
+      "end_utc": "2026-12-28T03:34:10Z",
+      "elapsed_seconds": 2,
+      "quantifier": "all-traces",
+      "exit_code": 0,
+      "solver_log_sha256": "60ba4f247b41ca41c254a56f510cea9257e5f21a93d084df9cb53d1d9bd44a23",
+      "verdict": "verified",
+      "proof_steps": 46,
+      "bytes": 5067,
+      "name": "qsmp-QSMS-INITIAL-KEX-52217781129-1-client_key_secrecy",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/artifacts/18018438900",
+      "statement": "All p s epk th k #i #j. ClientCommit(p,s,epk,th,k)@i & K(k)@j ==>\n    (Ex #r. RevealSigning(s)@r & #r < #i)\n    | (Ex #r. RevealEphemeral(epk)@r)\n    | (Ex #r. RevealSession(th)@r)",
+      "argv": [
+        "tamarin-prover",
+        "--stop-on-trace=DFS",
+        "--heuristic=i",
+        "--prove=client_key_secrecy",
+        "--output-json=evidence/client_key_secrecy/trace.json",
+        "build/initial-kex.spthy",
+        "+RTS",
+        "-N2",
+        "-M10G",
+        "-s",
+        "-RTS"
+      ]
+    },
+    "client_accept_once": {
+      "artifact_id": 18018867629,
+      "sha256": "d21c69b457578e12e7745e53715e55faae6fd0546c753c0bebed0d1d43af96b9",
+      "verified_members": 9,
+      "available_bytes": 15732027392,
+      "start_utc": "2026-12-28T03:34:11Z",
+      "end_utc": "2026-12-28T03:34:11Z",
+      "elapsed_seconds": 0,
+      "quantifier": "all-traces",
+      "exit_code": 0,
+      "solver_log_sha256": "c7755ffc342a03d606d10f9291eff269028807c7e5dd9643812c37f5e6046694",
+      "verdict": "verified",
+      "proof_steps": 12,
+      "bytes": 4821,
+      "name": "qsmp-QSMS-INITIAL-KEX-52217781129-1-client_accept_once",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/artifacts/18018867629",
+      "statement": "All p s epk th k #i #j. ClientCommit(p,s,epk,th,k)@i & ClientCommit(p,s,epk,th,k)@j ==> #i = #j",
+      "argv": [
+        "tamarin-prover",
+        "--stop-on-trace=DFS",
+        "--heuristic=i",
+        "--prove=client_accept_once",
+        "--output-json=evidence/client_accept_once/trace.json",
+        "build/initial-kex.spthy",
+        "+RTS",
+        "-N2",
+        "-M10G",
+        "-s",
+        "-RTS"
+      ]
+    }
+  },
+  "workflow": ".github/workflows/qsmp-initial-kex.yml",
+  "workflow_url": "https://github.com/QRCS-CORP/QSMS/blob/cee1e7143d55cc5b659bff70223eab459c933ae1/.github/workflows/qsmp-initial-kex.yml",
+  "event": "push",
+  "input_model_url": "https://github.com/QRCS-CORP/QSMS/blob/cee1e7143d55cc5b659bff70223eab459c933ae1/Tests/Assurance/qsmp-current.spthy",
+  "input_model_sha256": "6adc894bed4fecb6c9a49b51a72ec54d9786ecb08d9688e285b0bae45d005932",
+  "source_file": "Source/QSMS/kex.c",
+  "source_identity": "Assurance/source-identity.json",
+  "production_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+  "qsc_source_baseline": "1a84e4d21b39bca680b08a7ce67c4ed185c7426b",
+  "scope": "Symbolic initial exchange through confirmation. QSC identifies the native baseline. The symbolic job ran the derived model only.",
+  "time_limit_per_declaration_seconds": 900,
+  "manifest": "QSMP-PUBLIC-RESIDUAL-20261227-01",
+  "assessment_date": "2026-12-27",
+  "assessment_timezone": "America/New_York",
+  "reconciliation": {
+    "date": "2026-12-30",
+    "reviewer": "OpenAI Codex",
+    "method": "Documentation review against retained records and Git identities",
+    "standard": "QRCS-PSAAS-1.1",
+    "companion": "QRCS Assurance Project Template, 30 December 2026",
+    "new_executions": 0
+  },
+  "retention": {
+    "status": "verified",
+    "custodian": "QRCS Corporation",
+    "archive": "QSMP_Initial_KEX_Evidence_2026-12-27.zip",
+    "sha256": "f1ff8d55f9ceecf3e416e19972e42d48a96a14920c5e19967625102308f9bb4d",
+    "bytes": 228780,
+    "directory": "QSMS/",
+    "member_pattern": "<artifact_id>.zip",
+    "verification": "Outer manifest and each hosted archive checksum list matched."
+  },
+  "results": {
+    "verified": 4,
+    "inconclusive": 0,
+    "witnesses": 1,
+    "verified_universal": 3
+  },
+  "scope_decision": "FP-01 scoped to initial exchange executability. The abstract profile labels are symmetric. No compiled-profile or post-handshake result is inferred.",
+  "property_review": [
+    {
+      "id": "FP-01",
+      "property": "Executability and non-vacuity",
+      "assessment": "scoped_accepted",
+      "artifact_ids": [
+        18018712459
+      ],
+      "limit": "Reachability established in both initial-exchange models. Both abstract labels are interchangeable in the rule set. Keep concrete configuration equivalence and all out-of-projection behavior separate."
+    },
+    {
+      "id": "FP-02",
+      "property": "Peer authentication",
+      "assessment": "pending",
+      "artifact_ids": [
+        18019031743
+      ],
+      "limit": "Reconcile client acceptance with the provisioned server identity, registered key, profile and transcript."
+    },
+    {
+      "id": "FP-03",
+      "property": "Mutual authentication",
+      "assessment": "not_applicable",
+      "artifact_ids": [],
+      "limit": "Simplex authenticates the server only."
+    },
+    {
+      "id": "FP-04",
+      "property": "Session-key secrecy",
+      "assessment": "pending",
+      "artifact_ids": [
+        18018438900
+      ],
+      "limit": "Credit only verified client secrecy assertions. Separate role coverage, actual directional key material, exposure assumptions and implementation correspondence remain."
+    },
+    {
+      "id": "FP-05",
+      "property": "Key agreement and consistency",
+      "assessment": "pending",
+      "artifact_ids": [
+        18019031743
+      ],
+      "limit": "Map agreement events to actual confirmation, matching session, complementary directional keys and transcript. Authentication lemmas provide supporting evidence only."
+    },
+    {
+      "id": "FP-06",
+      "property": "Replay resistance",
+      "assessment": "pending",
+      "artifact_ids": [
+        18018867629
+      ],
+      "limit": "Single client acceptance covers one event. Reconcile freshness at both roles with ordered state, duplicate handling and epoch transitions."
+    }
+  ]
+}

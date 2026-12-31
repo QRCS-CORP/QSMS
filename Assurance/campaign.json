@@ -165,14 +165,16 @@
       ],
       "disposition": "pending",
       "reuse": "inherited",
-      "scope": "Tamarin parsed a model with 8 declared lemmas. Proof, non-vacuity and implementation correspondence remain open. Tamarin verified 0 of 2 selected reachability declarations. Formal acceptance remains open.",
+      "scope": "The earlier full-model search verified 0 of 2 selected reachability declarations within its resource limits. The initial exchange is reachable. Tamarin also verified server authentication, initial client key secrecy and single client acceptance. Initial exchange through confirmation. FP-01 has scoped credit for model executability. Concrete credentials, traffic keys, application data, rekeying and implementation correspondence remain separate.",
       "full_acceptance": "blocked",
       "job_refs": [
         "QSMS-formal",
         "QSMS-PUBLIC-REACHABILITY",
         "QSMS-PUBLIC-REACHABILITY-EC02",
-        "QSMS-PUBLIC-REACHABILITY-STEP2"
-      ]
+        "QSMS-PUBLIC-REACHABILITY-STEP2",
+        "QSMS-INITIAL-KEX"
+      ],
+      "initial_exchange_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json"
     },
     {
       "id": "QSMS-timing",
@@ -309,6 +311,23 @@
       "scope": "Final public reachability under Step 2",
       "archive": "QSMP_Final_Public_Evidence_2026-12-27.zip",
       "archive_sha256": "6ca92784d8157e2b4f244356b267a85f2ace0317b2b2d419875fdb0e24b362de"
+    },
+    {
+      "run_id": 52217781129,
+      "attempt": 1,
+      "revision": "cee1e7143d55cc5b659bff70223eab459c933ae1",
+      "workflow": ".github/workflows/qsmp-initial-kex.yml",
+      "workflow_blob": "0afab6023abccc07e8f56a1bd717f04708c6d64b",
+      "workflow_sha256": "45430c6adadad9f9376e2aab41865763be76097b632eb81b96beaa667f4986b8",
+      "conclusion": "success",
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129",
+      "source_matches": true,
+      "source_revision": "a2ff883e15a9bbc506f7fd6c889a4097717ebe89",
+      "source_basis": "Only the workflow changed from the public parent. The theory used for execution is the setup artifact projection.",
+      "qsc_revision": null,
+      "scope": "Symbolic initial exchange through confirmation",
+      "archive": "QSMP_Initial_KEX_Evidence_2026-12-27.zip",
+      "archive_sha256": "f1ff8d55f9ceecf3e416e19972e42d48a96a14920c5e19967625102308f9bb4d"
     }
   ],
   "jobs": [
@@ -542,6 +561,23 @@
       "disposition": "pending",
       "retention": "verified",
       "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json"
+    },
+    {
+      "id": "QSMS-INITIAL-KEX",
+      "logical_job": "QSMS-INITIAL-KEX",
+      "run_id": 52217781129,
+      "job_id": 161476338632,
+      "job_url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52217781129/job/161476338632",
+      "control": "initial_exchange",
+      "property_ids": [
+        "QSMS-formal",
+        "FP-01"
+      ],
+      "execution": "pass",
+      "disposition": "scoped_accepted",
+      "scope": "Initial exchange through confirmation. FP-01 has scoped credit for model executability. Concrete credentials, traffic keys, application data, rekeying and implementation correspondence remain separate.",
+      "retention": "verified",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json"
     }
   ],
   "retained_archive_sha256": {
@@ -550,7 +586,8 @@
     "QSMP_PA03_Public_Evidence_2026-12-26.zip": "7d32dfd4b49191ecafea37f39795d964a2d04c1579ab6d137ab321f117a2e3aa",
     "QSMP_Public_Residual_Evidence_2026-12-27.zip": "0dff745326cef4ea9b5a3e9b820a4942df7bbabe4aaa1509890960981412917a",
     "QSMP_EC02_Public_Recovery_Evidence_2026-12-27.zip": "0db303bc629ef2c17a9329bd525db3c72465f85615c6961ae3ed25ce04e319b0",
-    "QSMP_Final_Public_Evidence_2026-12-27.zip": "6ca92784d8157e2b4f244356b267a85f2ace0317b2b2d419875fdb0e24b362de"
+    "QSMP_Final_Public_Evidence_2026-12-27.zip": "6ca92784d8157e2b4f244356b267a85f2ace0317b2b2d419875fdb0e24b362de",
+    "QSMP_Initial_KEX_Evidence_2026-12-27.zip": "f1ff8d55f9ceecf3e416e19972e42d48a96a14920c5e19967625102308f9bb4d"
   },
   "retention_note": "QRCS retains the original archives. Each result records the GitHub identifiers and verified digest. Hosted downloads have finite retention.",
   "reuse_decision": "Transfer PA-03 results by exact production tree identity. Preserve distinct baseline and fixture coverage denominators. Reuse outside the recorded source and configuration requires a separate applicability decision.",
@@ -560,13 +597,13 @@
   },
   "blockers": [
     "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
-    "Specification Table 5.8, section 10.4 and native synchronization and fragment controls still need reconciliation.",
+    "See the packet flag mapping in Assurance/README.md. Normative alignment and general transition guarantees remain outside the measured configurations.",
     "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
     "The 95% line and 90% branch targets remain unmet. The common C mappings have 727 unobserved outcomes and zero approved exclusions.",
     "Authenticated state fuzzing used a 10-second preflight budget against 1,800 seconds. Full state, fault and lifetime checks remain open.",
     "The three bounded packet assertions cover only their recorded harness and bound.",
     "Empirical timing has no samples. Binary analysis covers only the recorded preflight fixtures.",
-    "Reachability, model correspondence, non-vacuity and applicable formal proofs remain unresolved.",
+    "The initial exchange has a witness. Full-model reachability, broader property implications and implementation correspondence remain outside FP-01 credit.",
     "Independent peers, broader platform and instruction set coverage and dependency transfers remain limited to the recorded evidence."
   ],
   "prior_stage_note": "The retained PA-01 inventory has no separate sign-off in this public extract. The source identity and publication decision are in PA-05.",
@@ -971,6 +1008,66 @@
       "risk_waiver": false
     },
     "previous_publication": "pa05",
-    "earlier_fields": "Frozen manifests, dispatch counts and assessments retain their original scope."
+    "earlier_fields": "Frozen manifests, dispatch counts and assessments retain their original scope.",
+    "scope_note": "Historical full-model assessment at the named baseline. See reconciliation for later initial-exchange results."
+  },
+  "reconciliation": {
+    "date": "2026-12-30",
+    "reviewer": "OpenAI Codex",
+    "method": "Documentation review against retained records and Git identities",
+    "standard": "QRCS-PSAAS-1.1",
+    "companion": "QRCS Assurance Project Template, 30 December 2026",
+    "new_executions": 0,
+    "native_decision": "scoped_accepted",
+    "native_decision_date": "2026-12-27",
+    "scope": "Native engineering and initial exchange model evidence. PA stage statuses and frozen manifests describe the original wider qualification criteria.",
+    "initial_exchange": {
+      "id": "QSMS-INITIAL-KEX",
+      "evidence": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json",
+      "scope": "Initial exchange through confirmation. FP-01 has scoped credit for model executability. Concrete credentials, traffic keys, application data, rekeying and implementation correspondence remain separate.",
+      "results": {
+        "verified": 4,
+        "inconclusive": 0,
+        "witnesses": 1,
+        "verified_universal": 3
+      },
+      "assessment_date": "2026-12-27"
+    },
+    "combined_register": {
+      "unit": "QSMP assessment entries across both editions. Count once across the pair, independently of the edition control table and declaration totals.",
+      "prior_register": "22a07ddf3c6df44e78864b75ace8c312bf2db107",
+      "original": {
+        "scoped_accepted": 47,
+        "pending": 23,
+        "not_applicable": 1
+      },
+      "assessment": {
+        "scoped_accepted": 48,
+        "pending": 22,
+        "not_applicable": 1
+      },
+      "only_change": "FP-01 scoped to initial exchange executability"
+    },
+    "owner_decisions": {
+      "F01": "pending",
+      "prior_endpoint_launch_exception": "pending",
+      "risk_waiver": false
+    },
+    "full_qualification": "blocked",
+    "execution": "closed",
+    "review_reference": "Assurance/README.md",
+    "wire_mapping": {
+      "specification_sha256": "3b36d169c24c72da0fd2d4e785ff53d4207a1d2be730c5490b4a7807e3030aac",
+      "references": [
+        "section 5.11, Packet header flag types, Table 5.8",
+        "section 10.4",
+        "Source/QSMS/qsms.h",
+        "Source/QSMS/ratchet_sync.h"
+      ],
+      "native_error": "0x14",
+      "sync": "0x15",
+      "fragment": null,
+      "scope": "Recorded native interpretation. Published specification unchanged."
+    }
   }
 }

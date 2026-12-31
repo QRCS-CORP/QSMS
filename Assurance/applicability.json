@@ -9,17 +9,18 @@
     "QSMP-Current-Linux-QSC8",
     "QSMP-PA-03",
     "QSMP-Public-Profile-Parity",
-    "QSMP-Public"
+    "QSMP-Public",
+    "QSMS-INITIAL-KEX"
   ],
   "open_qualification_gates": [
     "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
-    "Specification Table 5.8, section 10.4 and native synchronization and fragment controls still need reconciliation.",
+    "See the packet flag mapping in Assurance/README.md. Normative alignment and general transition guarantees remain outside the measured configurations.",
     "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
     "The 95% line and 90% branch targets remain unmet. The common C mappings have 727 unobserved outcomes and zero approved exclusions.",
     "Authenticated state fuzzing used a 10-second preflight budget against 1,800 seconds. Full state, fault and lifetime checks remain open.",
     "The three bounded packet assertions cover only their recorded harness and bound.",
     "Empirical timing has no samples. Binary analysis covers only the recorded preflight fixtures.",
-    "Reachability, model correspondence, non-vacuity and applicable formal proofs remain unresolved.",
+    "The initial exchange has a witness. Full-model reachability, broader property implications and implementation correspondence remain outside FP-01 credit.",
     "Independent peers, broader platform and instruction set coverage and dependency transfers remain limited to the recorded evidence."
   ],
   "full_acceptance": "blocked",
@@ -31,5 +32,27 @@
   "endpoint_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json",
   "formal_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/reachability.json",
   "execution": "closed",
-  "date": "2026-12-27"
+  "date": "2026-12-27",
+  "initial_exchange_receipt": "Assurance/Components/Protocol/QSMP-Public/Results/initial-kex.json",
+  "initial_exchange_scope": "Initial exchange through confirmation. FP-01 has scoped credit for model executability. Concrete credentials, traffic keys, application data, rekeying and implementation correspondence remain separate.",
+  "initial_exchange_results": {
+    "verified": 4,
+    "inconclusive": 0,
+    "witnesses": 1,
+    "verified_universal": 3
+  },
+  "formal_receipt_scope": "Earlier full model",
+  "owner_decisions": {
+    "F01": "pending",
+    "prior_endpoint_launch_exception": "pending",
+    "risk_waiver": false
+  },
+  "reconciliation": {
+    "date": "2026-12-30",
+    "reviewer": "OpenAI Codex",
+    "method": "Documentation review against retained records and Git identities",
+    "standard": "QRCS-PSAAS-1.1",
+    "companion": "QRCS Assurance Project Template, 30 December 2026",
+    "new_executions": 0
+  }
 }
