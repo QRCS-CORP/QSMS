@@ -596,7 +596,6 @@
     "branches": 90
   },
   "blockers": [
-    "F01 remains open for the caller buffer contract. The endpoint launch exception requires a separate decision.",
     "See the packet flag mapping in Assurance/README.md. Normative alignment and general transition guarantees remain outside the measured configurations.",
     "Repeated ownership, interrupted operations, limits, interacting transitions and race coverage on live endpoints remain open.",
     "The 95% line and 90% branch targets remain unmet. The common C mappings have 727 unobserved outcomes and zero approved exclusions.",
@@ -613,11 +612,22 @@
     "disposition": "scoped_accepted",
     "scope": "The named native repair groups, three bounded packet assertions and six distinct loopback endpoint groups on the matched production tree. Each result retains its original build, assumptions and workload.",
     "authority": "QRCS Corporation",
-    "basis": "Owner direction to publish the supported results after the final public reachability attempt. Both owner decisions remain pending.",
+    "basis": "QRCS accepted the measured native results on 27 December 2026. On 31 December the project owner approved the F01 caller contract and the recorded endpoint launch exception and closed the engineering audit within that scope.",
     "date": "2026-12-27",
     "full_acceptance": "blocked",
     "release_authorized": false,
-    "owner_risk_waiver": false
+    "owner_risk_waiver": false,
+    "engineering_audit": "closed",
+    "closure_date": "2026-12-31",
+    "closure_authority": "QRCS project owner",
+    "owner_decisions": {
+      "F01": "approved",
+      "prior_endpoint_launch_exception": "approved",
+      "risk_waiver": false,
+      "authority": "QRCS project owner",
+      "date": "2026-12-31",
+      "record": "Assurance/campaign.json#/engineering_closure"
+    }
   },
   "diagnostics": {
     "clang_occurrences": 18,
@@ -923,7 +933,7 @@
     "integrity": "SHA256SUMS covers the complete Assurance directory excluding itself. The source identity is anchored to the production commit.",
     "record_scope": "PA-01 through PA-04 and the frozen manifest preserve historical decisions at the cited revisions. PA-05 records integration and publication. Pending measurements and preflights in the job ledger remain outside acceptance.",
     "findings": {
-      "F01": "Open owner decision. Exact extents remain a caller requirement.",
+      "F01": "The project owner approved the caller buffer contract on 31 December 2026. Exact extents remain a caller requirement. See engineering_closure.F01.",
       "F06": "Integrated and accepted for the recorded logger cases.",
       "F08": "Integrated and accepted for the recorded receive-counter case.",
       "F07": "F07 was withdrawn. The pool checks confirmed that disposal respects the initialization guard."
@@ -1003,13 +1013,16 @@
     "selected_declarations": 2,
     "formal_acceptance": "pending",
     "owner_decisions": {
-      "F01": "pending",
-      "prior_endpoint_launch_exception": "pending",
-      "risk_waiver": false
+      "F01": "approved",
+      "prior_endpoint_launch_exception": "approved",
+      "risk_waiver": false,
+      "authority": "QRCS project owner",
+      "date": "2026-12-31",
+      "record": "Assurance/campaign.json#/engineering_closure"
     },
     "previous_publication": "pa05",
     "earlier_fields": "Frozen manifests, dispatch counts and assessments retain their original scope.",
-    "scope_note": "Historical full-model assessment at the named baseline. See reconciliation for later initial-exchange results."
+    "scope_note": "Historical full-model assessment at the named baseline. See reconciliation for later initial-exchange results. The owner decisions here reflect the subsequent 31 December closure and do not change any formal verdict."
   },
   "reconciliation": {
     "date": "2026-12-30",
@@ -1049,9 +1062,12 @@
       "only_change": "FP-01 scoped to initial exchange executability"
     },
     "owner_decisions": {
-      "F01": "pending",
-      "prior_endpoint_launch_exception": "pending",
-      "risk_waiver": false
+      "F01": "approved",
+      "prior_endpoint_launch_exception": "approved",
+      "risk_waiver": false,
+      "authority": "QRCS project owner",
+      "date": "2026-12-31",
+      "record": "Assurance/campaign.json#/engineering_closure"
     },
     "full_qualification": "blocked",
     "execution": "closed",
@@ -1069,5 +1085,45 @@
       "fragment": null,
       "scope": "Recorded native interpretation. Published specification unchanged."
     }
+  },
+  "engineering_closure": {
+    "date": "2026-12-31",
+    "authority": "QRCS project owner",
+    "engineering_audit": "closed",
+    "disposition": "scoped_accepted",
+    "reviewed_revision": "daf5590781cdca91886b5797ecd2c4fbf04dbb12",
+    "production_tree": "b8513e550aa1ba018072b27217ff896bf25f43b7",
+    "native_decision_date": "2026-12-27",
+    "evidence_reconciliation_date": "2026-12-30",
+    "scope": "The named native repair groups, three bounded packet assertions and six distinct loopback endpoint groups on the matched production tree. Each result retains its original build, assumptions and workload.",
+    "F01": {
+      "decision": "approved",
+      "contract": "The caller must supply a readable 21-byte header, the complete declared payload and sufficient writable destination space.",
+      "evidence": "The retained exact-extent round trip passed. The caller remains responsible for the buffer sizes.",
+      "api_changed": false
+    },
+    "prior_endpoint_launch_exception": {
+      "decision": "approved",
+      "run_id": 52145254320,
+      "job_id": 161243284755,
+      "url": "https://github.com/QRCS-CORP/QSMS/actions/runs/52145254320/job/161243284755",
+      "planned_trigger": "tag",
+      "actual_trigger": "push",
+      "branch": "assurance/qsmp-residual-execution-01",
+      "frozen_commit": "23b0461e05f4c90b41341c6bc4156a551b617e92",
+      "run_commit": "4ff7bd411f52d1f238358ffafe63123333f960e7",
+      "workflow": ".github/workflows/qsmp-public-execute-01.yml",
+      "workflow_sha256": "36c554df197b140c7f9934a31977587c89fcdb71bb7d7bdee4a7b588ef4cc56a",
+      "manifest_sha256": "abae6be7b251d47dc945fb41be0977333f3b2e2ffd57967071b76a173ecfabcb",
+      "basis": "Protected inputs and job definitions matched. The approval applies to this endpoint launch only. No execution result changed.",
+      "receipt": "Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json"
+    },
+    "new_executions": 0,
+    "retests": 0,
+    "campaign_expanded": false,
+    "risk_waiver": false,
+    "release_authorized": false,
+    "full_acceptance": "blocked",
+    "deferred": "Further formal and private execution remain deferred. Wider qualification gates retain their original criteria."
   }
 }

@@ -15,7 +15,7 @@
 
 ## Native assurance
 
-QRCS accepted the measured native results on 27 December 2026 under scoped engineering acceptance.
+**Engineering audit closed under scoped acceptance on 31 December 2026.** QRCS accepted the measured native results on 27 December. The project owner has since approved the [caller buffer contract and endpoint launch exception](Assurance/README.md#owner-decisions).
 
 | Evidence | Result |
 |---|---|
