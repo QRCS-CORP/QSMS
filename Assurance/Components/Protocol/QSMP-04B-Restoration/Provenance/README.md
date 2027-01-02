@@ -1,5 +1,14 @@
 # QSMP-04B Simplex synchronization restoration evidence
 
+The 04B team reconstructed the Simplex logic that coordinates key changes. Two checks illustrate the goal. Peers that requested new keys simultaneously had to resume exchanging data, and a rejected legacy request had to leave the sequence number unchanged.
+
+Both checks passed within the eleven synchronized groups in each build. The [outputs](../Results/) belong to this reconstruction. They establish behavior in the recorded configuration and cannot establish byte identity with a missing archive.
+
+[Original record](https://github.com/QRCS-CORP/QSMS/blob/13c7525c11e466330fff1cbe28ecc3a8a770ce86/Assurance/Components/Protocol/QSMP-04B-Restoration/Provenance/README.md) · [Campaign results](../README.md)
+
+<details>
+<summary>Original engineering notes and reproduction instructions</summary>
+
 This bundle demonstrates a **reconstruction** of the missing QSMS-04B synchronized
 native ratchet owner. It is **not** a byte-for-byte recovery of the earlier historical
 QSMS-04B archive. Work was performed against the user-uploaded `QSMS(1).zip` and
@@ -79,3 +88,5 @@ The script selects the 28 QSC compilation units required by these tests and
 builds QSMS with and without synchronized integration (scalar GCC). No full-QSC
 build, sanitizer reproduction, or OS cross-matrix is implied by that script.
 See `manifest.json` and `logs/` for provenance and actual results.
+
+</details>

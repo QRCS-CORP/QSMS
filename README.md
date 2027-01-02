@@ -15,14 +15,19 @@
 
 ## Native assurance
 
-**Engineering audit closed under scoped acceptance on 31 December 2026.** QRCS accepted the measured native results on 27 December. The project owner has since approved the [caller buffer contract and endpoint launch exception](Assurance/README.md#owner-decisions).
+A server with several connected clients must keep their session state separate. The tests checked how the server assigns and releases pool entries and how a connection behaves when the next packet cannot be accepted.
 
-| Evidence | Result |
+| Question | How QRCS checked it and what happened |
 |---|---|
-| [Repair regressions](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | **8/8 groups passed** |
-| [Bounded packet checks](Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json) | **3/3 assertions verified** at unwind five |
-| [IPv4 and IPv6 loopback](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) | **6 distinct groups passed** with two processes using the same implementation |
-| [Initial key exchange](Assurance/README.md#initial-key-exchange) | **4/4 Tamarin declarations verified**. The model covers server authentication, client key secrecy, single client acceptance and a reachable exchange. |
+| [Can rejected input change state?](Assurance/Components/Protocol/QSMP-PA-03/Results/README.md) | The Linux fixture supplied invalid headers, exhausted the receive counter and tried empty and oversized log writes. The exhausted counter stayed unchanged and rejected writes preserved the log length. **8/8 groups passed**, including checks on buffer sizes, data clearing and diagnostic lookups as well as the connection pool. |
+| [Does a valid header advance the counter?](Assurance/Components/Protocol/QSMP-PA-03/Results/repairs.json) | The CBMC model checker verified **3/3 assertions** for a fixed handshake with a loop bound of five. It checked the timestamp, header acceptance and receive counter update. |
+| [Can the peers exchange data after rekeying?](Assurance/Components/Protocol/QSMP-Public/Results/endpoints.json) | Two processes using the same implementation exchanged authenticated data before and after a symmetric update over IPv4 and IPv6 loopback. They also exercised allocation failures and partial header reads. **Six distinct groups passed.** |
+| [Which exchange properties did Tamarin verify?](Assurance/README.md#initial-key-exchange) | Tamarin verified **4/4** declarations. The model admits a completed exchange, ties client acceptance to a prior server commitment, protects the modeled client key under the stated disclosure assumptions and rules out duplicate client acceptance. |
+| [How far did the baseline tests go?](Assurance/Components/Protocol/QSMP-PA-02/Results/README.md) | The parser processed 62,047,985 inputs in 1,801 seconds. The separate authenticated state check ran for ten seconds. The timing check collected no samples. |
+
+**QRCS accepted the measured native results on 27 December 2026.** The project owner closed the engineering audit on 31 December after approving the [buffer contract and the launch exception for one endpoint job](Assurance/README.md#owner-decisions).
+
+The results support these behaviors on the recorded builds. The [coverage measurements](Assurance/README.md#execution-and-coverage) fell short of the 95% line and 90% branch targets. Independent implementations, full protocol verification and SDK release approval remain outside this decision.
 
 [Assurance assessment](Assurance/README.md) · [Native quick start](Documentation/QUICKSTART.md) · [Test guide](Tests/README.md) · [Distribution scope](Documentation/RELEASE-STATUS.md) · [QSMP Duplex](https://github.com/QRCS-CORP/QSMD)
 

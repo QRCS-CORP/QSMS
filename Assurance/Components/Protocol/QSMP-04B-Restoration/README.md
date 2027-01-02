@@ -1,9 +1,7 @@
-# QSMP-04B-Restoration historical Linux evidence
+# Simplex synchronization restoration
 
-**Archived inputs** QSMS(1).zip + restored 04B changes.
+Stage 04B reconstructed the synchronized key update on the `QSMS(1).zip` baseline. With the option enabled, the client and server could request updates at the same time. The fixture crossed requests, checked automatic updates, sent binary traffic over IPv4 and IPv6, and exercised concurrent clients. It also checked that invalid control messages and late sends did not advance the session improperly.
 
-**Recorded results** 11/11 synchronized tests, 11/11 ASan+UBSan+LSan. legacy 1/1.
+**All 11 synchronized groups passed in the ordinary build and all 11 passed with sanitizer checks.** The [legacy exchange](Results/legacy-kex-result.log) also passed its single check. Address, undefined behavior and leak checks covered the protocol and fixtures. QSC was outside the instrumentation.
 
-**Scope** public synchronized default profile. experimental opt-in, protocol/test objects instrumented. QSC not instrumented.
-
-The original harness, execution records and provenance apply to the archived configuration. See the [protocol catalogue](../README.md) for the integrated source.
+The [outputs](Results/) and [restoration notes](Provenance/README.md) document a reconstruction of an earlier public revision. Only the [assessment](../../../README.md) describes the later integrated product.

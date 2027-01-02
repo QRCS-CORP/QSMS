@@ -2,16 +2,22 @@
 
 All 8 groups passed in [one hosted job](https://github.com/QRCS-CORP/QSMS/actions/runs/52055026768/job/160954718894). The [receipt](repairs.json) includes the log digest, exact tool versions, coverage units and artifact metadata.
 
-- Header acceptance and negative field paths
-- Exhausted header receive counter
-- Raw stream exact-extent and zeroization
-- Diagnostic lookup bounds
-- Logger lifecycle, retained output and disable
-- Invalid logger write status and file preservation
-- Uninitialized pool disposal contract
-- Connection pool reservation and release
+The fixture checked the following operations in the synchronized Simplex build. Each row represents one passing group.
+
+| Operation | Observed behavior |
+|---|---|
+| Header fields | The fixture accepted the valid header and rejected the invalid field combinations it supplied. |
+| Receive counter | At the maximum counter value, an otherwise valid header returned `qsms_error_channel_down`. Receive state stayed unchanged. |
+| Packet conversion | A packet made the round trip with exactly the required buffer sizes. The clearing check passed. The [caller](../../../../README.md#owner-decisions) still supplies the complete header, payload and writable space. |
+| Diagnostic lookup | The fixture checked the lookup limits and obtained the expected responses at the tested boundaries. |
+| Logging lifecycle | The fixture checked valid output, retention and disabled logging. |
+| Invalid writes | The logger refused empty and oversized messages and left the length unchanged. |
+| Pool initialization | Disposal respected the guard on an uninitialized pool. |
+| Pool ownership | The fixture reserved and released a connection slot. |
 
 ## Fixed handshake model
+
+CBMC checked a valid timestamp, acceptance of the corresponding handshake header and the resulting receive sequence update. It used an unwind bound of five with unwinding assertions. These checks describe one state transition. The [symbolic exchange](../../../../README.md#initial-key-exchange) has a separate model and verdict.
 
 | Contract | CBMC assertion | Result |
 |---|---|---|

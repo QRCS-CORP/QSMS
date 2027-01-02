@@ -1,5 +1,9 @@
 # QSMS historical profile comparison
 
+The comparison checked whether QSMP Simplex could establish sessions and handle credentials and key changes across twelve compiled profiles. The representative configuration covered one legacy group, eleven synchronized groups and five profile 1 groups. The complete run included the legacy and synchronized suites, all twelve profiles.
+
+**All 72 groups passed in the complete run.** The separate sanitizer and Clang configurations repeated the representative selection. Their results demonstrate that selection under different build conditions. The four totals overlap.
+
 The [source and test manifest](source-and-test-manifest.json) identifies the public FrodoKEM-SHAKE and HQC profile inputs. Counts require a zero exit status and a parsed passing summary.
 
 | Run | Test groups passing | Failed/incomplete executions |

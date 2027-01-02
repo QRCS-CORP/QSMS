@@ -1,9 +1,7 @@
-# QSMP-04D-Public-Baseline historical Linux evidence
+# QSMS legacy exchange and credential baseline
 
-**Archived inputs** QSMS(1).zip, QSC(8).zip.
+The public Simplex baseline used `QSMS(1).zip` and `QSC(8).zip` on Linux. The client checks the server against a trusted verification key. The application identifies and authorizes the client.
 
-**Recorded results** 2/2 targeted Simplex baseline groups.
+The fixture established an in-memory session and checked whether a certificate survived encoding and decoding. **Both groups passed.** The [execution log](Results/qsms-public-baseline-run.log) identifies the legacy profile. The [record](Results/test-records.json) preserves the run details.
 
-**Scope** public legacy baseline. not full protocol regression.
-
-The original harness, execution records and provenance apply to the archived configuration. See the [protocol catalogue](../README.md) for the integrated source.
+This baseline covers those two operations. The [profile comparison](../QSMP-Public-Profile-Parity/README.md) and [integrated assessment](../../../README.md) describe the later configurations and live tests.
